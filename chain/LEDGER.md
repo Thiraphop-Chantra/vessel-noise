@@ -37,6 +37,7 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - S1 review: PASS 2026-12-08 (reviewer; chain/gates/01-sim-review-1.md)
 - H2 2026-12-08 uploaded c01-nn-v6mix → public 0.650029874 (Zindi ID DDAUfY3R)
 - H2 2026-12-08 uploaded c02-nn-v4prior → public 0.653424844 (Zindi ID iPXmp36x)
+- S2.1 script gate: PASS 2026-12-08 (S2.2 start check: ./run python -m vnoise.checks candidates → c00-constant, c01-nn-v6mix, c02-nn-v4prior PASS, submissions of c01 and c02 regenerated; ./run pytest -q → 358 passed)
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
