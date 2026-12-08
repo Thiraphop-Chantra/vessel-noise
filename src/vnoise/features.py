@@ -16,13 +16,30 @@ with a mask in the network inputs.
     The official target is added energy over total energy on the same observed
     cells (F-02, F-28), so it equals the sum of (added fraction of a cell) x (cell
     weight); the network predicts the fractions and combines them with these weights.
+
+Round 2 (DECISIONS D-023) adds level-free variants of both, so a model cannot rest on
+the absolute level of a window or on the static shape of its spectrum, which the
+released recorders do not fix for unseen stations (F-01, F-09):
+
+``relative_window_features``
+    The tree features without the 55 columns that carry an absolute level or a static
+    spectral shape (``relative_feature_names``).
+``nn_inputs_band_relative``
+    Four channels per cell, each a level relative to the cell's own band over the
+    window, and the observed fraction as the only side value: a constant offset per
+    band, the whole window over, leaves them unchanged.
+
+``nn_input_design`` and ``tree_feature_set`` name these choices for configurations and
+saved models, so inference applies the transformation the model was trained with.
 """
 
 from __future__ import annotations
 
 import warnings
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from dataclasses import dataclass
+from functools import cache
 
 import numpy as np
 
@@ -320,3 +337,117 @@ def cell_fractions(added: np.ndarray, mixture: np.ndarray) -> np.ndarray:
         np.where(valid, added, 0.0), np.where(valid, mixture, 1.0), out=np.zeros_like(mixture)
     )
     return np.clip(fraction, 0.0, 1.0).astype(np.float32)
+
+
+# --- round 2: level-free inputs (DECISIONS D-023) ------------------------------------------------
+
+NN_BAND_RELATIVE_CHANNELS = ("level_vs_band_min", "level_vs_band_median", "minute_band_excess",
+                             "observed")  # fmt: skip
+NN_BAND_RELATIVE_SIDE = ("observed_fraction",)
+DEFAULT_TREE_FEATURES = "vnoise.features.window_features"
+RELATIVE_TREE_FEATURES = "vnoise.features.relative_window_features"
+
+
+def _absolute_or_shape_columns() -> frozenset[str]:
+    """Tree columns that hold an absolute level or the static shape of the spectrum."""
+    names = {"window_median", "minute_mean"}
+    names |= {f"band{b:02d}_median" for b in range(N_BANDS)}
+    names |= {f"band{b:02d}_relative_median" for b in range(N_BANDS)}
+    names |= {"spectral_slope_median", "spectral_slope_loudest", "spectral_slope_quietest"}
+    return frozenset(names)
+
+
+@cache
+def _relative_columns() -> tuple[tuple[str, ...], tuple[int, ...]]:
+    dropped = _absolute_or_shape_columns()
+    names = feature_names()
+    kept = tuple(name for name in names if name not in dropped)
+    return kept, tuple(names.index(name) for name in kept)
+
+
+def relative_feature_names() -> list[str]:
+    """Names of the columns of ``relative_window_features``, in order."""
+    return list(_relative_columns()[0])
+
+
+def relative_window_features(X: np.ndarray) -> np.ndarray:
+    """``window_features`` without absolute-level and static-spectral-shape columns.
+
+    float32 ``[n, len(relative_feature_names())]``; every column is unchanged by a
+    shift of the whole window's level.
+    """
+    return window_features(X)[:, list(_relative_columns()[1])]
+
+
+def nn_inputs_band_relative(X: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Band-relative network inputs of each window: ``(cells, side, mask)``.
+
+    ``cells`` float32 ``[n, 15, 25, 4]`` (channels in ``NN_BAND_RELATIVE_CHANNELS``,
+    levels in units of 10 dB): the level minus the band's quietest minute, the level
+    minus the band's median minute, the minute's mean of the latter over its observed
+    bands (the same for every band of a minute), and the observed mask. Missing cells
+    are 0 in every channel. ``side`` float32 ``[n, 1]``: the observed fraction of the
+    375 cells. ``mask`` float32 ``[n, 15, 25]``: 1 at observed cells. Adding any
+    constant per band to the whole window leaves all three unchanged.
+    """
+    X = _as_windows(X)
+    observed = np.isfinite(X)
+    with _quiet():
+        band_min = np.nanmin(X, axis=1, keepdims=True)
+        band_median = np.nanmedian(X, axis=1, keepdims=True)
+        excess = X - band_median
+        minute_excess = np.nanmean(excess, axis=2, keepdims=True)
+    channels = [X - band_min, excess, np.broadcast_to(minute_excess, X.shape)]
+    stacked = np.stack([np.where(observed, c, 0.0) / LEVEL_SCALE_DB for c in channels], axis=-1)
+    stacked = np.where(np.isfinite(stacked), stacked, 0.0)
+    mask = observed.astype(np.float32)
+    cells = np.concatenate([stacked.astype(np.float32), mask[..., None]], axis=-1)
+    side = observed.mean(axis=(1, 2))[:, None].astype(np.float32)
+    return cells, side, mask
+
+
+@dataclass(frozen=True)
+class InputDesign:
+    """A network input transformation and the sizes the network must have for it."""
+
+    name: str
+    function: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray]]
+    channels: tuple[str, ...]
+    side: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class TreeFeatures:
+    """A tree feature transformation and the names of its columns."""
+
+    name: str
+    function: Callable[[np.ndarray], np.ndarray]
+    names: Callable[[], list[str]]
+
+
+NN_INPUT_DESIGNS = {
+    "standard": InputDesign("standard", nn_inputs, NN_CHANNELS, NN_SIDE),
+    "band_relative": InputDesign(
+        "band_relative", nn_inputs_band_relative, NN_BAND_RELATIVE_CHANNELS, NN_BAND_RELATIVE_SIDE
+    ),
+}
+TREE_FEATURE_SETS = {
+    DEFAULT_TREE_FEATURES: TreeFeatures(DEFAULT_TREE_FEATURES, window_features, feature_names),
+    RELATIVE_TREE_FEATURES: TreeFeatures(
+        RELATIVE_TREE_FEATURES, relative_window_features, relative_feature_names
+    ),
+}
+
+
+def nn_input_design(name: str) -> InputDesign:
+    """The network input design called ``name`` (``standard`` or ``band_relative``)."""
+    if name not in NN_INPUT_DESIGNS:
+        raise ValueError(f"unknown input design {name!r}; known: {sorted(NN_INPUT_DESIGNS)}")
+    return NN_INPUT_DESIGNS[name]
+
+
+def tree_feature_set(name: str) -> TreeFeatures:
+    """The tree feature set called ``name`` (the dotted name of its function)."""
+    if name not in TREE_FEATURE_SETS:
+        raise ValueError(f"unknown feature set {name!r}; known: {sorted(TREE_FEATURE_SETS)}")
+    return TREE_FEATURE_SETS[name]
