@@ -1,0 +1,145 @@
+{
+  "created_utc": "2026-12-08T11:20:51Z",
+  "git_commit": "0767a4c2a6671744d7a54888a2a864bb5e6ecab6",
+  "n": 2000,
+  "splits": [
+    "period",
+    "station"
+  ],
+  "sets": [
+    {
+      "variant": "v1-base",
+      "split": "period",
+      "seed": 1001001,
+      "n": 2000,
+      "file": "v1-base/period.npz",
+      "zero_fraction": 0.26049999999999995,
+      "mean_share": 0.3775082847604765
+    },
+    {
+      "variant": "v1-base",
+      "split": "station",
+      "seed": 1001002,
+      "n": 2000,
+      "file": "v1-base/station.npz",
+      "zero_fraction": 0.247,
+      "mean_share": 0.3814308059318536
+    },
+    {
+      "variant": "v2-trajectory",
+      "split": "period",
+      "seed": 1002001,
+      "n": 2000,
+      "file": "v2-trajectory/period.npz",
+      "zero_fraction": 0.23750000000000004,
+      "mean_share": 0.37515001760067285
+    },
+    {
+      "variant": "v2-trajectory",
+      "split": "station",
+      "seed": 1002002,
+      "n": 2000,
+      "file": "v2-trajectory/station.npz",
+      "zero_fraction": 0.24750000000000005,
+      "mean_share": 0.37462434179716986
+    },
+    {
+      "variant": "v3-channel",
+      "split": "period",
+      "seed": 1003001,
+      "n": 2000,
+      "file": "v3-channel/period.npz",
+      "zero_fraction": 0.24050000000000005,
+      "mean_share": 0.3754607573457474
+    },
+    {
+      "variant": "v3-channel",
+      "split": "station",
+      "seed": 1003002,
+      "n": 2000,
+      "file": "v3-channel/station.npz",
+      "zero_fraction": 0.255,
+      "mean_share": 0.38072337833641995
+    },
+    {
+      "variant": "v4-prior",
+      "split": "period",
+      "seed": 1004001,
+      "n": 2000,
+      "file": "v4-prior/period.npz",
+      "zero_fraction": 0.5175000000000001,
+      "mean_share": 0.239794898172666
+    },
+    {
+      "variant": "v4-prior",
+      "split": "station",
+      "seed": 1004002,
+      "n": 2000,
+      "file": "v4-prior/station.npz",
+      "zero_fraction": 0.504,
+      "mean_share": 0.24024860579697105
+    },
+    {
+      "variant": "v5-data",
+      "split": "period",
+      "seed": 1005001,
+      "n": 2000,
+      "file": "v5-data/period.npz",
+      "zero_fraction": 0.242,
+      "mean_share": 0.37909528562568867
+    },
+    {
+      "variant": "v5-data",
+      "split": "station",
+      "seed": 1005002,
+      "n": 2000,
+      "file": "v5-data/station.npz",
+      "zero_fraction": 0.25549999999999995,
+      "mean_share": 0.35909698409134494
+    },
+    {
+      "variant": "v6-mix",
+      "split": "period",
+      "seed": 1006001,
+      "n": 2000,
+      "file": "v6-mix/period.npz",
+      "zero_fraction": 0.2885,
+      "mean_share": 0.3441665245864134
+    },
+    {
+      "variant": "v6-mix",
+      "split": "station",
+      "seed": 1006002,
+      "n": 2000,
+      "file": "v6-mix/station.npz",
+      "zero_fraction": 0.27949999999999997,
+      "mean_share": 0.3631379482633756
+    }
+  ],
+  "variants": {
+    "v1-base": {
+      "decision": "D-011",
+      "config_sha256": "2b2a2402975397bc8d6dcb757d0d7ef944f3f587e9008b4fab3979f23bb6652a"
+    },
+    "v2-trajectory": {
+      "decision": "D-012",
+      "config_sha256": "45c3a5b2a80746ebc6107f00009cc1447a6167c1bde9f96d3fcf69fb0615b3ae"
+    },
+    "v3-channel": {
+      "decision": "D-013",
+      "config_sha256": "638ccd820f22897f4cd0a6934c1494fa0d9697fa7be02006f700ed70315769e4"
+    },
+    "v4-prior": {
+      "decision": "D-014",
+      "config_sha256": "7112a4e96ff967775cc763535dbdb53130d622e5af3fd84e43c60eadc664750e"
+    },
+    "v5-data": {
+      "decision": "D-015",
+      "config_sha256": "ff83874ae1cb0b745e97a3600dea83539e98651de798eb125e58e21ae0fa2ff9"
+    },
+    "v6-mix": {
+      "decision": "D-018",
+      "config_sha256": "b8e9580a3fd7d5e062621222380015766abee9ebe634fb2d875aea2925896d7a"
+    }
+  }
+}
