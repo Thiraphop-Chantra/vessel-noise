@@ -16,17 +16,17 @@ Spec: SPEC.md (draft, v1) · Chain rules: CLAUDE.md หัวข้อ "Chain ru
 Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบแรกของ stage ด้วย แล้วยกให้ผู้ใช้
 
 ## Current state (เขียนใหม่ทุกครั้งที่จบ session; ไม่เกิน 40 บรรทัด)
-- Chain: running · Active stage: S2.1 Modelling round 1 | Stage state: งานและ check ของรอบเสร็จแล้ว; candidate 2 ตัวพร้อมอัปโหลด; ผู้ใช้สั่งในแชตให้ session อัปโหลดเองด้วย Claude in Chrome
+- Chain: running · Active stage: S2.1 Modelling round 1 | Stage state: งานและ check ของรอบเสร็จแล้ว; H2: อัปโหลด c01 แล้ว (public 0.650029874), c02 ยังไม่ได้อัปโหลด
 - Last snapshot: tag `s2.1-done-1` บน `main` (commit ที่มี handoff `chain/handoffs/02-model-r1.md`) | Upstream gate re-verified at start: รอบที่ 1 ตรวจบรรทัด "S1 review: PASS" (มี) และ `./run pytest -q` 307 passed
 - Gate for this stage: script (`./run python -m vnoise.checks candidates` ซึ่งรวมการสร้าง submission ซ้ำ และ `./run pytest -q` โดย session ถัดไปรันซ้ำ) แล้ว H2 (gate report `chain/gates/02-model-r1-report.md`)
-- In flight: การอัปโหลด c01-nn-v6mix แล้ว c02-nn-v4prior ผ่าน Claude in Chrome หลัง tag; ผลบันทึกเป็นบรรทัด H2 ใต้ "Gate verdicts and approvals"
-- Next action: เมื่อมีบรรทัด H2 ของ c01 และ c02 แล้ว เปิด S2.2 ด้วย `chain/prompts/S2.md` (รอบที่ 2); W1 เปิดได้หลัง S2.2 ตามแผน
+- In flight: c01-nn-v6mix อัปโหลดแล้ว (บรรทัด H2); c02-nn-v4prior ยังไม่ปรากฏบนหน้า Submissions ของ Zindi (1/200 เมื่อ 15:39 UTC)
+- Next action: c01 ได้ public 0.650 ต่ำกว่า validation ของ twin (0.927) มาก และ diagnostic ของ score 0.506 ใกล้ระดับสุ่ม จึงควรตรวจเส้นทาง inference ก่อน (เช่นเขียนหน้าต่าง validation เป็นไฟล์รูปแบบเดียวกับไฟล์ test แล้วเทียบผลทำนาย) แล้วเปิด S2.2 ด้วย `chain/prompts/S2.md` พร้อมข้อค้นพบนี้; W1 เปิดได้หลัง S2.2 ตามแผน
 - Blockers / decisions awaited: ไม่มี
 - Must-read next: `chain/handoffs/02-model-r1.md`, `chain/gates/02-model-r1-report.md`, `reports/s2_r1.md`, `chain/DECISIONS.md` (D-020 ถึง D-022), บรรทัด H2 ใน ledger
 - Self-check ของ S2.1: เกณฑ์ C1 ถึง C8 ผ่าน (คำสั่งและผลลัพธ์จริงอยู่ใน handoff); test 358 ข้อผ่าน; check candidates, deps, firewall, repro, s0, s1 ผ่านบน main หลัง merge (e882c5e); ผู้ตรวจอิสระ (Opus 5.5) ผ่านทั้งสอง candidate
 - Candidate ของรอบ: `c01-nn-v6mix` (D-021, twin 1 − RMSE เฉลี่ย 12 ชุด 0.9274) และ `c02-nn-v4prior` (D-022, twin 0.8966, ตัวเพื่อข้อมูลตามกฎเลือกคู่); ทั้งสองเป็น NN ตระกูล nn-tfmixer เทรนบน split `all` seed 1; weights ใต้ `artifacts/<cid>/` (นอก git)
 - สิ่งที่รอบถัดไปควรรู้: NN ดีกว่า GBDT ทุกชุด (GBDT ดีที่สุด 0.8999); ชุด station ต่ำกว่าชุด period ราว 0.03 และสถานี 9 อ่อนที่สุด; คำสั่ง repro ต่อ cid คือ `./run python -m vnoise.checks.repro <cid>` (runner ของ S0 ไม่รับอาร์กิวเมนต์); ห้ามมีบรรทัดว่างระหว่าง D-019 กับ D-020 ใน DECISIONS (check s1 นับเป็นการแก้ D-019); ตัวเลขอ้างอิงของ C6 รอบที่ 2: twin ของ c01 บน v6-mix/period 0.9361 (ครึ่ง CI 0.0143), v6-mix/station 0.9093 (ครึ่ง CI 0.0139)
-- โควตา ณ 2026-12-08 15:16 UTC: เหลือ 12 (2 ของวันที่ 8 ธ.ค. UTC, 8 ของ 9–12 ธ.ค., 2 ของวันที่ 13 ธ.ค. ถึง 11:30 UTC); หลังอัปโหลดสองไฟล์วันนี้จะเหลือ 10
+- โควตา ณ 2026-12-08 15:39 UTC: ใช้ไป 1 เหลือ 11 (1 ของวันที่ 8 ธ.ค. UTC ถึง 00:00 UTC = 07:00 น. ของวันที่ 9, 8 ของ 9–12 ธ.ค., 2 ของวันที่ 13 ธ.ค.); หน้า submit ของ Zindi แสดง "Submission close = 14 December 2026 at 06:29" และ "Submission selection close = 14 December 2026 at 06:59" ตามเวลาของเบราว์เซอร์ ซึ่งต่างจาก F-16 (11:30 UTC ของ 13 ธ.ค.) ให้ผู้ใช้ตรวจ; ระหว่างนี้ถือเวลาที่เร็วกว่า
 - บรรทัดหัวไฟล์นี้ยังเขียนว่า "Spec: SPEC.md (draft, v1)" (ค้างจาก S0 อยู่นอกส่วนที่ stage แก้ได้) ผู้ใช้แก้เป็น approved ได้เมื่อสะดวก
 
 ## Gate verdicts and approvals (เพิ่มบรรทัดละหนึ่งรายการ; เจ้าของ gate เป็นผู้เขียน)
@@ -35,6 +35,7 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - S0 script gate: PASS 2026-12-08 (S1 start check: ./run pytest -q → 175 passed; ./run python -m vnoise.checks all → deps, firewall, s0 PASS)
 - R0 checklist: PASS 2026-12-08 (S1 start check: research/BRIEF.md sections 1–7 present; 19/19 Priors rows cite a source or "no source found")
 - S1 review: PASS 2026-12-08 (reviewer; chain/gates/01-sim-review-1.md)
+- H2 2026-12-08 uploaded c01-nn-v6mix → public 0.650029874 (Zindi ID DDAUfY3R)
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
@@ -43,3 +44,4 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - 2026-12-08 H1 — ผู้ใช้สั่งในแชตให้ session โพสต์ประกาศด้วย Claude in Chrome แทน (ต่างจากกติกาเดิมที่ให้ผู้ใช้โพสต์เอง) session โพสต์เป็น chat ใหม่ของการแข่งขันด้วยบัญชีของผู้ใช้ เวลา 16:22 น. หัวข้อ "External data declaration: VTUAD v1.3.2 (Zenodo 10.5281/zenodo.23037895)" และบันทึกบรรทัด H1 แทนผู้ใช้; ตรวจหลังโหลดหน้าใหม่: เนื้อหา 43 บรรทัดตรงกับ `compliance/DECLARATION.md` (SHA-256 ของบรรทัดที่ไม่ว่างตรงกัน); ข้อสังเกต: กระดานไม่แปลง Markdown และทำลิงก์ของ URL ในวงเล็บสองจุด (licence, ONC) โดยรวมวงเล็บปิดเข้าไปด้วย ตัวข้อความถูกต้อง; เห็นบนกระดานว่าผู้เข้าแข่งขันบางคนประกาศ VTUAD v1.3.3 (Zenodo record 23773305) ขณะที่ chain นี้ใช้ v1.3.2 ตาม F-40 และ D-003
 - 2026-12-08 S1 จบ — start check ผ่าน (S0 script gate 175 passed, R0 checklist 19/19 แถว; BRIEF ขัดกับ FACTS หรือข้อมูลจริง 6 จุด ใช้ FACTS และข้อมูล); simulator ตามสัญญา I3, split สถานี 9/10/13 + สัปดาห์ที่กันไว้ + hull, variant 6 ตัว และ decision D-009 ถึง D-019; ชุด validation 12 ชุดตรึงที่ 1a405c4; baseline ค่าคงที่และ excess energy; ผู้ตรวจอิสระก่อนตรึงพบ 4 ข้อสำคัญ แก้แล้ว; test 307 ข้อ; check deps, firewall, s0, s1 ผ่าน; handoff `chain/handoffs/01-sim.md`, tag `s1-done-1`; รอ reviewer
 - 2026-12-08 S2.1 จบ — start check ผ่าน (S1 review PASS, 307 passed, ไม่มีบรรทัด H2, โควตาเหลือ 12); สร้าง feature, โมเดล GBDT และ NN (TF-Mixer พร้อม mask), การเทรนด้วยข้อมูลสดจาก simulator, inference และ check candidates/repro; benchmark: MPS เร็วกว่า CPU เพียง 1.12 เท่าจึงเทรนบน CPU; GBDT 6 ตัว, NN pilot และ twin 2 ตัวบน split train (NN v6-mix 0.9274 เทียบ GBDT v6-mix 0.8999); กฎเลือกคู่ได้ v4-prior; candidate c01-nn-v6mix (D-021) และ c02-nn-v4prior (D-022) เทรนใหม่บน split all; C1–C8 ผ่าน; test 358 ข้อ; ผู้ตรวจอิสระผ่านทั้งสองตัว; งบคำนวณราว 2.5 ชั่วโมง; handoff `chain/handoffs/02-model-r1.md`, gate report `chain/gates/02-model-r1-report.md`, tag `s2.1-done-1`; ผู้ใช้สั่งในแชตระหว่างรอบให้ session อัปโหลดเองด้วย Claude in Chrome (ต่างจากกติกาเดิมที่ผู้ใช้อัปโหลดเอง)
+- 2026-12-08 H2 — การกด Submit ของ session ผ่าน Claude in Chrome ถูกระบบสิทธิ์ของ Claude Code บล็อก (ไม่มีไฟล์ถูกส่ง) ผู้ใช้จึงกด Submit เอง; ผู้ใช้สั่งให้ session บันทึก H2 แทน session อ่านจากหน้า Submissions เมื่อ 15:39 UTC: มี 1 รายการ คือ c01-nn-v6mix (Zindi ID DDAUfY3R) public 0.650029874, รายละเอียด Share Added Vessel 0.349970125 (RMSE) และ Score Added Vessel 0.506188888; c02-nn-v4prior ยังไม่ปรากฏ; ข้อค้นพบ: คะแนน public ต่ำกว่า validation ของ twin (0.9274) มากและ score แยกหน้าต่างที่มีการเติมไม่ได้ (ใกล้ 0.5) แปลว่า simulator หรือเส้นทาง inference ไม่ตรงกับชุดที่ซ่อนอยู่ รอบถัดไปต้องตรวจก่อน
