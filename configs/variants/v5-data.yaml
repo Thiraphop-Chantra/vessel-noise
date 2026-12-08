@@ -1,0 +1,49 @@
+# Simulator variant v5-data (SPEC I3), declared in chain/DECISIONS.md D-015.
+# Frozen when the S1 gate passes (DECISIONS D-002): do not edit after the validation sets are built.
+id: v5-data
+decision: D-015
+combined: false
+description: >-
+  As v1-base, except the data handling: backgrounds weighted by data volume, windows with at least 8 valid minutes, synthetic missing cells in half the windows, and a +-0.05 dB dither instead of the 0.1 dB grid.
+references:
+  sampling: {hull: 1.0}
+trajectory:
+  modes: {stretch: 1.0}
+  stretch_factor: [0.5, 3.0]
+  reverse_prob: 0.0
+  min_overlap_minutes: 1.0
+  envelope:
+    cpa_distance_km: [0.1, 5.0]
+    speed_m_s: [2.0, 10.0]
+    spreading_n: [10.0, 20.0]
+    cpa_offset_min: [-30.0, 45.0]
+    stern_excess_db: [0.0, 10.0]
+channel:
+  modes: {mild: 1.0}
+  mild:
+    tilt_db_per_decade: [-3.0, 3.0]
+    ripple_db: 1.0
+  wide:
+    tilt_db_per_decade: [-10.0, 10.0]
+    ripple_db: 3.0
+    rolloff_depth_db: [0.0, 30.0]
+    rolloff_corner_hz: [30.0, 300.0]
+    rolloff_slope_db_per_decade: [20.0, 60.0]
+    drift_fraction: 0.5
+energy:
+  zero_prob: 0.25
+  share_prior: {uniform: 1.0}
+  uniform_range: [0.001, 0.999]
+  logit_snr_db: [-25.0, 25.0]
+background:
+  weighting: {anchor: 1.0}
+  min_valid_minutes: {8: 1.0}
+missing:
+  synthetic_prob: 0.5
+  patterns: {minutes: 1.0, cells: 1.0, top_bands: 1.0}
+  minutes_dropped: [1, 4]
+  cell_fraction: [0.02, 0.10]
+  top_bands_dropped: [1, 3]
+  min_observed_fraction: 0.5
+rounding:
+  modes: {dither_0.1: 1.0}
