@@ -1,0 +1,708 @@
+{
+ "conceptdoi": "10.5281/zenodo.22274549",
+ "conceptrecid": "22274549",
+ "created": "2026-09-29T11:37:21.753205+00:00",
+ "doi": "10.5281/zenodo.23037895",
+ "doi_url": "https://doi.org/10.5281/zenodo.23037895",
+ "files": [
+  {
+   "checksum": "md5:b9ba92ced35d22b78851788d71c4bbd8",
+   "id": "3c6f032d-34ae-4690-a5d5-5755b3ee242f",
+   "key": "vtuad_wraparound_splice_clips_v1_README.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wraparound_splice_clips_v1_README.md/content"
+   },
+   "size": 3724
+  },
+  {
+   "checksum": "md5:c59342205eab5e7e178892640d9966c4",
+   "id": "61aa0267-e997-4158-a0b6-1658cf64efed",
+   "key": "grouping_defect_3day_audit.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/grouping_defect_3day_audit.csv/content"
+   },
+   "size": 2226
+  },
+  {
+   "checksum": "md5:9d1502a89b56cd555f12eae14b8b779e",
+   "id": "2a10f04a-d04f-4a20-8c17-3a63062d3d84",
+   "key": "v131_supplementary_SHA256SUMS.txt",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/v131_supplementary_SHA256SUMS.txt/content"
+   },
+   "size": 1573
+  },
+  {
+   "checksum": "md5:38892842b9c8850958a6df76670d558c",
+   "id": "88d42311-fc10-438f-a805-bea5f5c4b185",
+   "key": "wrap_feature_recompute_check.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/wrap_feature_recompute_check.csv/content"
+   },
+   "size": 396
+  },
+  {
+   "checksum": "md5:2aa7f471aeadd2b543b3980eb968a5a4",
+   "id": "80697bca-507c-422e-84d3-7ab2c2973762",
+   "key": "clip_acoustic_stats.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/clip_acoustic_stats.csv/content"
+   },
+   "size": 151117
+  },
+  {
+   "checksum": "md5:ded9fe0b66d52a2d55dffe0f2268adf6",
+   "id": "0584eac0-c94a-4f94-8c16-13e468368a82",
+   "key": "cut_rule_simulation_525clips.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/cut_rule_simulation_525clips.csv/content"
+   },
+   "size": 91128
+  },
+  {
+   "checksum": "md5:0b01439aa272bee6a5968c02c3be976d",
+   "id": "b282ff23-109f-4d00-8595-3919ae6c9e1e",
+   "key": "interval_audit_readme.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/interval_audit_readme.md/content"
+   },
+   "size": 4409
+  },
+  {
+   "checksum": "md5:bb2454c063de228dbf4f51837aa62aef",
+   "id": "0d9e4a9c-7bbf-4128-b2a8-2987c71b3d5e",
+   "key": "mmsi_stability_20160908.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/mmsi_stability_20160908.csv/content"
+   },
+   "size": 1579
+  },
+  {
+   "checksum": "md5:d1b41b6b07013412e8a8af1704f988f8",
+   "id": "28b81047-1b40-4113-892c-865c208141cb",
+   "key": "strict_adjacency_intervals_3day_sample.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/strict_adjacency_intervals_3day_sample.csv/content"
+   },
+   "size": 27234
+  },
+  {
+   "checksum": "md5:7ae76e58f976ffbb48bc46e581f35412",
+   "id": "1b69113d-2929-4a8a-9a0b-208132405f34",
+   "key": "vtuad_v120_s42_test_probs.npz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_v120_s42_test_probs.npz/content"
+   },
+   "size": 895789
+  },
+  {
+   "checksum": "md5:2e0e945cbc8d00ec5e3de6e0f04110cf",
+   "id": "5929fa60-1b51-4e55-8283-6e069d216a21",
+   "key": "vtuad_v120_s43_test_probs.npz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_v120_s43_test_probs.npz/content"
+   },
+   "size": 895662
+  },
+  {
+   "checksum": "md5:2f7597c7351264775b7a305ad4dfea07",
+   "id": "eae81e06-b64f-4897-9092-1cdf33d87a95",
+   "key": "vtuad_v120_s46_test_probs.npz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_v120_s46_test_probs.npz/content"
+   },
+   "size": 899019
+  },
+  {
+   "checksum": "md5:6c57842066d000a30ed1dd449dd4fc8f",
+   "id": "5641fb91-2223-4b66-b054-ec3564342fc3",
+   "key": "vtuad_v120_s45_test_probs.npz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_v120_s45_test_probs.npz/content"
+   },
+   "size": 896781
+  },
+  {
+   "checksum": "md5:d28ad0fb6ccc98341ba4f7e953d9c68f",
+   "id": "09b3d340-b122-47e9-a9e5-17b6547da8fd",
+   "key": "vtuad_strict_wav_background.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_strict_wav_background.zip/content"
+   },
+   "size": 926037631
+  },
+  {
+   "checksum": "md5:761d13ef032d66dbc2e54ad0bcf5dc53",
+   "id": "03d6a842-f5a4-4d3b-ae54-c82c9d19a146",
+   "key": "dataset_card.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/dataset_card.md/content"
+   },
+   "size": 5217
+  },
+  {
+   "checksum": "md5:43bab1eba183cdfac74130cdfa135620",
+   "id": "79ecc400-1af1-40c1-9c08-45b4ae568de3",
+   "key": "README_vtuad_strict_wav_vessel_parts.txt",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/README_vtuad_strict_wav_vessel_parts.txt/content"
+   },
+   "size": 1152
+  },
+  {
+   "checksum": "md5:dfa59398483a651765a6265df76febad",
+   "id": "8f11521e-03f9-4a80-ab61-7836c2448257",
+   "key": "vtuad_strict_wav_vessel.zip.part03",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_strict_wav_vessel.zip.part03/content"
+   },
+   "size": 1237445899
+  },
+  {
+   "checksum": "md5:c265c4a8b3c172fed87efde79cc5fa29",
+   "id": "4099ef7e-6826-41d6-8ae7-08efe973e985",
+   "key": "SHA256SUMS.txt",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/SHA256SUMS.txt/content"
+   },
+   "size": 1441
+  },
+  {
+   "checksum": "md5:0c625f6782bd77d754ea98127d60237d",
+   "id": "3336c735-1b60-4ed2-83a9-df10ec92e63d",
+   "key": "vtuad_wav_pilotvessel.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_pilotvessel.zip/content"
+   },
+   "size": 69120288
+  },
+  {
+   "checksum": "md5:4d943970f39eff2097633f1660121284",
+   "id": "ec95e490-0f61-43ef-b81b-bb919b1959b7",
+   "key": "vtuad_wav_dredger.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_dredger.zip/content"
+   },
+   "size": 330241094
+  },
+  {
+   "checksum": "md5:f9d8d5f211802429c79774dbe0e5bca8",
+   "id": "aaa8b809-cf42-4e2c-8318-b77112d681a2",
+   "key": "vtuad_v120_s44_test_probs.npz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_v120_s44_test_probs.npz/content"
+   },
+   "size": 896291
+  },
+  {
+   "checksum": "md5:7e267c5efa0e9321191943fac78cd343",
+   "id": "d3c3c237-8d21-4298-8bd6-9b52ac43badb",
+   "key": "vtuad_wav_rescue.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_rescue.zip/content"
+   },
+   "size": 215040558
+  },
+  {
+   "checksum": "md5:cac0820693b3b5db3ba46cae5b460d52",
+   "id": "feb935e0-7426-43b4-8a1d-8aedfc40a535",
+   "key": "vtuad_wav_tanker.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_tanker.zip/content"
+   },
+   "size": 253440688
+  },
+  {
+   "checksum": "md5:27f4074ed73dc71f48cc32f19c66a401",
+   "id": "059eb69c-65ec-4b80-aa1f-4e4ae280388a",
+   "key": "vtuad_wav_pleasurecraft.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_pleasurecraft.zip/content"
+   },
+   "size": 1297668298
+  },
+  {
+   "checksum": "md5:9a7943b1dc86f8af4d5d0828b9073e22",
+   "id": "424b4c3b-00b3-4d02-a910-34a6104d259c",
+   "key": "vtuad_wav_fishing.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_fishing.zip/content"
+   },
+   "size": 1628164572
+  },
+  {
+   "checksum": "md5:464cd6ecfac6ab62ebf522fe9284ba91",
+   "id": "b0dd025e-3e42-4375-8f6e-b21ed8cec8b6",
+   "key": "vtuad_wav_sailing.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_sailing.zip/content"
+   },
+   "size": 261120826
+  },
+  {
+   "checksum": "md5:4b5d767bb7f79f07914aa9952a836fab",
+   "id": "bde50966-7486-4bd8-8d20-92d4a46ea2e0",
+   "key": "vtuad_wav_other.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_other.zip/content"
+   },
+   "size": 1628165368
+  },
+  {
+   "checksum": "md5:5adbf5d145f083e1105173d3b6a34cdf",
+   "id": "3d6fff39-d5a3-404a-9602-1d555902468d",
+   "key": "vtuad_wav_passengership.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_passengership.zip/content"
+   },
+   "size": 2519177710
+  },
+  {
+   "checksum": "md5:1532ccf2d7db6b69165a70a6b62d0e19",
+   "id": "2f19b9b8-c08d-4811-82b2-370fcd3a31e8",
+   "key": "vtuad_wav_cargo.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_cargo.zip/content"
+   },
+   "size": 3924493594
+  },
+  {
+   "checksum": "md5:1a20665cb43946386aed6e0162e2306d",
+   "id": "6bbf2483-b2fa-489e-a488-a2eb261736f9",
+   "key": "zenodo_vtuad_v1.2.0.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/zenodo_vtuad_v1.2.0.zip/content"
+   },
+   "size": 162902
+  },
+  {
+   "checksum": "md5:8d78d71525a4a2db047894b6cd19787a",
+   "id": "b179e713-e24b-4bb2-9f66-41878d3de55c",
+   "key": "vtuad_wav_background.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_background.zip/content"
+   },
+   "size": 4984709252
+  },
+  {
+   "checksum": "md5:f60f56537ee9ae801f7fdc00220a6f0d",
+   "id": "842ce882-69d8-4d98-8747-ab24bc3015c8",
+   "key": "vtuad_wav_tug.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wav_tug.zip/content"
+   },
+   "size": 8677402834
+  },
+  {
+   "checksum": "md5:b207b106b94040dea3a173c5818d154f",
+   "id": "f8da3d86-ffcd-4621-aa76-4b4ba595ca3c",
+   "key": "manifest_test.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/manifest_test.csv/content"
+   },
+   "size": 2595244
+  },
+  {
+   "checksum": "md5:3d597065eab6a9400a8e84eea1ae8cd2",
+   "id": "3f2f67b5-b022-4911-8e7c-1a1d8874409f",
+   "key": "metadata.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/metadata.csv/content"
+   },
+   "size": 166858
+  },
+  {
+   "checksum": "md5:9ec9b9298c6b3d8d803ebb104e08e922",
+   "id": "308ceca6-fecb-4b64-8e24-4f0498789bdd",
+   "key": "manifest_val.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/manifest_val.csv/content"
+   },
+   "size": 2902842
+  },
+  {
+   "checksum": "md5:98a686b5121da780deb249f6187c0185",
+   "id": "0854eced-eb97-49db-8f89-48e19cf4f471",
+   "key": "npy_sha256.csv.gz",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/npy_sha256.csv.gz/content"
+   },
+   "size": 5704907
+  },
+  {
+   "checksum": "md5:82873cd425d5d276c2d5a2c3bd8f4ccd",
+   "id": "c1c05c79-885d-4937-9266-f6acc0a6f4a8",
+   "key": "manifest_train.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/manifest_train.csv/content"
+   },
+   "size": 13938158
+  },
+  {
+   "checksum": "md5:1f2fa0de81f4ddee3ef1a43df9ad4b25",
+   "id": "fe9c0b66-710a-4319-b571-8c6bf4b86c49",
+   "key": "environment.yml",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/environment.yml/content"
+   },
+   "size": 425
+  },
+  {
+   "checksum": "md5:519b3317155f5ba4c758c942d1f53fa0",
+   "id": "29c27c80-8b5d-4364-a25d-1ceb3bd8fa2c",
+   "key": "vtuad_features_test.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_test.zip/content"
+   },
+   "size": 1421246563
+  },
+  {
+   "checksum": "md5:f3e2c9e4b2a41ae6c16a6cba0c0c91f3",
+   "id": "22d75578-51a0-4907-a319-b6ec95962f2e",
+   "key": "vtuad_features_val.zip",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_val.zip/content"
+   },
+   "size": 1598283971
+  },
+  {
+   "checksum": "md5:957d644eeff23525c98945cd05ac2d7e",
+   "id": "c3112370-7880-4fad-a9fd-fdebf5fc48e4",
+   "key": "vtuad_features_train.zip.part05",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part05/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:c105b38c01bad702a4d29d59ccdd752d",
+   "id": "8101522d-547a-40d3-805a-c1c2f9d33143",
+   "key": "vtuad_features_train.zip.part02",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part02/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:c9a3e89e47bd0db613da34438ada9b7b",
+   "id": "26b7f03f-baee-4957-8844-703058f831d7",
+   "key": "vtuad_features_train.zip.part04",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part04/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:bafc285f9a989bba8a2013c41e3bea1d",
+   "id": "b632f91a-62f2-4c58-98ff-61daad516361",
+   "key": "README_vtuad_features_train_parts.txt",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/README_vtuad_features_train_parts.txt/content"
+   },
+   "size": 1192
+  },
+  {
+   "checksum": "md5:99c9dfe4fe05849b00ab562f3722469a",
+   "id": "b7660442-1ff8-4752-80a0-672404d61e29",
+   "key": "vtuad_features_train.zip.part07",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part07/content"
+   },
+   "size": 960773789
+  },
+  {
+   "checksum": "md5:796d7b984885e9405ee7400f191e773a",
+   "id": "52d36b57-1fd3-41be-8bd8-4d480f92e678",
+   "key": "vtuad_features_train.zip.part01",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part01/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:e8b0a0d9700266bc3c15b2d4bc544ad7",
+   "id": "40456322-de01-4a44-a90a-7a49d72e2e12",
+   "key": "vtuad_features_train.zip.part03",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part03/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:9c0a8e28866058561434fc8189e1dd73",
+   "id": "f71c8c9a-2728-4662-bb27-b0caddd9c0ea",
+   "key": "registry_verification_sample30.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/registry_verification_sample30.csv/content"
+   },
+   "size": 4669
+  },
+  {
+   "checksum": "md5:b74f601a96776c9f8de51199b94a630a",
+   "id": "b6eac6ce-0b8f-4051-ae29-04204cf8d88f",
+   "key": "vtuad_features_train.zip.part06",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_features_train.zip.part06/content"
+   },
+   "size": 1073741824
+  },
+  {
+   "checksum": "md5:3c19f42c80a9c5979c15c4ad1abc9c67",
+   "id": "594700cd-3d14-4015-80b4-2a9857335f07",
+   "key": "strict_interval_wav_SHA256SUMS.txt",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/strict_interval_wav_SHA256SUMS.txt/content"
+   },
+   "size": 69228
+  },
+  {
+   "checksum": "md5:aa60894a148b94a0fb9001c4436dfe77",
+   "id": "b83bc509-de67-41f1-b876-2a87b9a62276",
+   "key": "registry_verification_sample30_README.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/registry_verification_sample30_README.md/content"
+   },
+   "size": 2520
+  },
+  {
+   "checksum": "md5:c949821a32d2755d063b45e60c39d9bf",
+   "id": "965344bd-6c10-401f-b99e-1b674d645569",
+   "key": "CITATION.cff",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/CITATION.cff/content"
+   },
+   "size": 1542
+  },
+  {
+   "checksum": "md5:8b1a0cc09481243d08bf72d4f66ad3b4",
+   "id": "9a64b926-df80-4423-b79d-430f09f93f67",
+   "key": "static_field_conflicts.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/static_field_conflicts.csv/content"
+   },
+   "size": 16543
+  },
+  {
+   "checksum": "md5:f58655efd07502583b4b2cf5ca2bc5de",
+   "id": "92357051-47de-4ec2-a78f-7a23655d34f2",
+   "key": "registry_anonymized.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/registry_anonymized.csv/content"
+   },
+   "size": 164251
+  },
+  {
+   "checksum": "md5:e1fc933f13a6ef3dc83b2c1de1c90a65",
+   "id": "58f50769-2492-40b9-ae28-57e3d89864cb",
+   "key": "static_field_fill_audit.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/static_field_fill_audit.csv/content"
+   },
+   "size": 147329
+  },
+  {
+   "checksum": "md5:c7fa02fd4cadeb683bca69bb337ee5c3",
+   "id": "deac9ec5-30a5-48ae-99e8-f2c0215a6a3b",
+   "key": "static_audit_README.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/static_audit_README.md/content"
+   },
+   "size": 9442
+  },
+  {
+   "checksum": "md5:6e3fe8245218faa4f94868531e272344",
+   "id": "8a64ddee-2492-4bfc-aab4-d277df8497b3",
+   "key": "vtuad_strict_wav_vessel.zip.part01",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_strict_wav_vessel.zip.part01/content"
+   },
+   "size": 1237445900
+  },
+  {
+   "checksum": "md5:af6408581f6981f45ffdbce811e9f558",
+   "id": "6dc47d8f-3674-4195-902b-06d4f24f6329",
+   "key": "vtuad_strict_wav_vessel.zip.part02",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_strict_wav_vessel.zip.part02/content"
+   },
+   "size": 1237445900
+  },
+  {
+   "checksum": "md5:8434894e515938d5a8a52ef01f368bf7",
+   "id": "50111439-fe0e-4036-9ffb-2bcdfc83e32e",
+   "key": "per_seed_test_predictions_s42-46.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/per_seed_test_predictions_s42-46.csv/content"
+   },
+   "size": 7071186
+  },
+  {
+   "checksum": "md5:9bbc4f36cedc06e5aac938135c2a25c1",
+   "id": "1a4886ba-f5e9-4949-9976-de14c86a732d",
+   "key": "license_evidence_v131.md",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/license_evidence_v131.md/content"
+   },
+   "size": 2592
+  },
+  {
+   "checksum": "md5:cf01683a796aa135eb2ad469bafc6295",
+   "id": "ffcc0ad0-d9f9-4eac-925e-a3a1649603a4",
+   "key": "interval_uid_closure_v1deployment.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/interval_uid_closure_v1deployment.csv/content"
+   },
+   "size": 43219
+  },
+  {
+   "checksum": "md5:d21bfb0990ba6bebebc085e48d163371",
+   "id": "2ffdddd6-d82c-4b13-9581-29cde30bfbe7",
+   "key": "rev1_paired_bootstrap_s42-46.json",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/rev1_paired_bootstrap_s42-46.json/content"
+   },
+   "size": 5247
+  },
+  {
+   "checksum": "md5:ca6c17427fb0bd1a3f47ebce667ad9f3",
+   "id": "6f1e3821-d864-4bf3-875a-5f17f0631edb",
+   "key": "vtuad_wraparound_splice_clips_v1.csv",
+   "links": {
+    "self": "https://zenodo.org/api/records/23037895/files/vtuad_wraparound_splice_clips_v1.csv/content"
+   },
+   "size": 18791
+  }
+ ],
+ "id": 23037895,
+ "links": {
+  "access": "https://zenodo.org/api/records/23037895/access",
+  "access_grants": "https://zenodo.org/api/records/23037895/access/grants",
+  "access_links": "https://zenodo.org/api/records/23037895/access/links",
+  "access_request": "https://zenodo.org/api/records/23037895/access/request",
+  "access_users": "https://zenodo.org/api/records/23037895/access/users",
+  "communities": "https://zenodo.org/api/records/23037895/communities",
+  "communities-suggestions": "https://zenodo.org/api/records/23037895/communities-suggestions",
+  "doi": "https://doi.org/10.5281/zenodo.23037895",
+  "draft": "https://zenodo.org/api/records/23037895/draft",
+  "file_modification": "https://zenodo.org/api/records/23037895/file-modification",
+  "files": "https://zenodo.org/api/records/23037895/files",
+  "latest": "https://zenodo.org/api/records/23037895/versions/latest",
+  "latest_html": "https://zenodo.org/records/23037895/latest",
+  "media_files": "https://zenodo.org/api/records/23037895/media-files",
+  "parent": "https://zenodo.org/api/records/22274549",
+  "parent_doi": "https://doi.org/10.5281/zenodo.22274549",
+  "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.22274549",
+  "parent_html": "https://zenodo.org/records/22274549",
+  "preview_html": "https://zenodo.org/records/23037895?preview=1",
+  "quota_increase": "https://zenodo.org/api/records/23037895/quota-increase",
+  "request_deletion": "https://zenodo.org/api/records/23037895/request-deletion",
+  "requests": "https://zenodo.org/api/records/23037895/requests",
+  "reserve_doi": "https://zenodo.org/api/records/23037895/draft/pids/doi",
+  "self": "https://zenodo.org/api/records/23037895",
+  "self_doi": "https://doi.org/10.5281/zenodo.23037895",
+  "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.23037895",
+  "self_html": "https://zenodo.org/records/23037895",
+  "self_iiif_manifest": "https://zenodo.org/api/iiif/record:23037895/manifest",
+  "self_iiif_sequence": "https://zenodo.org/api/iiif/record:23037895/sequence/default",
+  "versions": "https://zenodo.org/api/records/23037895/versions"
+ },
+ "metadata": {
+  "access_right": "open",
+  "creators": [
+   {
+    "affiliation": "School of Mathematics and Systems Science, Wuhan University of Science and Technology; CSSC-LINCOM Electronics (Wuhan) Co., Ltd.",
+    "name": "Yuan, Hao",
+    "orcid": "0009-0009-5544-5414"
+   },
+   {
+    "affiliation": "School of Mathematics and Systems Science, Wuhan University of Science and Technology",
+    "name": "Wang, Wenbo",
+    "orcid": "0000-0002-2130-7672"
+   },
+   {
+    "affiliation": "CSSC-LINCOM Electronics (Wuhan) Co., Ltd.",
+    "name": "Li, Tian",
+    "orcid": "0009-0002-3378-2646"
+   },
+   {
+    "affiliation": "School of Mathematics and Systems Science, Wuhan University of Science and Technology",
+    "name": "Chen, Guici",
+    "orcid": "0000-0002-3069-0829"
+   },
+   {
+    "affiliation": "CSSC-LINCOM Electronics (Wuhan) Co., Ltd.",
+    "name": "Zeng, Lingjiang",
+    "orcid": "0009-0001-2488-6657"
+   },
+   {
+    "affiliation": "CSSC-LINCOM Electronics (Wuhan) Co., Ltd.",
+    "name": "Liu, Sixian",
+    "orcid": "0009-0008-8317-5274"
+   }
+  ],
+  "description": "<p>VTUAD (rebuilt) is an open reconstruction of the Vessel-Type Underwater Acoustic Dataset (VTUAD) from its public upstream source, the Ocean Networks Canada (ONC) archive (https://data.oceannetworks.ca). Every label is generated automatically by aligning co-archived Automatic Identification System (AIS) messages with hydrophone recordings &mdash; no human listening is involved at any stage of labeling.</p>\n<p>Dataset at a glance:<br>- Recordings: 525 labeled single-vessel scenario clips (509 vessel scenarios + 16 dedicated background recordings)<br>- Duration: ~56.0 hours of 32 kHz single-channel WAV audio<br>- Classes: 12 &mdash; 11 AIS-derived vessel types + background noise<br>- Segments: 133,784 labeled log-mel segments (16 kHz, 3 s segments with 1.5 s hop, 128-bin log-mel; train 95,103 / val 20,479 / test 18,202)<br>- Split: frozen, stratified recording-level train/validation/test partition of 369/80/76 clips (70/15/15), pairwise group intersections exactly zero, SHA-256-checksummed<br>- Location: ONC icListen hydrophone ICLISTENAF2523, Strait of Georgia, British Columbia, Canada<br>- Period: May 2016 &ndash; May 2017<br>- Per-clip metadata: MMSI, UTC interval, vessel dimensions, and CTD-derived environmental covariates (22 columns)</p>\n<p>This deposit contains the metadata registry, the frozen split, the complete rebuild pipeline code, the full WAV clips (12 per-class ZIP archives, ~25 GB, since v1.1), and the precomputed log-mel feature store (train split shipped as 7 parts). The WAV audio (~25 GB) can be regenerated from the ONC archive with the released pipeline. Every clip retains its vessel MMSI, so users can optionally enforce vessel-level (hull-level) split isolation &mdash; a stronger leakage guard than the released recording-level default.</p>\n<p>Source data provided by Ocean Networks Canada (data.oceannetworks.ca), used under CC-BY 4.0.</p>\n<p>Version v1.1 adds the full WAV clips (525 clips, 25 GB) as 12 per-class ZIP archives (vtuad_wav_&lt;class&gt;.zip). SHA-256 checksums: see SHA256SUMS.txt included in this version. The v1.0.0 metadata, splits, features, and code files are unchanged.</p>\n<p><strong>Version v1.2.0 (registry &amp; feature-store fix release):</strong> traceable identifiers (clip_uid = SHA-256 of WAV bytes; segment_uid per 3 s segment); single label source (metadata.csv by relative path) fixing 15 mislabeled clips and restoring 8 train recordings / 1,511 segments lost to a filename collision (segments now 133,784: train 95,103 / val 20,479 / test 18,202); explicit per-clip utc_begin/utc_end; feature store rebuilt with collision-free names and relative-path manifests; frozen split membership unchanged (vtuad_v2.json, corrections documented); reference baseline re-run: accuracy 0.4149 &plusmn; 0.0143, macro-F1 0.2576 &plusmn; 0.0137 (was 0.3620 &plusmn; 0.0058 / 0.2390 &plusmn; 0.0141). WAV audio byte-identical to v1.1.0. See CHANGELOG.md inside zenodo_vtuad_v1.2.0.zip. Note: vtuad_features_train.zip (7.40 GB) is shipped as 7 split parts (vtuad_features_train.zip.part01&ndash;part07); concatenate them in order (Windows: copy /b part01+...+part07 vtuad_features_train.zip; Unix: cat part0* &gt; vtuad_features_train.zip) and verify against the whole-file SHA-256 in SHA256SUMS.txt &mdash; see README_vtuad_features_train_parts.txt.</p>\n<p><strong>What is new in v1.3.0 (2026-09-23):</strong> (1) <code>vtuad_strict_wav_vessel.zip</code> (509 clips; uploaded as three equal byte-split parts <code>.part01</code>-<code>.part03</code>, concatenate in order to restore - see <code>README_vtuad_strict_wav_vessel_parts.txt</code>) and <code>vtuad_strict_wav_background.zip</code> (16 clips): all 525 recordings re-cut to the exact AIS-qualified interval bounds (v1.2.0 released archive-aligned containers; both views describe the same scenarios). <code>strict_interval_wav_SHA256SUMS.txt</code> gives the per-clip SHA-256 ledger for the WAVs inside the archives. (2) <code>registry_anonymized.csv</code>: clip registry with the MMSI column removed; a persistent pseudonymous <code>hull_id</code> retains per-hull grouping for split isolation and provenance auditing. (3) <code>registry_verification_sample30.csv</code> (+ companion README): manual registry-verification ledger of a stratified 30-MMSI sample (covering 9 of 11 vessel classes, 82 of the 525 recordings) cross-checked on 2026-09-23 against the Canadian ISED vessel registry (NMID), VesselFinder, MarineTraffic, and MyShipTracking: 28 confirmed, 2 unresolved (suspected MMSI reuse after the recording window), 0 contradicted. (4) <code>static_field_fill_audit.csv</code> (hull x field fill provenance) and <code>static_field_conflicts.csv</code> (one row per hull) with <code>static_audit_README.md</code>: a full audit of how each released <code>class_code</code>/length/beam was reconstructed from AIS static messages. Note that the conflict counts are a lower bound: only 3 days of raw NMEA survived for direct re-decode, so conflicts outside that evidence window cannot be observed. (5) Documentation refresh: dataset_card.md, CITATION.cff, environment.yml.</p>",
+  "doi": "10.5281/zenodo.23037895",
+  "keywords": [
+   "underwater acoustics",
+   "vessel noise",
+   "AIS",
+   "ship classification",
+   "dataset"
+  ],
+  "license": {
+   "id": "cc-by-4.0"
+  },
+  "notes": "v1.2.0 supersedes v1.1.0 on the registry/feature-store layer only; WAV zips are unchanged. Full changelog and validation evidence are included in zenodo_vtuad_v1.2.0.zip. vtuad_features_train.zip is split into 7 parts; merge per README_vtuad_features_train_parts.txt.<p><strong>v1.3.1 (supplementary enhancement; audio, registry, feature library and frozen split byte-identical to v1.3.0).</strong> Adds the interval &amp; audio audit pack: per-spell interval-UID closure ledger (541→511→509/525 chain), a three-day grouping-defect audit with strict-adjacency corrected sample tables, target-identity (MMSI stability) audit of the 13 clips of 2016-09-08, cut-rule simulation of all 525 clips (wrap-around splice accounting), independent log-mel re-computation checks, per-clip acoustic statistics (clip_acoustic_stats.csv, incl. SOG statistics for the 13 clips covered by the surviving raw-AIS day), per-seed (42–46) test predictions/probabilities with the clip-clustered paired bootstrap record, and a per-stream license-evidence note. See interval_audit_readme.md and v131_supplementary_SHA256SUMS.txt.</p><p><strong>v1.3.2 (supplementary enhancement; all audio, registry, feature library and frozen split byte-identical to v1.3.0/v1.3.1).</strong> Adds <code>vtuad_wraparound_splice_clips_v1.csv</code> (+ companion README <code>vtuad_wraparound_splice_clips_v1_README.md</code>): a per-clip manifest of the 167 wrap-around splice clips &mdash; the single-source-WAV subset of the 184 clips whose released container exceeds the labelled AIS interval by exactly 300 s, in which the clip tail re-reads the beginning of the same source file (audio recorded before utc_begin). For each clip the manifest gives the strict (AIS-qualified) interval, the nominal container interval, the 300 s extension duration, and the recommendation to use the strict-interval WAV (released since v1.3.0) for label-predicate-strict studies. All other files are unchanged from v1.3.1.</p>",
+  "publication_date": "2026-09-29",
+  "related_identifiers": [
+   {
+    "identifier": "https://data.oceannetworks.ca",
+    "relation": "isDerivedFrom",
+    "resource_type": "dataset",
+    "scheme": "url"
+   }
+  ],
+  "relations": {
+   "version": [
+    {
+     "index": 5,
+     "is_last": false,
+     "parent": {
+      "pid_type": "recid",
+      "pid_value": "22274549"
+     }
+    }
+   ]
+  },
+  "resource_type": {
+   "title": "Dataset",
+   "type": "dataset"
+  },
+  "title": "VTUAD: An AIS-Auto-Labeled Vessel-Type Underwater Acoustic Dataset Reconstructed from Ocean Networks Canada Archives",
+  "version": "1.3.2"
+ },
+ "modified": "2026-09-29T11:37:23.916236+00:00",
+ "owners": [
+  {
+   "id": "1863231"
+  }
+ ],
+ "recid": "23037895",
+ "revision": 4,
+ "state": "done",
+ "stats": {
+  "downloads": 50173,
+  "unique_downloads": 11428,
+  "unique_views": 2651,
+  "version_downloads": 33624,
+  "version_unique_downloads": 6836,
+  "version_unique_views": 1268,
+  "version_views": 1410,
+  "views": 2893
+ },
+ "status": "published",
+ "submitted": true,
+ "swh": {},
+ "title": "VTUAD: An AIS-Auto-Labeled Vessel-Type Underwater Acoustic Dataset Reconstructed from Ocean Networks Canada Archives",
+ "updated": "2026-09-29T11:37:23.916236+00:00"
+}
