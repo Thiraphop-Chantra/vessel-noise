@@ -261,10 +261,12 @@ def select_candidates(
 ) -> tuple[str, str | None, pd.DataFrame]:
     """The candidate rule of DECISIONS D-023 over trained runs.
 
-    Eligible: the run beats both S1 baselines on every frozen set (first part of C6).
-    First candidate: the eligible run with the highest stress score. Second: the best
-    eligible run of the other model family, or else the next eligible run. Returns the
-    two run ids and the ranking of every run (highest stress score first).
+    Only twins trained on split ``train`` are ranked: a final version (split ``all``) has
+    seen the backgrounds and hulls of the frozen sets. Eligible: the run beats both S1
+    baselines on every frozen set (first part of C6). First candidate: the eligible run
+    with the highest stress score. Second: the best eligible run of the other model
+    family, or else the next eligible run. Returns the two run ids and the ranking of
+    every run (highest stress score first).
     """
     from vnoise.predict import read_record
     from vnoise.train import c6_verdict, load_scores
@@ -272,6 +274,11 @@ def select_candidates(
     rows = []
     for run_dir in runs:
         record = read_record(run_dir)
+        if record.get("split") != "train":
+            raise ValueError(
+                f"{run_dir}: only runs trained on split train are ranked, "
+                f"this one is on split {record.get('split')!r}"
+            )
         scores = load_scores(run_dir)
         verdict = c6_verdict(scores, baselines)
         table = pd.read_csv(Path(run_dir) / STRESS_FILE)

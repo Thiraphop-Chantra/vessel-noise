@@ -194,7 +194,8 @@ def test_evaluate_run_writes_the_stress_table_next_to_the_model(tmp_path):
 def _run(tmp_path, name, family, stress_value, beats):
     folder = tmp_path / name
     folder.mkdir()
-    record = {"run_id": name, "family": family, "config_name": f"{family}-cfg", "variant": "v6-mix"}
+    record = {"run_id": name, "family": family, "config_name": f"{family}-cfg", "variant": "v6-mix",
+              "split": "train"}  # fmt: skip
     (folder / "run.json").write_text(json.dumps(record))
     sets = [("v1-base", "period"), ("v1-base", "station")]
     value = 0.9 if beats else 0.5
@@ -249,3 +250,14 @@ def test_baseline_rows_are_scored_like_models():
     table = stress.baseline_tables(load=load, make=fake_make, fit_n=50)
     assert set(table["model"]) == {"baseline constant", "baseline physics"}
     assert len(table) == 2 * len(stress.CONDITIONS) * len(stress.STRESS_SETS)
+
+
+def test_select_refuses_a_run_not_trained_on_split_train(tmp_path):
+    # D-023 ranks twins on split train only; a final version on split all has seen the
+    # backgrounds and hulls of the frozen sets, so its scores would be inflated
+    runs = [_run(tmp_path, "nn-a", "nn", 0.80, True), _run(tmp_path, "gbdt-b", "gbdt", 0.85, True)]
+    record = json.loads((runs[1] / "run.json").read_text())
+    record["split"] = "all"
+    (runs[1] / "run.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="split train"):
+        stress.select_candidates(runs, _baselines())
