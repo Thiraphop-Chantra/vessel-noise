@@ -358,6 +358,43 @@ def evaluate(
     return pd.DataFrame(rows)
 
 
+def evaluate_by_station(
+    predict: Predictor | Mapping[str, Predictor],
+    *,
+    sets: Sequence[tuple[str, str]] | None = None,
+    root: Path = VAL_ROOT,
+) -> pd.DataFrame:
+    """Scores per station inside every frozen set: one row per (variant, split, station).
+
+    Shows how much of a set's score rests on each background station; there is no
+    interval here because a station's windows often come from very few days.
+    """
+    rows = []
+    for variant, split in sets if sets is not None else frozen_sets(root):
+        valset = load_val(variant, split, root=root)
+        function = predict[variant] if isinstance(predict, Mapping) else predict
+        share_pred, score_pred = function(valset.X)
+        n = len(valset.y_share)
+        share_pred = _checked(share_pred, n, "share prediction")
+        score_pred = _checked(score_pred, n, "score prediction")
+        sites = valset.meta["site_id"].to_numpy().astype(int)
+        for site in sorted(set(sites.tolist())):
+            mask = sites == site
+            error = rmse(valset.y_share[mask], share_pred[mask])
+            rows.append(
+                {
+                    "variant": variant,
+                    "split": split,
+                    "site_id": site,
+                    "n": int(mask.sum()),
+                    "one_minus_rmse": 1.0 - error,
+                    "rmse": error,
+                    "auc": roc_auc(valset.y_added[mask].astype(bool), score_pred[mask]),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def _counts(meta: pd.DataFrame, column: str, *, numeric: bool = False) -> dict[str, int]:
     counts = meta[column].astype(str).value_counts()
     keys = sorted(counts.index, key=(lambda key: int(key)) if numeric else str)

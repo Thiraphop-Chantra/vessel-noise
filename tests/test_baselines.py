@@ -113,3 +113,21 @@ def test_run_baselines_scores_every_set(tiny, tmp_path):
     text = report.read_text()
     assert text.count("| constant |") == 4 and text.count("| physics |") == 4
     assert "./run python -m vnoise.eval baselines" in text
+
+
+def test_report_has_per_station_rows(tiny, tmp_path):
+    root, make = tiny
+    table, details = baselines.run_baselines(
+        root=root, make=make, b=10, fit_n=100, physics_variant="v6-test"
+    )
+    by_station = details["by_station"]
+    assert set(by_station.columns) >= {"variant", "split", "site_id", "n", "constant", "physics"}
+    report = tmp_path / "report.md"
+    baselines.write_report(report, table, details, root=root)
+    text = report.read_text()
+    assert "## Per station" in text
+    section = text.split("## Per station", 1)[1].split("\n## ", 1)[0]
+    rows = [
+        line for line in section.splitlines() if line.startswith("| v") and "variant" not in line
+    ]
+    assert len(rows) == len(by_station)

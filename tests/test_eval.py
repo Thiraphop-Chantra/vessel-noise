@@ -202,3 +202,27 @@ def test_describe_orders_stations_numerically():
         meta=meta, y_added=np.zeros(6), y_share=np.zeros(6), X=np.zeros((6, 15, 25))
     )
     assert list(ev.describe(fake)["stations"]) == ["9", "10", "13"]
+
+
+def test_evaluate_by_station_splits_every_set(tiny_sets):
+    root, _, _ = tiny_sets
+    truth = {}
+    for variant in ("v1-test", "v2-test"):
+        for split in ev.VAL_SPLITS:
+            valset = ev.load_val(variant, split, root=root)
+            truth[valset.X.tobytes()] = (valset.y_share, valset.y_added.astype(float))
+    table = ev.evaluate_by_station(lambda X: truth[X.tobytes()], root=root)
+    assert set(table.columns) >= {
+        "variant",
+        "split",
+        "site_id",
+        "n",
+        "one_minus_rmse",
+        "rmse",
+        "auc",
+    }
+    for (variant, split), rows in table.groupby(["variant", "split"]):
+        valset = ev.load_val(variant, split, root=root)
+        assert sorted(rows["site_id"]) == sorted(set(valset.meta["site_id"].astype(int)))
+        assert rows["n"].sum() == len(valset.y_share)
+    assert (table["one_minus_rmse"] == 1.0).all()

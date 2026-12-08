@@ -111,6 +111,17 @@ def run_baselines(
     physics_table = ev.evaluate(physics, sets=sets, root=root, b=b)
     constant_table.insert(0, "baseline", "constant")
     physics_table.insert(0, "baseline", "physics")
+    keys = ["variant", "split", "site_id", "n"]
+    by_station = (
+        ev.evaluate_by_station(predictors, sets=sets, root=root)
+        .rename(columns={"one_minus_rmse": "constant"})[[*keys, "constant"]]
+        .merge(
+            ev.evaluate_by_station(physics, sets=sets, root=root).rename(
+                columns={"one_minus_rmse": "physics", "auc": "physics_auc"}
+            )[[*keys, "physics", "physics_auc"]],
+            on=keys,
+        )
+    )
     details = {
         "constants": constants,
         "physics_q": q,
@@ -119,6 +130,7 @@ def run_baselines(
         "fit_seed": BASELINE_SEED,
         "physics_variant": physics_variant,
         "bootstrap_b": b,
+        "by_station": by_station,
     }
     return pd.concat([constant_table, physics_table], ignore_index=True), details
 
@@ -196,6 +208,21 @@ def write_report(path: Path, table: pd.DataFrame, details: dict[str, Any], *, ro
             f"{quantiles[1] if quantiles else float('nan'):.3f} | "
             f"{summary['observed_fraction']:.3f} | {stations} |"
         )
+    lines += [
+        "",
+        "## Per station",
+        "",
+        "1 - RMSE inside each set, by background station (no interval: a station's windows "
+        "often come from a few days only, see DECISIONS D-019).",
+        "",
+        "| variant | split | station | n | constant 1 - RMSE | physics 1 - RMSE | physics AUC |",
+        "|---|---|---|---|---|---|---|",
+        *[
+            f"| {row['variant']} | {row['split']} | {row['site_id']} | {row['n']} | "
+            f"{_fmt(row['constant'])} | {_fmt(row['physics'])} | {_fmt(row['physics_auc'], 3)} |"
+            for row in details["by_station"].to_dict("records")
+        ],
+    ]
     lines += [
         "",
         "## Notes",
