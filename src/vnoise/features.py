@@ -26,7 +26,6 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from vnoise.baselines import excess_energy_share
 from vnoise.reference import BAND_CENTRES_HZ, N_BANDS
 
 N_MINUTES = 15
@@ -70,6 +69,52 @@ def _slope(y: np.ndarray, x: np.ndarray, axis: int) -> np.ndarray:
         numerator = (dx * dy).sum(axis=axis)
         denominator = (dx * dx).sum(axis=axis)
         return np.where(denominator > 0.0, numerator / denominator, np.nan)
+
+
+def _quantile_over_minutes(values: np.ndarray, q: float) -> np.ndarray:
+    """``np.nanquantile(values, q, axis=1)`` (linear method) for ``[n, 15, 25]``, vectorised.
+
+    numpy evaluates the NaN-aware quantile one slice at a time, which is far too slow
+    for hundreds of thousands of windows; sorting puts NaN last, so the finite entries
+    of each (window, band) come first and the quantile is read by index.
+    """
+    ordered = np.sort(values, axis=1)
+    count = np.isfinite(values).sum(axis=1)
+    position = q * np.maximum(count - 1, 0)
+    below = np.floor(position).astype(np.int64)
+    above = np.minimum(below + 1, np.maximum(count - 1, 0))
+    low = np.take_along_axis(ordered, below[:, None, :], axis=1)[:, 0, :]
+    high = np.take_along_axis(ordered, above[:, None, :], axis=1)[:, 0, :]
+    weight = position - below
+    with _quiet():
+        value = np.where(
+            weight >= 0.5, high - (high - low) * (1.0 - weight), low + (high - low) * weight
+        )
+    return np.where(count > 0, value, np.nan)
+
+
+def excess_shares(X: np.ndarray, quantiles: tuple[float, ...] = EXCESS_QUANTILES) -> np.ndarray:
+    """``vnoise.baselines.excess_energy_share`` for several quantiles at once, ``[n, len(q)]``.
+
+    Same definition as the S1 baseline: per band the background is the q-quantile of the
+    linear band energy over the window's observed minutes; the share is the energy above
+    it over the total observed energy.
+    """
+    X = _as_windows(X)
+    energy = 10.0 ** (X / 10.0)
+    finite = np.isfinite(energy)
+    total = np.where(finite, energy, 0.0).sum(axis=(1, 2))
+    shares = []
+    for q in quantiles:
+        with _quiet():
+            floor = np.nanmin(energy, axis=1) if q == 0.0 else _quantile_over_minutes(energy, q)
+        floor = floor[:, None, :]
+        excess = np.where(finite & np.isfinite(floor), np.maximum(energy - floor, 0.0), 0.0)
+        above = excess.sum(axis=(1, 2))
+        with _quiet():
+            share = np.where(total > 0.0, above / total, 0.0)
+        shares.append(np.clip(share, 0.0, 1.0))
+    return np.stack(shares, axis=1)
 
 
 def _minute_levels(X: np.ndarray) -> np.ndarray:
@@ -189,7 +234,7 @@ def window_features(X: np.ndarray) -> np.ndarray:
             _pick_rows(X, loud) - _pick_rows(X, quiet),
         ]
     blocks = [np.stack(columns, axis=1), *per_band]
-    blocks.append(np.stack([excess_energy_share(X, q) for q in EXCESS_QUANTILES], axis=1))
+    blocks.append(excess_shares(X))
     blocks.append(
         np.stack(
             [
