@@ -176,3 +176,11 @@ def test_drift_changes_last_minute_only_when_enabled():
     gains = channel.channel_gains_db(np.random.default_rng(5), "wide", moving)
     assert not np.allclose(gains[0], gains[14])
     np.testing.assert_allclose(gains[7] - gains[0], (gains[14] - gains[0]) * 0.5, atol=1e-9)
+
+
+def test_ripple_has_the_requested_size_in_every_band():
+    params = _channel(**{"channel.mild": {"tilt_db_per_decade": [0.0, 0.0], "ripple_db": 1.0}})
+    gains = np.stack(
+        [channel.channel_gains_db(np.random.default_rng(s), "mild", params)[0] for s in range(3000)]
+    )
+    np.testing.assert_allclose(gains.std(axis=0), 1.0, atol=0.06)  # edge bands included

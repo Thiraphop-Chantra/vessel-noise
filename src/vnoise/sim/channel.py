@@ -21,15 +21,26 @@ from vnoise.sim.passage import WINDOW_MINUTES, log_uniform
 from vnoise.sim.variants import Channel, WideChannel
 
 _LOG_F = np.log10(BAND_CENTRES_HZ / 1000.0)
-_SMOOTH = np.array([0.25, 0.5, 0.25])
-# Standard deviation of white noise after the 3-tap smoothing: sqrt(0.25^2 + 0.5^2 + 0.25^2).
-_SMOOTH_STD = float(np.sqrt(np.sum(_SMOOTH**2)))
+
+
+def _smoothing_matrix(n: int) -> np.ndarray:
+    """3-tap [0.25, 0.5, 0.25] smoothing of n bands, edge bands repeated, rows scaled to unit norm.
+
+    With white Gaussian input, every band of the output then has a standard deviation
+    of exactly 1, so ``ripple_db`` is the per-band standard deviation of the ripple.
+    """
+    matrix = np.zeros((n, n))
+    for band in range(n):
+        for offset, weight in ((-1, 0.25), (0, 0.5), (1, 0.25)):
+            matrix[band, min(max(band + offset, 0), n - 1)] += weight
+    return matrix / np.sqrt((matrix**2).sum(axis=1, keepdims=True))
+
+
+_SMOOTH = _smoothing_matrix(BAND_CENTRES_HZ.size)
 
 
 def _ripple(rng: np.random.Generator, size_db: float) -> np.ndarray:
-    noise = rng.standard_normal(BAND_CENTRES_HZ.size)
-    padded = np.r_[noise[0], noise, noise[-1]]
-    return size_db * np.convolve(padded, _SMOOTH, mode="valid") / _SMOOTH_STD
+    return size_db * (_SMOOTH @ rng.standard_normal(BAND_CENTRES_HZ.size))
 
 
 def _tilt_and_ripple(rng: np.random.Generator, tilt: tuple[float, float], ripple: float):

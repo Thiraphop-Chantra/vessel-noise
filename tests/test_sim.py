@@ -268,3 +268,21 @@ def test_split_pools_respected(real):
     assert set(train.loc[train["added"], "hull_id"]) <= train_hulls
     assert set(station["site_id"]) <= set(splits.HELD_OUT_SITES)
     assert set(station.loc[station["added"], "hull_id"]) <= val_hulls
+
+
+def test_missing_label_names_a_pattern_only_when_it_removed_cells(fake):
+    v = _variant(**{
+        "missing.synthetic_prob": 1.0,
+        "missing.patterns": {"minutes": 1.0},
+        "missing.minutes_dropped": [1, 1],
+        "background.min_valid_minutes": {12: 1.0},
+    })  # fmt: skip
+    b = _batch(v, 600, 19, fake)
+    natural = np.where(
+        b.meta["site_id"].to_numpy() == 3, 300, 375
+    )  # station 3: minutes 0, 7, 14 absent
+    cells = b.meta["n_observed_cells"].to_numpy()
+    synthetic = (b.meta["missing"] != "natural").to_numpy()
+    assert synthetic.any() and (~synthetic).any()
+    assert np.all(cells[synthetic] < natural[synthetic])
+    assert np.all(cells[~synthetic] == natural[~synthetic])

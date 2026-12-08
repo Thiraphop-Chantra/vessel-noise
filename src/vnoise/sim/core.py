@@ -127,6 +127,8 @@ def _synthetic_drop(
             count = int(rng.integers(params.top_bands_dropped[0], params.top_bands_dropped[1] + 1))
             drop[:, N_BANDS - count :] = True
         if (natural & ~drop).mean() >= params.min_observed_fraction:
+            if not (natural & drop).any():  # it removed only cells that were already missing
+                return "natural", none
             return pattern, drop
     return "natural", none
 
