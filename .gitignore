@@ -1,0 +1,43 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+/dist/
+/build/
+
+# Project-local download caches (Hugging Face, torch, Jupyter ...),
+# set up by ~/.claude/hooks/project-env.sh
+.cache/
+
+# Data, weights and scratch output: large or re-creatable, kept out of git.
+# Their SHA-256 manifests are committed under compliance/manifests/.
+# Anchored to the repo root so that code folders such as src/vnoise/models/
+# and configs/models/ stay tracked.
+/data/
+/artifacts/
+/scratch/
+/models/
+/output/
+/outputs/
+mlruns/
+wandb/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Claude Code: personal settings, worktrees and session bookkeeping
+.claude/settings.local.json
+.claude/worktrees/
+.claude/.cc-writes/
+.worktrees/
+CLAUDE.local.md
+
+# macOS
+.DS_Store

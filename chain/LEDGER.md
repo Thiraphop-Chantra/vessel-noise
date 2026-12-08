@@ -1,0 +1,32 @@
+# LEDGER — ชนะ Underwater Vessel Noise Challenge   อ่านไฟล์นี้ก่อนในทุก session ของ stage (session ของ reviewer ทำตาม prompt ของตัวเอง)
+
+ผู้เขียนทีละคน แต่ละคนแก้เฉพาะส่วนของตัวเองและคงส่วนอื่นไว้ตามเดิมทุกตัวอักษร: "Current state" และ "Log" → stage ที่กำลังทำ ตอนจบ session · "Gate verdicts and approvals" → เจ้าของ gate (session ของ reviewer, ผู้ใช้ที่ H#, หรือ session ถัดไปหลังรัน script check ซ้ำ) · "Plan" → ผู้ใช้ โดยแทนด้วยแถวที่ chain-planner คืนมาหลัง plan change ที่อนุมัติแล้ว · สถานะ DONE → ผู้ใช้ตอนปิดงาน · R0 ไม่เขียนอะไรในโฟลเดอร์นี้ ผู้ใช้เป็นคนบันทึก `research/BRIEF.md`
+Spec: SPEC.md (draft, v1) · Chain rules: CLAUDE.md หัวข้อ "Chain rules" · Run document: RUN.md · Prompt ของแต่ละ stage: chain/prompts/<ID>.md (สำเนาจาก RUN.md ห้ามแก้แยก)
+
+## Plan = the chain map (เปลี่ยนได้ผ่าน plan change ที่อนุมัติแล้วเท่านั้น)
+| ID | Stage | Model @ env | depends_on | Wave | Reads | Writes (sole writer) | Finish line | Gate | Cut reason |
+|---|---|---|---|---|---|---|---|---|---|
+| R0 | Research brief | Opus 5.5 @ Claude chat, Research mode | H0 | 1 | prompt ของตัวเอง, เว็บสาธารณะ | (ผู้ใช้บันทึก) `research/BRIEF.md` | brief ที่มีตาราง prior และรายการอ้างอิง | checklist โดย S1 ตอนเริ่ม | ขนาด session: งานอ่านจำนวนมากแยกจากงานโค้ด; ทำคู่กับ S0 ได้เพราะไม่มีไฟล์ร่วมกัน |
+| S0 | Setup และข้อมูล (handoff `00-setup`) | Fable 5.2 @ Claude Code บน Mac | H0 | 1 | SPEC, FACTS, `data/raw/zindi/` | โครง repo, `run`, `src/vnoise/{reference,io,infer,submit}`, โครง `src/vnoise/checks/`, test ของตัวเอง, `data/raw/vtuad/`, `data/processed/{vtuad_bank,sa_bg}`, `reports/sa_profile.md`, `compliance/`, `candidates/c00-constant` | ข้อมูลตามสัญญา I1, I2; firewall; ร่างประกาศ | script (S1 รันซ้ำ) แล้ว H1 | ชนิดการตรวจต่างกัน (checksum, จำนวนแถว) และต้องมีการตัดสินใจของคน (โพสต์สาธารณะ) |
+| S1 | Simulator และ validation (handoff `01-sim`) | Fable 5.2 @ Claude Code บน Mac | S0, R0 | 2 | SPEC, FACTS, handoff 00, `research/BRIEF.md`, `reports/sa_profile.md` | `src/vnoise/{sim,splits,eval,baselines}`, `src/vnoise/checks/s1.py`, test ของตัวเอง, `configs/variants/`, `data/processed/val/`, `reports/s1_*.md`, รายการใน DECISIONS | simulator, variants ที่ตรึงแล้ว, ชุด validation, baseline | script แล้ว reviewer (Opus 5.5) | ความผิดพลาดขยายต่อ: ตัวเลขทุกตัวหลังจากนี้ขึ้นกับมัน |
+| S2 | Modelling round ทำซ้ำเป็น S2.1 ถึง S2.6 (handoff `02-model-r<n>`) | Fable 5.2 @ Claude Code บน Mac | S1 (รอบแรก); รอบก่อนหน้าและ H2 ของรอบนั้น (รอบถัดไป) | 3 เป็นต้นไป | SPEC, FACTS, handoff 01 และรอบก่อน, บรรทัด H2 ใน ledger, DECISIONS | `src/vnoise/{features,models,train,predict}`, `src/vnoise/checks/{candidates,repro}.py`, test ของตัวเอง, `configs/models/`, `candidates/c01` เป็นต้นไป, `artifacts/<cid>/`, `reports/s2_r<n>.md`, รายการใน DECISIONS | candidate พร้อมอัปโหลดไม่เกิน 2 ตัว (รอบสุดท้ายไม่เกิน 4) และ gate report | script (session ถัดไปรันซ้ำ) แล้ว H2 | ต้องหยุดรอคะแนน public และการตัดสินใจของคน (ใช้โควตา) |
+| W1 | หลักฐานจากข้อมูลจริง (handoff `03-evidence`) | Fable 5.2 @ Claude Code บน Mac | S2.1 | หลัง S2.2 | SPEC, FACTS, BRIEF, handoff 01 และ S2 ล่าสุด | `writeup/{results,figures,code}`, `writeup/RESULTS.md`, `writeup/MANIFEST.csv`, `writeup/MODEL.txt`, `src/vnoise/analysis/`, test ของตัวเอง, `artifacts/writeup/` | ชุดหลักฐานที่สร้างซ้ำได้ | script (W2 รันซ้ำ) | ชนิดการตรวจต่างกัน (ตัวเลขและรูปจากข้อมูลจริง) |
+| W2 | Write-up PDF (handoff `04-writeup`) | Fable 5.2 @ Claude Code บน Mac | W1, R0 | หลัง W1 | SPEC, FACTS, BRIEF, handoff 03, `writeup/`, template ใน `data/raw/zindi/` | `writeup/tex/`, `writeup/final/`, `writeup/checks/` | PDF, `code.zip`, `FORM.md` | script แล้ว reviewer (Opus 5.5) แล้ว H3 | งานเขียนเสียงเดียว; ต้องมีการตัดสินใจของคน (ส่งฟอร์ม) |
+| S5 | Release และการเลือก final (handoff `05-release`) | Fable 5.2 @ Claude Code บน Mac | S2 รอบสุดท้ายและ H2 ของรอบนั้น | สุดท้าย | SPEC, FACTS, ledger, card ของทุก candidate, DECISIONS | `release/`, `docs/WALKTHROUGH-TH.md`, `compliance/DECLARATION-final.md`, `src/vnoise/checks/release.py`, test ของตัวเอง | แพ็กเกจ reproducible และ gate report เสนอ 2 ไฟล์ | script แล้ว H4 | ชนิดการตรวจต่างกัน (สร้างซ้ำใน checkout ใหม่) และการตัดสินใจของคน (เลือก final) |
+Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบแรกของ stage ด้วย แล้วยกให้ผู้ใช้
+
+## Current state (เขียนใหม่ทุกครั้งที่จบ session; ไม่เกิน 40 บรรทัด)
+- Chain: running · Active stage: ยังไม่เริ่ม (รอ H0) | Stage state: not started
+- Last snapshot: ไม่มี | Upstream gate re-verified at start: ไม่มี
+- Gate for this stage: รอผู้ใช้ที่ H0
+- In flight: ไม่มี
+- Next action: ผู้ใช้อนุมัติ H0 แล้วเปิด S0 ใน Claude Code และ R0 ใน Claude chat พร้อมกัน
+- Blockers / decisions awaited: H0
+- Must-read next: SPEC.md, chain/FACTS.md
+
+## Gate verdicts and approvals (เพิ่มบรรทัดละหนึ่งรายการ; เจ้าของ gate เป็นผู้เขียน)
+- H0 approved 2026-12-08 (user)
+
+## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
+- 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
+- 2026-12-08 S0 เริ่ม — session บันทึกบรรทัด H0 และ status ใน SPEC.md แทนผู้ใช้ ตามข้อความ "อนุมัติ H0" ในแชตและคำตอบของผู้ใช้ตอนวางแผน; start check ข้อ 1 ถึง 3 ผ่าน (ขนาดไฟล์ตรง FACTS, ดิสก์ว่าง 343 GiB)
