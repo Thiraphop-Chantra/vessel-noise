@@ -1,0 +1,121 @@
+cid: c04-gbdt-v6mix
+created_utc: '2026-12-08T18:47:55Z'
+git_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+variant_ids:
+- v6-mix
+family: gbdt-hgb
+seeds:
+- 1
+train_data: '300,000 windows simulated during training by vnoise.sim.make_batch(''v6-mix'',
+  split=''all'', seeds from configs/models/gbdt-hgb.yaml): released South African
+  backgrounds and VTUAD v1.3.2 vessel clips of the split (split all: every station
+  and every hull; FACTS F-27, final model after validation)'
+val_scores:
+  source: 'twin: the same recipe and seed trained on split train'
+  twin_run: gbdt-v6-mix-train-s1
+  mean_one_minus_rmse: 0.8999
+  sets:
+    v1-base/period:
+      one_minus_rmse: 0.9108
+      ci95:
+      - 0.8998
+      - 0.9205
+      auc: 0.977
+    v1-base/station:
+      one_minus_rmse: 0.8971
+      ci95:
+      - 0.8792
+      - 0.9135
+      auc: 0.961
+    v2-trajectory/period:
+      one_minus_rmse: 0.9012
+      ci95:
+      - 0.8883
+      - 0.9123
+      auc: 0.972
+    v2-trajectory/station:
+      one_minus_rmse: 0.8899
+      ci95:
+      - 0.8743
+      - 0.9045
+      auc: 0.956
+    v3-channel/period:
+      one_minus_rmse: 0.9013
+      ci95:
+      - 0.8874
+      - 0.9149
+      auc: 0.972
+    v3-channel/station:
+      one_minus_rmse: 0.8954
+      ci95:
+      - 0.8765
+      - 0.9122
+      auc: 0.962
+    v4-prior/period:
+      one_minus_rmse: 0.9217
+      ci95:
+      - 0.9084
+      - 0.9335
+      auc: 0.911
+    v4-prior/station:
+      one_minus_rmse: 0.8977
+      ci95:
+      - 0.874
+      - 0.9228
+      auc: 0.881
+    v5-data/period:
+      one_minus_rmse: 0.907
+      ci95:
+      - 0.893
+      - 0.9196
+      auc: 0.975
+    v5-data/station:
+      one_minus_rmse: 0.8899
+      ci95:
+      - 0.8781
+      - 0.9012
+      auc: 0.955
+    v6-mix/period:
+      one_minus_rmse: 0.9009
+      ci95:
+      - 0.8866
+      - 0.9127
+      auc: 0.93
+    v6-mix/station:
+      one_minus_rmse: 0.886
+      ci95:
+      - 0.8689
+      - 0.9007
+      auc: 0.928
+calibration_split: data/processed/val (frozen validation sets of vnoise.eval; used
+  only to score and choose between declared models; no calibration parameter is fitted)
+infer_cmd: ./run python -m vnoise.predict c04-gbdt-v6mix
+submission_sha256: 10c40aa1d630a71e547d9d31a776f205bd4dab55667698ceb47b0be1cd696d35
+decision: D-025
+train_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+trained_utc: '2026-12-08T18:46:11Z'
+config: configs/models/gbdt-hgb.yaml
+config_sha256: 41f0d1040600c5530cf266059b57a832673109e247f0920821062d189a4e5a2e
+weights:
+- path: artifacts/c04-gbdt-v6mix/model.joblib
+  sha256: cdf7fba59724dc0f824c5713c1f6d71485fd68ae83fe33c7285f2b1101d3e712
+  bytes: 7726494
+training:
+  device: cpu
+  hardware: MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)
+  seconds: 87.4
+  windows: 300000
+  peak_rss_mb: 5206.0
+  nondeterminism: seeded (torch, numpy, simulator); training is not guaranteed bit-exact
+    across machines or thread counts; inference is (CPU, fixed threads and batch)
+inference:
+  device: cpu
+  seconds: 1.25
+  peak_rss_mb: 261.3
+  model_bytes: 7726494
+versions:
+  python: 3.13.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0
