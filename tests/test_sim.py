@@ -262,12 +262,17 @@ def test_split_pools_respected(real):
     bank = vtuad.load_bank_index()
     train_hulls = set(bank["hull_id"][roles == "train"])
     val_hulls = set(bank["hull_id"][roles == "val"])
-    train = make_batch(real, 120, "train", 7).meta
-    station = make_batch(real, 120, "station", 7).meta
-    assert not set(train["site_id"]) & set(splits.HELD_OUT_SITES)
-    assert set(train.loc[train["added"], "hull_id"]) <= train_hulls
-    assert set(station["site_id"]) <= set(splits.HELD_OUT_SITES)
-    assert set(station.loc[station["added"], "hull_id"]) <= val_hulls
+    batches = {
+        split: make_batch(real, 120, split, 7).meta for split in ("train", "period", "station")
+    }
+    for split, meta in batches.items():
+        pool = set(splits.background_anchors(split)["index_row"])
+        assert set(meta["index_row"]) <= pool, split
+        hulls = train_hulls if split == "train" else val_hulls
+        assert set(meta.loc[meta["added"], "hull_id"]) <= hulls, split
+    assert not set(batches["train"]["site_id"]) & set(splits.HELD_OUT_SITES)
+    assert not set(batches["period"]["site_id"]) & set(splits.HELD_OUT_SITES)
+    assert set(batches["station"]["site_id"]) <= set(splits.HELD_OUT_SITES)
 
 
 def test_missing_label_names_a_pattern_only_when_it_removed_cells(fake):
@@ -286,3 +291,51 @@ def test_missing_label_names_a_pattern_only_when_it_removed_cells(fake):
     assert synthetic.any() and (~synthetic).any()
     assert np.all(cells[synthetic] < natural[synthetic])
     assert np.all(cells[~synthetic] == natural[~synthetic])
+
+
+def test_output_levels_follow_the_mixture(fake):  # C2 on X itself
+    v = _variant(**{
+        "rounding.modes": {"grid_0.1": 1.0, "dither_0.1": 1.0},
+        "missing.synthetic_prob": 0.5,
+    })  # fmt: skip
+    b = _batch(v, 200, 20, fake, components=True)
+    _, table = fake
+    store = np.stack([table[int(row)] for row in b.meta["index_row"]]).astype(np.float64)
+    observed = np.isfinite(b.X)
+    assert np.all(np.isfinite(store[observed]))  # X is observed only where the store has a value
+    # the mixture rebuilt from the store's values and the added energy, independently of b.mixture
+    expected = 10.0 * np.log10(10.0 ** (store / 10.0) + np.nan_to_num(b.added))
+    grid = (b.meta["rounding"] == "grid_0.1").to_numpy()[:, None, None]
+    assert grid.any() and (~grid).any()
+    on_grid = observed & grid
+    assert np.array_equal(b.X[on_grid], np.round(expected[on_grid], 1).astype(np.float32))
+    dithered = observed & ~grid
+    assert np.max(np.abs(b.X[dithered] - expected[dithered])) <= 0.05 + 1e-4
+    removed = (np.isfinite(store) & ~observed).any(axis=(1, 2))
+    assert np.all(b.meta["missing"].to_numpy()[removed] != "natural")
+
+
+def test_window_layout_is_independent_of_the_label(fake):
+    b = _batch(_variant(**{**MIXED, "energy.zero_prob": 0.5}), 2000, 21, fake)
+    added = b.y_added == 1
+    assert 0.4 < added.mean() < 0.6
+    for column in ("missing", "site_id", "rounding", "min_valid", "weighting"):
+        values = b.meta[column].to_numpy()
+        for value in set(values):
+            gap = abs((values[added] == value).mean() - (values[~added] == value).mean())
+            assert gap < 0.08, (column, value, gap)
+    cells = b.meta["n_observed_cells"].to_numpy()
+    assert abs(cells[added].mean() / cells[~added].mean() - 1.0) < 0.02
+
+
+def test_natural_gaps_are_exactly_the_store_gaps(real):
+    v = _variant(
+        **{"background.min_valid_minutes": {8: 1.0}, "background.weighting": {"anchor": 1.0}}
+    )
+    b = make_batch(v, 3000, "train", 8)
+    index = sa.load_windows_index()
+    valid = index["n_valid_minutes"].to_numpy()[b.meta["index_row"].to_numpy()]
+    # a minute holds observed cells only when the store has a QC-passing row there
+    assert np.array_equal(b.meta["n_observed_cells"].to_numpy(), 25 * valid.astype(np.int64))
+    present = index["n_present_minutes"].to_numpy()[b.meta["index_row"].to_numpy()]
+    assert (present > valid).any()  # the sample does contain rows that fail QC

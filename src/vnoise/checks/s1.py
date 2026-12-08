@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -46,6 +47,9 @@ FORBIDDEN_PATTERNS = (
     re.compile(r"(?i)\btest[^a-z0-9]?csv\b"),
 )
 _HEADING = re.compile(r"^### (D-\d{3}) ")
+# Every DECISIONS entry written by stage S1: scanned for forbidden citations and frozen
+# together with the validation sets.
+S1_DECISIONS = tuple(f"D-{number:03d}" for number in range(9, 20))
 
 
 class GitLog(Protocol):
@@ -53,6 +57,8 @@ class GitLog(Protocol):
     def first_with_text(self, path: str, text: str) -> str | None: ...
     def touching(self, path: str) -> list[str]: ...
     def is_strict_ancestor(self, older: str, newer: str) -> bool: ...
+    def is_ancestor(self, older: str, newer: str) -> bool: ...
+    def show(self, commit: str, path: str) -> str | None: ...
 
 
 class SubprocessGit:
@@ -78,13 +84,20 @@ class SubprocessGit:
     def touching(self, path: str) -> list[str]:
         return self._lines("log", "--format=%H", "--", path)
 
-    def is_strict_ancestor(self, older: str, newer: str) -> bool:
-        if older == newer:
-            return False
+    def is_ancestor(self, older: str, newer: str) -> bool:
         result = subprocess.run(
             ["git", "merge-base", "--is-ancestor", older, newer], cwd=self.root, capture_output=True
         )
         return result.returncode == 0
+
+    def is_strict_ancestor(self, older: str, newer: str) -> bool:
+        return older != newer and self.is_ancestor(older, newer)
+
+    def show(self, commit: str, path: str) -> str | None:
+        result = subprocess.run(
+            ["git", "show", f"{commit}:{path}"], cwd=self.root, capture_output=True, text=True
+        )
+        return result.stdout if result.returncode == 0 else None
 
 
 def decision_entries(text: str) -> dict[str, str]:
@@ -131,7 +144,57 @@ def commit_order_problems(
     return problems
 
 
-def _registry(lines: list[str], problems: list[str]) -> dict:
+def frozen_content_problems(
+    git: GitLog,
+    decisions: Sequence[str],
+    manifest_text: str,
+    decisions_text: str,
+    manifest_rel: str = MANIFEST_REL,
+) -> list[str]:
+    """The manifest and the decision texts must be what they were when the sets were frozen."""
+    commit = git.first_add(manifest_rel)
+    if commit is None:
+        return []  # reported by commit_order_problems
+    problems = []
+    if git.show(commit, manifest_rel) != manifest_text:
+        problems.append(f"{manifest_rel} differs from its first committed version ({commit[:7]})")
+    then = decision_entries(git.show(commit, DECISIONS_REL) or "")
+    now = decision_entries(decisions_text)
+    for decision in decisions:
+        if then.get(decision) != now.get(decision):
+            problems.append(f"{decision} changed after the validation sets were frozen")
+    return problems
+
+
+def build_record_problems(
+    build: Mapping,
+    git: GitLog,
+    decisions: Sequence[str],
+    expected_n: int,
+    seed_of: Callable[[str, str], int],
+    lengths: Mapping[str, int],
+) -> list[str]:
+    """``build.json`` must use the declared seeds and size, from a commit holding the decisions."""
+    problems = []
+    if build["n"] != expected_n:
+        problems.append(f"build.json n is {build['n']}, D-017 declares {expected_n}")
+    for entry in build["sets"]:
+        name = f"{entry['variant']}/{entry['split']}"
+        if entry["seed"] != seed_of(entry["variant"], entry["split"]):
+            problems.append(f"{name}: seed {entry['seed']} is not the declared seed")
+        if entry["n"] != expected_n or lengths.get(entry["file"]) != expected_n:
+            problems.append(
+                f"{name}: {lengths.get(entry['file'])} windows stored, "
+                f"n {entry['n']} recorded, {expected_n} declared"
+            )
+    for decision in decisions:
+        commit = git.first_with_text(DECISIONS_REL, f"### {decision} ")
+        if commit is None or not git.is_ancestor(commit, build["git_commit"]):
+            problems.append(f"{decision} is not in the commit the sets were built from")
+    return problems
+
+
+def _registry(lines: list[str], problems: list[str], entries: Mapping[str, str]) -> dict:
     from vnoise.sim import variants
 
     ids = variants.list_variants()
@@ -146,7 +209,6 @@ def _registry(lines: list[str], problems: list[str]) -> dict:
     combined = [v for v, spec in specs.items() if spec.combined]
     if len(combined) != 1:
         problems.append(f"expected exactly one combined variant, found {combined}")
-    entries = decision_entries((paths.ROOT / DECISIONS_REL).read_text(encoding="utf-8"))
     for variant_id, spec in specs.items():
         entry = entries.get(spec.decision)
         if entry is None:
@@ -154,8 +216,6 @@ def _registry(lines: list[str], problems: list[str]) -> dict:
             continue
         if f"configs/variants/{variant_id}.yaml" not in entry:
             problems.append(f"{spec.decision} does not name configs/variants/{variant_id}.yaml")
-        for phrase in forbidden_citations(entry):
-            problems.append(f"{spec.decision} rationale cites {phrase!r}")
     lines.append(
         "variants: "
         + ", ".join(
@@ -165,7 +225,9 @@ def _registry(lines: list[str], problems: list[str]) -> dict:
     return specs
 
 
-def _validation_sets(specs: dict, lines: list[str], problems: list[str]) -> None:
+def _validation_sets(
+    specs: dict, lines: list[str], problems: list[str], git: GitLog, decisions: Sequence[str]
+) -> None:
     from vnoise import eval as ev
     from vnoise.sim import make_batch, variants
 
@@ -187,9 +249,10 @@ def _validation_sets(specs: dict, lines: list[str], problems: list[str]) -> None
         for split in ev.VAL_SPLITS:
             if not any(s["variant"] == variant_id and s["split"] == split for s in build["sets"]):
                 problems.append(f"no validation set for {variant_id}/{split}")
-    regenerated = 0
+    regenerated, lengths = 0, {}
     for entry in build["sets"]:
         stored = ev.load_val(entry["variant"], entry["split"])
+        lengths[entry["file"]] = len(stored.y_share)
         fresh = make_batch(entry["variant"], REGENERATED_WINDOWS, entry["split"], entry["seed"])
         same = (
             np.array_equal(stored.X[:REGENERATED_WINDOWS], fresh.X, equal_nan=True)
@@ -201,6 +264,7 @@ def _validation_sets(specs: dict, lines: list[str], problems: list[str]) -> None
                 f"{entry['file']}: the first {REGENERATED_WINDOWS} windows no longer regenerate"
             )
         regenerated += 1
+    problems.extend(build_record_problems(build, git, decisions, ev.VAL_N, ev.val_seed, lengths))
     lines.append(
         f"validation sets: {len(build['sets'])} (n={build['n']} each, built at "
         f"{build['git_commit'][:7]}); first {REGENERATED_WINDOWS} windows regenerated for "
@@ -257,13 +321,18 @@ def _split_invariants(lines: list[str], problems: list[str]) -> None:
 def run() -> CheckResult:
     lines: list[str] = []
     problems: list[str] = []
-    specs = _registry(lines, problems)
+    decisions_text = (paths.ROOT / DECISIONS_REL).read_text(encoding="utf-8")
+    entries = decision_entries(decisions_text)
+    specs = _registry(lines, problems, entries)
+    stage_decisions = [decision for decision in S1_DECISIONS if decision in entries]
+    for decision in stage_decisions:
+        for phrase in forbidden_citations(entries[decision]):
+            problems.append(f"{decision} cites {phrase!r}")
+    lines.append(f"stage decisions scanned for forbidden citations: {', '.join(stage_decisions)}")
+    git = SubprocessGit()
     order = commit_order_problems(
-        SubprocessGit(),
-        [
-            (f"configs/variants/{variant_id}.yaml", spec.decision)
-            for variant_id, spec in specs.items()
-        ],
+        git,
+        [(f"configs/variants/{name}.yaml", spec.decision) for name, spec in specs.items()],
     )
     problems.extend(order)
     lines.append(
@@ -271,8 +340,13 @@ def run() -> CheckResult:
         if not order
         else "commit order: problems found"
     )
-    if (paths.ROOT / MANIFEST_REL).is_file():
-        _validation_sets(specs, lines, problems)
+    manifest = paths.ROOT / MANIFEST_REL
+    if manifest.is_file():
+        frozen = frozen_content_problems(git, stage_decisions, manifest.read_text(), decisions_text)
+        problems.extend(frozen)
+        if not frozen:
+            lines.append("frozen content: manifest and stage decisions unchanged since the freeze")
+        _validation_sets(specs, lines, problems, git, stage_decisions)
     else:
         problems.append(f"{MANIFEST_REL} is missing")
     _split_invariants(lines, problems)
