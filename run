@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run a command inside the project's locked uv environment.
+#   ./run pytest -q
+#   ./run python -m vnoise.checks all
+# --locked makes uv refuse to run when uv.lock is out of date with
+# pyproject.toml, so every command uses exactly the locked versions.
+cd "$(dirname "$0")" && exec uv run --locked "$@"

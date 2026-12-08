@@ -1,0 +1,46 @@
+[project]
+name = "vnoise"
+version = "0.1.0"
+description = "Pipeline for the Zindi Underwater Vessel Noise Challenge: data stores, test firewall, submission checks"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pyyaml>=6.0.4",
+    "scipy>=1.18.1",
+    "soundfile>=0.14.0",
+    "torch>=2.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pyright]
+# Point pyright (the LSP plugin) at this project's .venv so imports resolve.
+venvPath = "."
+venv = ".venv"
+extraPaths = ["src"]
+pythonVersion = "3.13"
+
+[tool.ruff]
+line-length = 100
+# Downloads (models, datasets, other caches) live in .cache; never lint or "fix" them.
+# Markdown is excluded as well: this ruff version formats Python code blocks inside
+# Markdown files, and the chain documents (SPEC.md, RUN.md, chain/, drafts/, ...) are
+# commitments that no session may rewrite.
+extend-exclude = [".cache", "*.md", "chain", "drafts", "docs", "research"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
