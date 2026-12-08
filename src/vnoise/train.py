@@ -243,11 +243,11 @@ def fit_gbdt(
 # --- network ------------------------------------------------------------------------------------
 
 
-def make_nn_chunk(variant: str, split: str, seed: int, n: int) -> dict[str, np.ndarray]:
-    """One chunk of simulated training windows turned into network inputs and targets."""
-    batch = make_batch(variant, n, split, seed, components=True)
+def nn_chunk_from_batch(batch: Any) -> dict[str, np.ndarray]:
+    """Network inputs and targets of a simulated batch made with ``components=True``."""
+    if batch.added is None or batch.mixture is None:
+        raise ValueError("the batch needs components=True")
     cells, side, mask = nn_inputs(batch.X)
-    assert batch.added is not None and batch.mixture is not None
     return {
         "cells": cells,
         "side": side,
@@ -257,6 +257,11 @@ def make_nn_chunk(variant: str, split: str, seed: int, n: int) -> dict[str, np.n
         "y_share": np.asarray(batch.y_share, dtype=np.float32),
         "y_added": np.asarray(batch.y_added, dtype=np.float32),
     }
+
+
+def make_nn_chunk(variant: str, split: str, seed: int, n: int) -> dict[str, np.ndarray]:
+    """One chunk of simulated training windows turned into network inputs and targets."""
+    return nn_chunk_from_batch(make_batch(variant, n, split, seed, components=True))
 
 
 class ChunkStream:
