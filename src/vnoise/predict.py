@@ -1,0 +1,179 @@
+"""Inference: one fixed prediction procedure applied to each scored window (stage S2).
+
+``predict_candidate`` reads the scored windows through ``vnoise.infer.load_test``,
+the project's single reader of that file (SPEC AC2, test firewall), applies the
+candidate's saved model window by window and writes ``candidates/<cid>/submission.csv``
+with ``vnoise.submit.write_submission``. Nothing is computed from the scored windows
+except the model's predictions: no statistic is printed or stored, and nothing is
+fitted, calibrated or matched (FACTS F-21, F-26).
+
+``predict_windows`` is the same procedure on any array of windows; training and
+validation use it, so validation scores come from exactly the inference code.
+
+Inference runs on CPU in float32 with a fixed thread count and batch size, so a
+submission regenerates bit for bit from the saved weights (SPEC AC7,
+``python -m vnoise.checks repro``).
+
+Command line: ``./run python -m vnoise.predict <cid> [--out PATH]``
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import resource
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from vnoise.features import energy_weights, nn_inputs, window_features
+from vnoise.infer import load_test
+from vnoise.io.paths import CANDIDATES, ROOT, SAMPLE_SUBMISSION
+from vnoise.submit import sample_ids, write_submission
+
+ARTIFACTS = ROOT / "artifacts"
+RUN_RECORD = "run.json"
+INFER_THREADS = 1
+INFER_BATCH = 256
+
+
+def read_record(model_dir: str | Path) -> dict[str, Any]:
+    """The ``run.json`` written by ``vnoise.train`` next to the weights."""
+    return json.loads((Path(model_dir) / RUN_RECORD).read_text())
+
+
+def nn_forward(
+    model: Any, X: np.ndarray, *, threads: int = INFER_THREADS
+) -> tuple[np.ndarray, np.ndarray]:
+    """Share and score of a ``vnoise.models.nn.TFMixer`` on CPU, batch by batch.
+
+    The thread count and the batch size are fixed so that the same weights give the
+    same numbers on every run (SPEC AC7).
+    """
+    import torch
+
+    cells, side, mask = nn_inputs(X)
+    weights = energy_weights(X)
+    previous = torch.get_num_threads()
+    torch.set_num_threads(threads)
+    was_training = model.training
+    model.eval()
+    shares, scores = [], []
+    try:
+        with torch.no_grad():
+            for start in range(0, len(cells), INFER_BATCH):
+                part = slice(start, start + INFER_BATCH)
+                share, _, logit = model(
+                    torch.from_numpy(cells[part]),
+                    torch.from_numpy(side[part]),
+                    torch.from_numpy(mask[part]),
+                    torch.from_numpy(weights[part]),
+                )
+                shares.append(share.numpy().astype(np.float64))
+                scores.append(torch.sigmoid(logit).numpy().astype(np.float64))
+    finally:
+        torch.set_num_threads(previous)
+        model.train(was_training)
+    if not shares:
+        return np.zeros(0), np.zeros(0)
+    return np.clip(np.concatenate(shares), 0.0, 1.0), np.clip(np.concatenate(scores), 0.0, 1.0)
+
+
+def _nn_predictor(model_dir: Path, record: dict[str, Any]) -> Callable[[np.ndarray], Any]:
+    from vnoise.models import nn as network
+
+    model, _ = network.load(model_dir / record["model_file"])
+
+    def predict(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return nn_forward(model, X)
+
+    return predict
+
+
+def _gbdt_predictor(model_dir: Path, record: dict[str, Any]) -> Callable[[np.ndarray], Any]:
+    from vnoise.models.gbdt import GBDTModel
+
+    model = GBDTModel.load(model_dir / record["model_file"])
+
+    def predict(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        share = model.predict(window_features(X)).astype(np.float64)
+        return share, share.copy()
+
+    return predict
+
+
+def load_predictor(model_dir: str | Path) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """``predict(X) -> (share, score)`` of the model saved in ``model_dir``."""
+    model_dir = Path(model_dir)
+    record = read_record(model_dir)
+    family = record["family"]
+    if family == "nn":
+        return _nn_predictor(model_dir, record)
+    if family == "gbdt":
+        return _gbdt_predictor(model_dir, record)
+    raise ValueError(f"unknown model family {family!r} in {model_dir / RUN_RECORD}")
+
+
+def predict_windows(model_dir: str | Path, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Share and score of every window of ``X`` (float32 dB ``[n, 15, 25]``, NaN = missing)."""
+    return load_predictor(model_dir)(np.asarray(X, dtype=np.float32))
+
+
+def predict_candidate(
+    cid: str,
+    *,
+    out: str | Path | None = None,
+    test_path: str | Path | None = None,
+    sample_path: Path = SAMPLE_SUBMISSION,
+    artifacts: Path = ARTIFACTS,
+    candidates: Path = CANDIDATES,
+) -> dict[str, Any]:
+    """Write the submission of candidate ``cid`` and return its path, SHA-256 and costs.
+
+    ``test_path`` and ``sample_path`` replace the competition files (used by tests).
+    """
+    start = time.perf_counter()
+    model_dir = Path(artifacts) / cid
+    predictor = load_predictor(model_dir)
+    if test_path is None:
+        ids, X = load_test()
+    else:
+        ids, X = load_test(test_path, expected_ids=sample_ids(sample_path))
+    if X is None:
+        raise RuntimeError("the reader returned no window values")
+    share, score = predictor(X)
+    target = Path(out) if out is not None else Path(candidates) / cid / "submission.csv"
+    digest = write_submission(
+        [str(i) for i in ids], share.tolist(), score.tolist(), target, sample_path=sample_path
+    )
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return {
+        "path": str(target),
+        "sha256": digest,
+        "rows": len(ids),
+        "seconds": round(time.perf_counter() - start, 2),
+        "peak_rss_mb": round(peak / (1024 * 1024 if sys.platform == "darwin" else 1024), 1),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m vnoise.predict")
+    parser.add_argument("cid", help="candidate id; weights are read from artifacts/<cid>/")
+    parser.add_argument(
+        "--out", type=Path, default=None, help="default candidates/<cid>/submission.csv"
+    )
+    args = parser.parse_args(argv)
+    result = predict_candidate(args.cid, out=args.out)
+    print(
+        f"wrote {result['path']}: rows={result['rows']} sha256={result['sha256']} "
+        f"seconds={result['seconds']} peak_rss_mb={result['peak_rss_mb']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
