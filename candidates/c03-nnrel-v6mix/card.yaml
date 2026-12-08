@@ -1,0 +1,121 @@
+cid: c03-nnrel-v6mix
+created_utc: '2026-12-08T19:18:55Z'
+git_commit: 08b4d1a4759a479abe612c58035f20897f282699
+variant_ids:
+- v6-mix
+family: nn-tfmixer-rel
+seeds:
+- 1
+train_data: '2,560,000 windows simulated during training by vnoise.sim.make_batch(''v6-mix'',
+  split=''all'', seeds from configs/models/nn-tfmixer-rel.yaml): released South African
+  backgrounds and VTUAD v1.3.2 vessel clips of the split (split all: every station
+  and every hull; FACTS F-27, final model after validation)'
+val_scores:
+  source: 'twin: the same recipe and seed trained on split train'
+  twin_run: nn-rel-v6-mix-train-s1
+  mean_one_minus_rmse: 0.9118
+  sets:
+    v1-base/period:
+      one_minus_rmse: 0.9299
+      ci95:
+      - 0.914
+      - 0.9439
+      auc: 0.993
+    v1-base/station:
+      one_minus_rmse: 0.918
+      ci95:
+      - 0.902
+      - 0.9314
+      auc: 0.981
+    v2-trajectory/period:
+      one_minus_rmse: 0.9111
+      ci95:
+      - 0.898
+      - 0.922
+      auc: 0.99
+    v2-trajectory/station:
+      one_minus_rmse: 0.8942
+      ci95:
+      - 0.8779
+      - 0.9084
+      auc: 0.969
+    v3-channel/period:
+      one_minus_rmse: 0.9266
+      ci95:
+      - 0.9091
+      - 0.9428
+      auc: 0.993
+    v3-channel/station:
+      one_minus_rmse: 0.9049
+      ci95:
+      - 0.8845
+      - 0.9255
+      auc: 0.974
+    v4-prior/period:
+      one_minus_rmse: 0.9367
+      ci95:
+      - 0.9117
+      - 0.9568
+      auc: 0.982
+    v4-prior/station:
+      one_minus_rmse: 0.9201
+      ci95:
+      - 0.9028
+      - 0.9357
+      auc: 0.936
+    v5-data/period:
+      one_minus_rmse: 0.9159
+      ci95:
+      - 0.8897
+      - 0.935
+      auc: 0.987
+    v5-data/station:
+      one_minus_rmse: 0.8877
+      ci95:
+      - 0.8713
+      - 0.9024
+      auc: 0.985
+    v6-mix/period:
+      one_minus_rmse: 0.9058
+      ci95:
+      - 0.885
+      - 0.923
+      auc: 0.972
+    v6-mix/station:
+      one_minus_rmse: 0.8912
+      ci95:
+      - 0.8705
+      - 0.9072
+      auc: 0.956
+calibration_split: data/processed/val (frozen validation sets of vnoise.eval; used
+  only to score and choose between declared models; no calibration parameter is fitted)
+infer_cmd: ./run python -m vnoise.predict c03-nnrel-v6mix
+submission_sha256: bb4b3360490d941fc8bc571ad54f8571183c5cbbebde439e6ee8203a5c672889
+decision: D-024
+train_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+trained_utc: '2026-12-08T18:47:41Z'
+config: configs/models/nn-tfmixer-rel.yaml
+config_sha256: 544d419586a7cd5f2d5c0d491aa9b598067bafe73b1a43d0a8826aacb0f7424a
+weights:
+- path: artifacts/c03-nnrel-v6mix/model.pt
+  sha256: f32c1fe6ef576857ea41644ea22ac0a6653a23a4481b36a8a21c4d9b18a0e817
+  bytes: 172147
+training:
+  device: cpu
+  hardware: MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)
+  seconds: 1839.0
+  windows: 2560000
+  peak_rss_mb: 4094.6
+  nondeterminism: seeded (torch, numpy, simulator); training is not guaranteed bit-exact
+    across machines or thread counts; inference is (CPU, fixed threads and batch)
+inference:
+  device: cpu
+  seconds: 1.72
+  peak_rss_mb: 529.7
+  model_bytes: 172147
+versions:
+  python: 3.13.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0

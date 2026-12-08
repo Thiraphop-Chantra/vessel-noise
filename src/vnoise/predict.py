@@ -30,7 +30,12 @@ from typing import Any
 
 import numpy as np
 
-from vnoise.features import energy_weights, nn_inputs, window_features
+from vnoise.features import (
+    DEFAULT_TREE_FEATURES,
+    energy_weights,
+    nn_input_design,
+    tree_feature_set,
+)
 from vnoise.infer import load_test
 from vnoise.io.paths import CANDIDATES, ROOT, SAMPLE_SUBMISSION
 from vnoise.submit import sample_ids, write_submission
@@ -47,16 +52,17 @@ def read_record(model_dir: str | Path) -> dict[str, Any]:
 
 
 def nn_forward(
-    model: Any, X: np.ndarray, *, threads: int = INFER_THREADS
+    model: Any, X: np.ndarray, *, threads: int = INFER_THREADS, inputs: str = "standard"
 ) -> tuple[np.ndarray, np.ndarray]:
     """Share and score of a ``vnoise.models.nn.TFMixer`` on CPU, batch by batch.
 
-    The thread count and the batch size are fixed so that the same weights give the
-    same numbers on every run (SPEC AC7).
+    ``inputs`` names the input design the network was trained with
+    (``vnoise.features.nn_input_design``). The thread count and the batch size are
+    fixed so that the same weights give the same numbers on every run (SPEC AC7).
     """
     import torch
 
-    cells, side, mask = nn_inputs(X)
+    cells, side, mask = nn_input_design(inputs).function(X)
     weights = energy_weights(X)
     previous = torch.get_num_threads()
     torch.set_num_threads(threads)
@@ -83,24 +89,44 @@ def nn_forward(
     return np.clip(np.concatenate(shares), 0.0, 1.0), np.clip(np.concatenate(scores), 0.0, 1.0)
 
 
+def _configured(record: dict[str, Any], key: str) -> str | None:
+    value = (record.get("config") or {}).get(key)
+    return None if value is None else str(value)
+
+
 def _nn_predictor(model_dir: Path, record: dict[str, Any]) -> Callable[[np.ndarray], Any]:
+    """The network's input design comes from its weights file and its record; a model
+    that names none (every model of round 1) uses the standard inputs."""
     from vnoise.models import nn as network
 
-    model, _ = network.load(model_dir / record["model_file"])
+    model, extra = network.load(model_dir / record["model_file"])
+    saved, configured = extra.get("inputs"), _configured(record, "inputs")
+    if saved is not None and configured is not None and saved != configured:
+        raise ValueError(f"{model_dir}: weights say inputs {saved!r}, run.json says {configured!r}")
+    design = nn_input_design(str(saved or configured or "standard"))
+    if (model.config.channels_in, model.config.side_in) != (len(design.channels), len(design.side)):
+        raise ValueError(f"{model_dir}: the network does not fit input design {design.name!r}")
 
     def predict(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        return nn_forward(model, X)
+        return nn_forward(model, X, inputs=design.name)
 
     return predict
 
 
 def _gbdt_predictor(model_dir: Path, record: dict[str, Any]) -> Callable[[np.ndarray], Any]:
+    """The tree model's feature set comes from its record (standard when none is named) and
+    must give the very columns the model was fitted on."""
     from vnoise.models.gbdt import GBDTModel
 
     model = GBDTModel.load(model_dir / record["model_file"])
+    feature_set = tree_feature_set(_configured(record, "features") or DEFAULT_TREE_FEATURES)
+    if list(model.feature_names) != feature_set.names():
+        raise ValueError(
+            f"{model_dir}: the model was fitted on other feature columns than {feature_set.name}"
+        )
 
     def predict(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        share = model.predict(window_features(X)).astype(np.float64)
+        share = model.predict(feature_set.function(X)).astype(np.float64)
         return share, share.copy()
 
     return predict

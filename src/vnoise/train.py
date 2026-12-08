@@ -8,6 +8,12 @@ Command line (``./run python -m vnoise.train <command>``)::
     select --runs DIR [DIR ...]                    # candidate-pair rule of DECISIONS D-020
     card <cid> --twin DIR                          # submission + candidates/<cid>/card.yaml
     report --round N --runs DIR [DIR ...] --baselines CSV --out reports/s2_r<N>.md
+        [--stress-baselines CSV --selection CSV --c6-reference DIR --cids CID ...]
+
+Network configurations may name an input design (``inputs``, DECISIONS D-023; default
+``standard``) and tree configurations a feature set (``features``; default
+``vnoise.features.window_features``); both are kept in ``run.json`` and read back by
+``vnoise.predict``. The stress battery of round 2 lives in ``vnoise.train_stress``.
 
 Training data: every window is simulated on the fly by ``vnoise.sim.make_batch`` from
 the split named on the command line. ``train`` (training backgrounds and hulls) is
@@ -38,6 +44,7 @@ from collections import deque
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 from itertools import count
 from pathlib import Path
 from typing import Any
@@ -48,11 +55,11 @@ import yaml
 
 from vnoise import eval as ev
 from vnoise.features import (
+    DEFAULT_TREE_FEATURES,
     cell_fractions,
     energy_weights,
-    feature_names,
-    nn_inputs,
-    window_features,
+    nn_input_design,
+    tree_feature_set,
 )
 from vnoise.io.checksums import file_digest, write_manifest
 from vnoise.io.paths import CANDIDATES, ROOT
@@ -86,7 +93,21 @@ def load_config(path: str | Path) -> dict[str, Any]:
     for key in needed:
         if key not in config:
             raise ValueError(f"{path}: missing key {key!r}")
+    if config["family"] == "nn":
+        nn_input_design(str(config.get("inputs", "standard")))
+    else:
+        tree_feature_set(str(config.get("features", DEFAULT_TREE_FEATURES)))
     return config
+
+
+def input_design_name(config: dict[str, Any]) -> str:
+    """The network input design of a configuration (``standard`` when it names none)."""
+    return str(config.get("inputs", "standard"))
+
+
+def feature_set_name(config: dict[str, Any]) -> str:
+    """The tree feature set of a configuration (the standard one when it names none)."""
+    return str(config.get("features", DEFAULT_TREE_FEATURES))
 
 
 def _rel(path: str | Path) -> str:
@@ -215,18 +236,19 @@ def fit_gbdt(
     from vnoise.models.gbdt import GBDTModel
 
     data = config["data"]
+    feature_set = tree_feature_set(feature_set_name(config))
     total, size = int(data["windows"]), int(data["chunk"])
     features, targets = [], []
     for chunk in range(math.ceil(total / size)):
         n = min(size, total - chunk * size)
         batch = make(variant, n, split, chunk_seed(config, seed, chunk))
-        features.append(window_features(batch.X))
+        features.append(feature_set.function(batch.X))
         targets.append(np.asarray(batch.y_share, dtype=np.float64))
         log(f"chunk {chunk}: {n} windows simulated and summarised")
     F = np.concatenate(features)
     y = np.concatenate(targets)
-    log(f"fitting trees on {F.shape[0]} windows x {F.shape[1]} features")
-    model = GBDTModel(dict(config["params"]), feature_names()).fit(F, y, seed=seed)
+    log(f"fitting trees on {F.shape[0]} windows x {F.shape[1]} features ({feature_set.name})")
+    model = GBDTModel(dict(config["params"]), feature_set.names()).fit(F, y, seed=seed)
     model.save(out_dir / "model.joblib")
     fitted = model.predict(F)
     log(f"trees: {model.n_iter} iterations; training RMSE {ev.rmse(y, fitted):.4f}")
@@ -242,11 +264,11 @@ def fit_gbdt(
 # --- network ------------------------------------------------------------------------------------
 
 
-def nn_chunk_from_batch(batch: Any) -> dict[str, np.ndarray]:
-    """Network inputs and targets of a simulated batch made with ``components=True``."""
+def nn_chunk_from_batch(batch: Any, inputs: str = "standard") -> dict[str, np.ndarray]:
+    """Network inputs (design ``inputs``) and targets of a batch made with ``components=True``."""
     if batch.added is None or batch.mixture is None:
         raise ValueError("the batch needs components=True")
-    cells, side, mask = nn_inputs(batch.X)
+    cells, side, mask = nn_input_design(inputs).function(batch.X)
     return {
         "cells": cells,
         "side": side,
@@ -258,9 +280,11 @@ def nn_chunk_from_batch(batch: Any) -> dict[str, np.ndarray]:
     }
 
 
-def make_nn_chunk(variant: str, split: str, seed: int, n: int) -> dict[str, np.ndarray]:
+def make_nn_chunk(
+    variant: str, split: str, seed: int, n: int, inputs: str = "standard"
+) -> dict[str, np.ndarray]:
     """One chunk of simulated training windows turned into network inputs and targets."""
-    return nn_chunk_from_batch(make_batch(variant, n, split, seed, components=True))
+    return nn_chunk_from_batch(make_batch(variant, n, split, seed, components=True), inputs)
 
 
 class ChunkStream:
@@ -347,7 +371,7 @@ def fit_nn(
     log: Callable[[str], None],
     *,
     device: str = "cpu",
-    make_chunk: Callable[..., dict[str, np.ndarray]] = make_nn_chunk,
+    make_chunk: Callable[..., dict[str, np.ndarray]] | None = None,
     make: Callable[..., Any] = make_batch,
 ) -> dict[str, Any]:
     import torch
@@ -356,10 +380,20 @@ def fit_nn(
     from vnoise.predict import nn_forward
 
     train, data = config["train"], config["data"]
+    design = nn_input_design(input_design_name(config))
+    sizes = network.MixerConfig(**config["model"])
+    if (sizes.channels_in, sizes.side_in) != (len(design.channels), len(design.side)):
+        raise ValueError(
+            f"input design {design.name!r} gives {len(design.channels)} channels and "
+            f"{len(design.side)} side values; the network expects {sizes.channels_in} and "
+            f"{sizes.side_in}"
+        )
+    if make_chunk is None:
+        make_chunk = partial(make_nn_chunk, inputs=design.name)
     steps, batch_size = int(train["steps"]), int(train["batch"])
     torch.manual_seed(int(seed))
     torch.set_num_threads(int(train["threads"]))
-    model = network.TFMixer(network.MixerConfig(**config["model"])).to(device)
+    model = network.TFMixer(sizes).to(device)
     optimiser = torch.optim.AdamW(
         model.parameters(), lr=float(train["lr"]), weight_decay=float(train["weight_decay"])
     )
@@ -421,7 +455,9 @@ def fit_nn(
                 if step % monitor_every == 0 or step == steps:
                     scores = {}
                     for name, (X, y) in monitor.items():
-                        predicted, _ = nn_forward(model, X, threads=int(train["threads"]))
+                        predicted, _ = nn_forward(
+                            model, X, threads=int(train["threads"]), inputs=design.name
+                        )
                         scores[name] = 1.0 - ev.rmse(y, predicted)
                     history.append({"step": step, **scores})
                     log(
@@ -436,9 +472,8 @@ def fit_nn(
         stream.close()
     seconds = time.perf_counter() - start
     model = model.to("cpu")
-    network.save(
-        model, out_dir / "model.pt", extra={"variant": variant, "split": split, "seed": seed}
-    )
+    extra = {"variant": variant, "split": split, "seed": seed, "inputs": design.name}
+    network.save(model, out_dir / "model.pt", extra=extra)
     return {
         "model_file": "model.pt",
         "n_windows": steps * batch_size,
@@ -760,6 +795,27 @@ def main(argv: list[str] | None = None) -> int:
     report_cmd.add_argument("--baselines", type=Path, required=True)
     report_cmd.add_argument("--pair-ranking", type=Path, default=None)
     report_cmd.add_argument("--smoke", nargs="*", type=Path, default=None)
+    report_cmd.add_argument(
+        "--stress-baselines",
+        type=Path,
+        default=None,
+        help="baselines under the stress battery (vnoise.train_stress)",
+    )
+    report_cmd.add_argument(
+        "--selection", type=Path, default=None, help="ranking of the round's candidate rule (CSV)"
+    )
+    report_cmd.add_argument(
+        "--c6-reference",
+        type=Path,
+        default=None,
+        help="twin of the best previous candidate (second part of C6)",
+    )
+    report_cmd.add_argument(
+        "--cids",
+        nargs="*",
+        default=None,
+        help="candidates of this round (default: every card of stage S2)",
+    )
     report_cmd.add_argument("--out", type=Path, required=True)
     card_cmd = sub.add_parser("card", help="write a candidate's submission and card")
     card_cmd.add_argument("cid")
@@ -792,7 +848,9 @@ def main(argv: list[str] | None = None) -> int:
         from vnoise.train_report import write_report
 
         write_report(args.round, args.runs, args.baselines, args.out,
-                     pair_ranking=args.pair_ranking, smoke=args.smoke)  # fmt: skip
+                     pair_ranking=args.pair_ranking, smoke=args.smoke,
+                     stress_baselines=args.stress_baselines, selection=args.selection,
+                     c6_reference=args.c6_reference, cids=args.cids)  # fmt: skip
         print(f"report written to {_rel(args.out)}")
         return 0
     card = write_card(args.cid, args.twin)

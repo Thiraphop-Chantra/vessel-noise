@@ -1,0 +1,40 @@
+# Small time-frequency mixer network on band-relative inputs (stage S2 round 2, declared in
+# chain/DECISIONS.md D-023; vnoise.models.nn with vnoise.features.nn_inputs_band_relative).
+# Identical to nn-tfmixer (D-020) in sizes, data seeds and training, except the inputs: four
+# channels relative to each band over the window and the observed fraction as the only side
+# value, so neither the absolute level nor the static shape of the spectrum reaches the network.
+# Hyperparameters are chosen by hand and fixed before training; there is no automatic search
+# (FACTS F-19).
+name: nn-tfmixer-rel
+family: nn
+inputs: band_relative
+model:
+  channels_in: 4
+  side_in: 1
+  dim: 32
+  blocks: 4
+  time_hidden: 32
+  band_hidden: 64
+  channel_hidden: 64
+data:
+  chunk: 4096            # windows per simulated chunk; every window is used once
+  seed_base: 31000000    # same windows as nn-tfmixer: chunk c of seed s uses 31000000 + 100000 s + c
+  seed_stride: 100000
+  producers: 1           # worker threads simulating chunks ahead of the optimiser
+  lookahead: 3
+train:
+  steps: 5000
+  batch: 512
+  lr: 0.002
+  weight_decay: 0.0001
+  warmup_fraction: 0.03
+  final_lr_fraction: 0.05
+  grad_clip: 1.0
+  cell_weight: 1.0       # energy-weighted squared error of the cell fractions
+  presence_weight: 0.05  # binary cross-entropy of the presence logit (diagnostic score)
+  threads: 8
+  log_every: 100
+monitor:                 # fresh windows of the run's variant, splits period and station; log only
+  every: 500
+  windows: 2000
+  seed: 41000001
