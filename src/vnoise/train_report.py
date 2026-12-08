@@ -40,7 +40,10 @@ def _rel(path: Path) -> str:
 
 
 def _label(record: dict[str, Any]) -> str:
-    return f"{record['config_name']} · {record['variant']} · {record['split']} · s{record['seed']}"
+    return (
+        f"`{record['run_id']}` ({record['config_name']} · {record['variant']} · "
+        f"{record['split']} · seed {record['seed']})"
+    )
 
 
 def _set_names() -> list[str]:
@@ -168,7 +171,7 @@ def write_report(
     for name in ("constant", "physics"):
         columns[f"baseline {name}"] = baselines[baselines["baseline"] == name]
     for _, record, table in loaded:
-        columns[f"{record['config_name']} {record['variant']}"] = table
+        columns[record["run_id"]] = table
     lines += [
         "",
         "## 1 - RMSE on every frozen set (point estimates)",
