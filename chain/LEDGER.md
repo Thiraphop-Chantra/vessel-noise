@@ -31,6 +31,8 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 ## Gate verdicts and approvals (เพิ่มบรรทัดละหนึ่งรายการ; เจ้าของ gate เป็นผู้เขียน)
 - H0 approved 2026-12-08 (user)
 - H1 posted 2026-12-08 https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge/discussions/37234
+- S0 script gate: PASS 2026-12-08 (S1 start check: ./run pytest -q → 175 passed; ./run python -m vnoise.checks all → deps, firewall, s0 PASS)
+- R0 checklist: PASS 2026-12-08 (S1 start check: research/BRIEF.md sections 1–7 present; 19/19 Priors rows cite a source or "no source found")
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
