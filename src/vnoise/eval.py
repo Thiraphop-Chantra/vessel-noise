@@ -358,13 +358,18 @@ def evaluate(
     return pd.DataFrame(rows)
 
 
+def _counts(meta: pd.DataFrame, column: str, *, numeric: bool = False) -> dict[str, int]:
+    counts = meta[column].astype(str).value_counts()
+    keys = sorted(counts.index, key=(lambda key: int(key)) if numeric else str)
+    return {str(key): int(counts[key]) for key in keys}
+
+
 def describe(valset: Any) -> dict[str, Any]:
     """Summary of a set or batch: size, zero fraction, share quantiles and draw mixes."""
     meta = valset.meta
     added = np.asarray(valset.y_added).astype(bool)
     shares = np.asarray(valset.y_share)[added]
     observed = np.isfinite(np.asarray(valset.X)).mean()
-    counts = lambda column: meta[column].astype(str).value_counts().sort_index().to_dict()  # noqa: E731
     return {
         "n": int(len(meta)),
         "zero_fraction": float(1.0 - added.mean()) if len(meta) else 0.0,
@@ -373,11 +378,11 @@ def describe(valset: Any) -> dict[str, Any]:
         if shares.size
         else [],
         "observed_fraction": float(observed),
-        "stations": counts("site_id"),
-        "trajectories": counts("trajectory"),
-        "channels": counts("channel"),
-        "missing": counts("missing"),
-        "rounding": counts("rounding"),
+        "stations": _counts(meta, "site_id", numeric=True),
+        "trajectories": _counts(meta, "trajectory"),
+        "channels": _counts(meta, "channel"),
+        "missing": _counts(meta, "missing"),
+        "rounding": _counts(meta, "rounding"),
         "passage_minutes_median": float(np.nanmedian(meta["passage_minutes"]))
         if np.isfinite(meta["passage_minutes"].to_numpy(dtype=float)).any()
         else float("nan"),

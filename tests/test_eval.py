@@ -188,3 +188,17 @@ def test_describe_counts(tiny_sets):
 def test_build_refuses_unknown_variant(tmp_path):
     with pytest.raises(FileNotFoundError):
         ev.build_val_sets(["v9-none"], n=2, root=tmp_path, require_clean=False)
+
+
+def test_describe_orders_stations_numerically():
+    from types import SimpleNamespace
+
+    sites = [13, 9, 10, 9, 13, 13]
+    meta = pd.DataFrame(
+        {column: [""] * 6 for column in ("trajectory", "channel", "missing", "rounding")}
+        | {"site_id": sites, "passage_minutes": [np.nan] * 6}
+    )
+    fake = SimpleNamespace(
+        meta=meta, y_added=np.zeros(6), y_share=np.zeros(6), X=np.zeros((6, 15, 25))
+    )
+    assert list(ev.describe(fake)["stations"]) == ["9", "10", "13"]
