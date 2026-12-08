@@ -16,17 +16,18 @@ Spec: SPEC.md (draft, v1) · Chain rules: CLAUDE.md หัวข้อ "Chain ru
 Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบแรกของ stage ด้วย แล้วยกให้ผู้ใช้
 
 ## Current state (เขียนใหม่ทุกครั้งที่จบ session; ไม่เกิน 40 บรรทัด)
-- Chain: running · Active stage: S0 Setup และข้อมูล | Stage state: งานและ check ของ stage เสร็จแล้ว H1 เสร็จแล้ว รอคำตัดสินของ script gate โดย S1
-- Last snapshot: tag `s0-done-1` บน `main` (commit ที่มี handoff `chain/handoffs/00-setup.md`) | Upstream gate re-verified at start: H0 (ผู้ใช้อนุมัติในแชต บันทึกแล้ว)
-- Gate for this stage: script โดย S1 ตอนเริ่ม (`./run pytest -q` และ `./run python -m vnoise.checks all`); H1 โพสต์แล้ว (บรรทัด H1 ข้างล่าง)
+- Chain: running · Active stage: S1 Simulator และ validation | Stage state: งานและ check ของ stage เสร็จแล้ว รอ reviewer (Opus 5.5)
+- Last snapshot: tag `s1-done-1` บน `main` (commit ที่มี handoff `chain/handoffs/01-sim.md`) | Upstream gate re-verified at start: S0 script gate PASS และ R0 checklist PASS (บรรทัดข้างล่าง)
+- Gate for this stage: script (`./run pytest -q` และ `./run python -m vnoise.checks all` ซึ่งรวม `s1`) แล้ว reviewer ใน session ใหม่ด้วย Opus 5.5 (prompt `chain/prompts/REVIEW.md`: `{STAGE_ID}` = S1, `{NN}-{name}` = 01-sim, `{STAGE_PROMPT_LOCATION}` = `chain/prompts/S1.md`, `{ARTIFACT_PATHS}` = รายการ artifacts ใน `chain/handoffs/01-sim.md`)
 - In flight: ไม่มี
-- Next action: เปิด S1 ใน session ใหม่ด้วย prompt `chain/prompts/S1.md`
-- Blockers / decisions awaited: ไม่มี (ประกาศ external data โพสต์แล้ว จึงไม่ขวางการอัปโหลดครั้งแรกที่ใช้โมเดล)
-- Must-read next: `chain/handoffs/00-setup.md`, `reports/sa_profile.md`, `chain/DECISIONS.md` (D-005 ถึง D-008), `research/BRIEF.md`
-- Self-check ของ S0: เกณฑ์ C1 ถึง C8 ผ่านทุกข้อ (คำสั่งและผลลัพธ์จริงอยู่ใน handoff); test 175 ข้อผ่าน; check `deps`, `firewall`, `s0` ผ่าน
-- ข้อมูลในเครื่อง (อยู่นอก git มี manifest SHA-256 ใน `compliance/manifests/`): `data/raw/vtuad/` 17 GB (525 clip ตรวจ checksum ครบ), `data/processed/vtuad_bank/` (525 clip, 2,511 นาที), `data/processed/sa_bg/` (1,715,779 แถว 10 สถานี)
-- `research/BRIEF.md` มีอยู่ในโฟลเดอร์แล้ว (ผู้ใช้บันทึกระหว่างที่ S0 ทำงาน) แต่ยังไม่ถูก commit: S0 ไม่ได้อ่านหรือแตะไฟล์นี้ ให้ S1 ตรวจตาม checklist แล้ว commit
-- บรรทัดหัวไฟล์นี้ยังเขียนว่า "Spec: SPEC.md (draft, v1)" ซึ่งอยู่นอกส่วนที่ stage แก้ได้ ผู้ใช้แก้เป็น approved ได้เมื่อสะดวก (status ใน `SPEC.md` เป็น approved แล้ว)
+- Next action: เปิด reviewer ของ S1 ใน session ใหม่; เมื่อบรรทัด "S1 review: PASS" อยู่ใน ledger แล้ว เปิด S2.1 ด้วย `chain/prompts/S2.md`
+- Blockers / decisions awaited: ไม่มี
+- Must-read next: `chain/handoffs/01-sim.md`, `reports/s1_simulator.md`, `reports/s1_baselines.md`, `chain/DECISIONS.md` (D-009 ถึง D-019)
+- Self-check ของ S1: เกณฑ์ C1 ถึง C4 และ C7 ถึง C10 ผ่าน (คำสั่งและผลลัพธ์จริงอยู่ใน handoff); C5 และ C6 เตรียมหลักฐานให้ reviewer; test 307 ข้อผ่าน; check deps, firewall, s0, s1 ผ่านบน main หลัง merge
+- ชุด validation: 12 ชุด (6 variant × split period และ station) ชุดละ 2,000 หน้าต่าง ที่ `data/processed/val/` (ไฟล์ .npz อยู่นอก git; `MANIFEST.sha256` และ `build.json` อยู่ใน git) ตรึงที่ commit 1a405c4 ซึ่งเกิดหลัง decision และ config ทุกตัว; ชุด variant ตรึงเมื่อ reviewer บันทึก PASS (D-002)
+- ผู้ตรวจอิสระก่อนตรึงชุด (subagent Opus 5.5 หนึ่งตัวตามที่ prompt อนุญาต): ไม่พบข้อร้ายแรง พบ 4 ข้อสำคัญ แก้หรือตัดสินแล้วทั้งหมด (`scratch/s1/review.md`, D-018, D-019)
+- สิ่งที่ S2 ควรรู้: ชุด station ของ v1 ถึง v4 ราว 2 ใน 3 มาจาก 7 วันของสถานี 9 และ 10 จึงต้องอ่านผลรายสถานีประกอบ (D-019); baseline ค่าคงที่ 1 − RMSE 0.62–0.67 และ excess energy 0.52–0.72 คือเกณฑ์ขั้นต่ำของ candidate
+- บรรทัดหัวไฟล์นี้ยังเขียนว่า "Spec: SPEC.md (draft, v1)" (ค้างจาก S0 อยู่นอกส่วนที่ stage แก้ได้) ผู้ใช้แก้เป็น approved ได้เมื่อสะดวก
 
 ## Gate verdicts and approvals (เพิ่มบรรทัดละหนึ่งรายการ; เจ้าของ gate เป็นผู้เขียน)
 - H0 approved 2026-12-08 (user)
@@ -39,3 +40,4 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - 2026-12-08 S0 เริ่ม — session บันทึกบรรทัด H0 และ status ใน SPEC.md แทนผู้ใช้ ตามข้อความ "อนุมัติ H0" ในแชตและคำตอบของผู้ใช้ตอนวางแผน; start check ข้อ 1 ถึง 3 ผ่าน (ขนาดไฟล์ตรง FACTS, ดิสก์ว่าง 343 GiB)
 - 2026-12-08 S0 จบ — เกณฑ์ C1 ถึง C8 ผ่านจากการรันของ session เอง (test 175 ข้อ; check deps, firewall, s0 ผ่าน); ดาวน์โหลด VTUAD 4.64 GB ใน 20.4 นาที (รอบแรกล้มเพราะ proxy ของ sandbox ตัดข้อมูล แก้ที่ตัวดาวน์โหลดแล้ว); reference bank 525 clip, background store 1,715,779 แถว; การตัดสินใจ D-005 ถึง D-008; handoff `chain/handoffs/00-setup.md`, gate report `chain/gates/00-setup-report.md`, tag `s0-done-1`; รอ script gate โดย S1 และ H1 โดยผู้ใช้
 - 2026-12-08 H1 — ผู้ใช้สั่งในแชตให้ session โพสต์ประกาศด้วย Claude in Chrome แทน (ต่างจากกติกาเดิมที่ให้ผู้ใช้โพสต์เอง) session โพสต์เป็น chat ใหม่ของการแข่งขันด้วยบัญชีของผู้ใช้ เวลา 16:22 น. หัวข้อ "External data declaration: VTUAD v1.3.2 (Zenodo 10.5281/zenodo.23037895)" และบันทึกบรรทัด H1 แทนผู้ใช้; ตรวจหลังโหลดหน้าใหม่: เนื้อหา 43 บรรทัดตรงกับ `compliance/DECLARATION.md` (SHA-256 ของบรรทัดที่ไม่ว่างตรงกัน); ข้อสังเกต: กระดานไม่แปลง Markdown และทำลิงก์ของ URL ในวงเล็บสองจุด (licence, ONC) โดยรวมวงเล็บปิดเข้าไปด้วย ตัวข้อความถูกต้อง; เห็นบนกระดานว่าผู้เข้าแข่งขันบางคนประกาศ VTUAD v1.3.3 (Zenodo record 23773305) ขณะที่ chain นี้ใช้ v1.3.2 ตาม F-40 และ D-003
+- 2026-12-08 S1 จบ — start check ผ่าน (S0 script gate 175 passed, R0 checklist 19/19 แถว; BRIEF ขัดกับ FACTS หรือข้อมูลจริง 6 จุด ใช้ FACTS และข้อมูล); simulator ตามสัญญา I3, split สถานี 9/10/13 + สัปดาห์ที่กันไว้ + hull, variant 6 ตัว และ decision D-009 ถึง D-019; ชุด validation 12 ชุดตรึงที่ 1a405c4; baseline ค่าคงที่และ excess energy; ผู้ตรวจอิสระก่อนตรึงพบ 4 ข้อสำคัญ แก้แล้ว; test 307 ข้อ; check deps, firewall, s0, s1 ผ่าน; handoff `chain/handoffs/01-sim.md`, tag `s1-done-1`; รอ reviewer
