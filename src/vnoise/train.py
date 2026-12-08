@@ -690,7 +690,8 @@ def write_card(
             "validation)"
         ),
         "val_scores": {
-            "source": f"twin run {twin['run_id']}: same recipe and seed trained on split train",
+            "source": "twin: the same recipe and seed trained on split train",
+            "twin_run": twin["run_id"],
             "mean_one_minus_rmse": round(float(np.mean(scores["one_minus_rmse"].to_numpy())), 4),
             "sets": sets,
         },

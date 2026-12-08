@@ -207,12 +207,12 @@ def write_report(
     if cards:
         lines += ["## Criterion C6 for the proposed candidates (twin trained on split train)", ""]
         for card in cards:
-            twin_id = str(card["val_scores"]["source"]).split()[2]
+            twin_id = str(card["val_scores"]["twin_run"])
             if twin_id in by_id:
                 lines += _c6(card["cid"], by_id[twin_id][1], baselines)
         lines += ["## Per station (twins of the proposed candidates)", ""]
         for card in cards:
-            twin_id = str(card["val_scores"]["source"]).split()[2]
+            twin_id = str(card["val_scores"]["twin_run"])
             if twin_id not in by_id:
                 continue
             stations = pd.read_csv(by_id[twin_id][0] / "by_station.csv")
