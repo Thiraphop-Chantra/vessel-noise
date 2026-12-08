@@ -1,0 +1,14 @@
+cid: c00-constant
+created_utc: '2026-12-08T09:13:10Z'
+git_commit: 3d3f7b617c4511f90f5563c951df1eb67b37fc3c
+variant_ids: []
+family: constant
+seeds: []
+train_data: 'none: constant values, no model and no training data'
+val_scores: {}
+calibration_split: none
+infer_cmd: ./run python -m vnoise.submit constant --share 0.1 --score 0.5 --out candidates/c00-constant
+submission_sha256: 54962c4907715fc9c6ab9a26224a80da1877f5d86279268c196a7f20d0f1f3e6
+notes: Constant baseline with the starter notebook's values, kept to test the upload
+  path. Only sample_submission.csv is read (for the IDs); the scored windows are not
+  read.
