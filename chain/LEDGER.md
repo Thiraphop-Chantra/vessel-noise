@@ -16,13 +16,17 @@ Spec: SPEC.md (draft, v1) · Chain rules: CLAUDE.md หัวข้อ "Chain ru
 Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบแรกของ stage ด้วย แล้วยกให้ผู้ใช้
 
 ## Current state (เขียนใหม่ทุกครั้งที่จบ session; ไม่เกิน 40 บรรทัด)
-- Chain: running · Active stage: ยังไม่เริ่ม (รอ H0) | Stage state: not started
-- Last snapshot: ไม่มี | Upstream gate re-verified at start: ไม่มี
-- Gate for this stage: รอผู้ใช้ที่ H0
+- Chain: running · Active stage: S0 Setup และข้อมูล | Stage state: งานและ check ของ stage เสร็จแล้ว รอคำตัดสินของ gate
+- Last snapshot: tag `s0-done-1` บน `main` (commit ที่มี handoff `chain/handoffs/00-setup.md`) | Upstream gate re-verified at start: H0 (ผู้ใช้อนุมัติในแชต บันทึกแล้ว)
+- Gate for this stage: script โดย S1 ตอนเริ่ม (`./run pytest -q` และ `./run python -m vnoise.checks all`) แล้ว H1 โดยผู้ใช้
 - In flight: ไม่มี
-- Next action: ผู้ใช้อนุมัติ H0 แล้วเปิด S0 ใน Claude Code และ R0 ใน Claude chat พร้อมกัน
-- Blockers / decisions awaited: H0
-- Must-read next: SPEC.md, chain/FACTS.md
+- Next action: (1) ผู้ใช้ทำ H1: โพสต์ข้อความประกาศใน `chain/gates/00-setup-report.md` บน discussion board ของการแข่งขัน เปิด URL ดูว่าโพสต์ขึ้นจริง แล้วเพิ่มบรรทัด `- H1 posted <วันที่> <URL ของโพสต์>` ใต้ "Gate verdicts and approvals" (2) เปิด S1 ใน session ใหม่ด้วย prompt `chain/prompts/S1.md`
+- Blockers / decisions awaited: H1 ต้องเสร็จก่อนการอัปโหลดครั้งแรกที่ใช้โมเดล (ไม่ขวางการเริ่ม S1)
+- Must-read next: `chain/handoffs/00-setup.md`, `reports/sa_profile.md`, `chain/DECISIONS.md` (D-005 ถึง D-008), `research/BRIEF.md`
+- Self-check ของ S0: เกณฑ์ C1 ถึง C8 ผ่านทุกข้อ (คำสั่งและผลลัพธ์จริงอยู่ใน handoff); test 175 ข้อผ่าน; check `deps`, `firewall`, `s0` ผ่าน
+- ข้อมูลในเครื่อง (อยู่นอก git มี manifest SHA-256 ใน `compliance/manifests/`): `data/raw/vtuad/` 17 GB (525 clip ตรวจ checksum ครบ), `data/processed/vtuad_bank/` (525 clip, 2,511 นาที), `data/processed/sa_bg/` (1,715,779 แถว 10 สถานี)
+- `research/BRIEF.md` มีอยู่ในโฟลเดอร์แล้ว (ผู้ใช้บันทึกระหว่างที่ S0 ทำงาน) แต่ยังไม่ถูก commit: S0 ไม่ได้อ่านหรือแตะไฟล์นี้ ให้ S1 ตรวจตาม checklist แล้ว commit
+- บรรทัดหัวไฟล์นี้ยังเขียนว่า "Spec: SPEC.md (draft, v1)" ซึ่งอยู่นอกส่วนที่ stage แก้ได้ ผู้ใช้แก้เป็น approved ได้เมื่อสะดวก (status ใน `SPEC.md` เป็น approved แล้ว)
 
 ## Gate verdicts and approvals (เพิ่มบรรทัดละหนึ่งรายการ; เจ้าของ gate เป็นผู้เขียน)
 - H0 approved 2026-12-08 (user)
@@ -30,3 +34,4 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
 - 2026-12-08 S0 เริ่ม — session บันทึกบรรทัด H0 และ status ใน SPEC.md แทนผู้ใช้ ตามข้อความ "อนุมัติ H0" ในแชตและคำตอบของผู้ใช้ตอนวางแผน; start check ข้อ 1 ถึง 3 ผ่าน (ขนาดไฟล์ตรง FACTS, ดิสก์ว่าง 343 GiB)
+- 2026-12-08 S0 จบ — เกณฑ์ C1 ถึง C8 ผ่านจากการรันของ session เอง (test 175 ข้อ; check deps, firewall, s0 ผ่าน); ดาวน์โหลด VTUAD 4.64 GB ใน 20.4 นาที (รอบแรกล้มเพราะ proxy ของ sandbox ตัดข้อมูล แก้ที่ตัวดาวน์โหลดแล้ว); reference bank 525 clip, background store 1,715,779 แถว; การตัดสินใจ D-005 ถึง D-008; handoff `chain/handoffs/00-setup.md`, gate report `chain/gates/00-setup-report.md`, tag `s0-done-1`; รอ script gate โดย S1 และ H1 โดยผู้ใช้
