@@ -294,18 +294,22 @@ class ChunkStream:
         )
         self.pending: deque[Future] = deque()
 
-    def _submit(self) -> None:
-        seed = next(self.seeds)
-        if self.pool is not None:
-            self.pending.append(self.pool.submit(self.make, *self.args, seed, self.n))
-
     def __iter__(self) -> Iterator[dict[str, np.ndarray]]:
         if self.pool is None:
-            while True:
-                yield self.make(*self.args, next(self.seeds), self.n)
+            for seed in self.seeds:
+                yield self.make(*self.args, seed, self.n)
+            return
+        exhausted = False
         while True:
-            while len(self.pending) < self.lookahead:
-                self._submit()
+            while not exhausted and len(self.pending) < self.lookahead:
+                try:
+                    seed = next(self.seeds)
+                except StopIteration:
+                    exhausted = True
+                    break
+                self.pending.append(self.pool.submit(self.make, *self.args, seed, self.n))
+            if not self.pending:
+                return
             yield self.pending.popleft().result()
 
     def close(self) -> None:
