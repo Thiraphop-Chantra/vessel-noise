@@ -108,3 +108,94 @@ def test_unknown_variant_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(variants, "VARIANTS_DIR", tmp_path)
     with pytest.raises(FileNotFoundError):
         variants.load_variant("v9-missing")
+
+
+# --- the frozen registry in configs/variants (S1 task 2, criteria C4 and C5) -------------------
+
+DECISIONS_PATH = variants.ROOT / "chain" / "DECISIONS.md"
+FORBIDDEN_IN_RATIONALES = [
+    r"(?i)leaderboard",
+    r"(?i)public\s+score",
+    r"(?i)participant",
+    r"\bF-4[23]\b",
+    r"(?i)\btest[^a-z0-9]?csv\b",
+]
+
+
+def _decision_entries():
+    import re
+
+    text = DECISIONS_PATH.read_text(encoding="utf-8")
+    entries, current = {}, None
+    for line in text.splitlines():
+        match = re.match(r"^### (D-\d{3}) ", line)
+        if match:
+            current = match.group(1)
+            entries[current] = [line]
+        elif line.startswith("#"):
+            current = None
+        elif current is not None:
+            entries[current].append(line)
+    return {key: "\n".join(lines) for key, lines in entries.items()}
+
+
+def test_registry_has_at_most_six_and_one_combined():
+    ids = variants.list_variants()
+    assert 1 <= len(ids) <= variants.MAX_VARIANTS
+    combined = [v for v in ids if variants.load_variant(v).combined]
+    assert combined == ["v6-mix"]
+
+
+def test_each_config_names_a_decision_that_names_it():
+    entries = _decision_entries()
+    for variant_id in variants.list_variants():
+        decision = variants.load_variant(variant_id).decision
+        assert decision in entries, f"{variant_id}: {decision} is not in chain/DECISIONS.md"
+        assert f"configs/variants/{variant_id}.yaml" in entries[decision]
+
+
+def test_combined_variant_spans_every_option():
+    mix = variants.load_variant("v6-mix")
+    knobs = {
+        "references.sampling": (mix.references.sampling, variants.SAMPLING_OPTIONS),
+        "trajectory.modes": (mix.trajectory.modes, variants.TRAJECTORY_MODES),
+        "channel.modes": (mix.channel.modes, variants.CHANNEL_MODES),
+        "energy.share_prior": (mix.energy.share_prior, variants.SHARE_PRIORS),
+        "background.weighting": (mix.background.weighting, variants.WEIGHTINGS),
+        "background.min_valid_minutes": (
+            mix.background.min_valid_minutes,
+            variants.MIN_VALID_OPTIONS,
+        ),
+        "missing.patterns": (mix.missing.patterns, variants.MISSING_PATTERNS),
+        "rounding.modes": (mix.rounding.modes, variants.ROUNDING_MODES),
+    }
+    for name, (weights, options) in knobs.items():
+        assert set(weights) == set(options), name
+        assert min(weights.values()) > 0, name
+    assert mix.missing.synthetic_prob > 0 and mix.trajectory.reverse_prob > 0
+    others = [variants.load_variant(v) for v in variants.list_variants() if v != "v6-mix"]
+    assert mix.trajectory.stretch_factor[0] <= min(o.trajectory.stretch_factor[0] for o in others)
+    assert mix.trajectory.stretch_factor[1] >= max(o.trajectory.stretch_factor[1] for o in others)
+
+
+def test_every_variant_generates():
+    from conftest import require_path
+
+    from vnoise.io import paths
+    from vnoise.sim import make_batch
+
+    require_path(paths.SA_BG / "windows_index.parquet")
+    for variant_id in variants.list_variants():
+        batch = make_batch(variant_id, 16, "train", 1)
+        assert batch.X.shape == (16, 15, 25)
+        assert set(batch.meta["variant"]) == {variant_id}
+
+
+def test_variant_rationales_cite_no_scores_or_participants():
+    import re
+
+    entries = _decision_entries()
+    for variant_id in variants.list_variants():
+        text = entries[variants.load_variant(variant_id).decision]
+        for pattern in FORBIDDEN_IN_RATIONALES:
+            assert not re.search(pattern, text), f"{variant_id}: {pattern}"
