@@ -7,7 +7,7 @@ Command line (``./run python -m vnoise.train <command>``)::
     evaluate DIR [DIR ...]                         # frozen validation sets -> DIR/scores.csv
     select --runs DIR [DIR ...]                    # candidate-pair rule of DECISIONS D-020
     card <cid> --twin DIR                          # submission + candidates/<cid>/card.yaml
-    report --round N --runs DIR [DIR ...]          # reports/s2_r<N>.md
+    report --round N --runs DIR [DIR ...] --baselines CSV --out reports/s2_r<N>.md
 
 Training data: every window is simulated on the fly by ``vnoise.sim.make_batch`` from
 the split named on the command line. ``train`` (training backgrounds and hulls) is
@@ -550,10 +550,14 @@ def _memo(predict: Callable[[np.ndarray], Any]) -> Callable[[np.ndarray], Any]:
     return cached
 
 
-def evaluate_run(run_dir: str | Path, *, b: int = ev.BOOTSTRAP_B) -> pd.DataFrame:
+def evaluate_run(
+    run_dir: str | Path, *, b: int = ev.BOOTSTRAP_B, out_dir: str | Path | None = None
+) -> pd.DataFrame:
     """Score a run on every frozen set; write ``scores.csv``, ``by_station.csv`` and the
-    validation predictions (``val_predictions.npz``) into the run directory."""
+    validation predictions (``val_predictions.npz``) into ``out_dir`` (default: the run)."""
     run_dir = Path(run_dir)
+    target = Path(out_dir) if out_dir is not None else run_dir
+    target.mkdir(parents=True, exist_ok=True)
     predict = _memo(load_predictor(run_dir))
     table = ev.evaluate(predict, b=b)
     by_station = ev.evaluate_by_station(predict)
@@ -562,9 +566,9 @@ def evaluate_run(run_dir: str | Path, *, b: int = ev.BOOTSTRAP_B) -> pd.DataFram
         share, score = predict(ev.load_val(variant, split).X)
         predictions[f"{variant}__{split}__share"] = share
         predictions[f"{variant}__{split}__score"] = score
-    table.to_csv(run_dir / "scores.csv", index=False)
-    by_station.to_csv(run_dir / "by_station.csv", index=False)
-    np.savez_compressed(run_dir / "val_predictions.npz", **predictions)
+    table.to_csv(target / "scores.csv", index=False)
+    by_station.to_csv(target / "by_station.csv", index=False)
+    np.savez_compressed(target / "val_predictions.npz", **predictions)
     return table
 
 
@@ -741,9 +745,18 @@ def main(argv: list[str] | None = None) -> int:
     fit_cmd.add_argument("--device", default="cpu")
     evaluate_cmd = sub.add_parser("evaluate", help="score runs on the frozen validation sets")
     evaluate_cmd.add_argument("runs", nargs="+", type=Path)
+    evaluate_cmd.add_argument("--out", type=Path, default=None, help="output folder (one run)")
     select_cmd = sub.add_parser("select", help="candidate-pair rule over tree runs")
     select_cmd.add_argument("--runs", nargs="+", type=Path, required=True)
     select_cmd.add_argument("--baselines", type=Path, required=True)
+    select_cmd.add_argument("--save", type=Path, default=None, help="write the ranking as CSV")
+    report_cmd = sub.add_parser("report", help="write the round report")
+    report_cmd.add_argument("--round", type=int, required=True)
+    report_cmd.add_argument("--runs", nargs="+", type=Path, required=True)
+    report_cmd.add_argument("--baselines", type=Path, required=True)
+    report_cmd.add_argument("--pair-ranking", type=Path, default=None)
+    report_cmd.add_argument("--smoke", nargs="*", type=Path, default=None)
+    report_cmd.add_argument("--out", type=Path, required=True)
     card_cmd = sub.add_parser("card", help="write a candidate's submission and card")
     card_cmd.add_argument("cid")
     card_cmd.add_argument("--twin", type=Path, required=True)
@@ -755,8 +768,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"run written to {_rel(out_dir)}")
         return 0
     if args.command == "evaluate":
+        if args.out is not None and len(args.runs) != 1:
+            parser.error("--out needs exactly one run")
         for run_dir in args.runs:
-            table = evaluate_run(run_dir)
+            table = evaluate_run(run_dir, out_dir=args.out)
             print(f"== {_rel(run_dir)}")
             print(ev.format_table(table))
             print(f"mean 1-RMSE over {len(table)} sets: {table['one_minus_rmse'].mean():.4f}")
@@ -766,6 +781,15 @@ def main(argv: list[str] | None = None) -> int:
         chosen, ranking = select_pair(runs, baseline_table(args.baselines))
         print(ranking.to_string(index=False))
         print(f"chosen single variant: {chosen}")
+        if args.save is not None:
+            ranking.to_csv(args.save, index=False)
+        return 0
+    if args.command == "report":
+        from vnoise.train_report import write_report
+
+        write_report(args.round, args.runs, args.baselines, args.out,
+                     pair_ranking=args.pair_ranking, smoke=args.smoke)  # fmt: skip
+        print(f"report written to {_rel(args.out)}")
         return 0
     card = write_card(args.cid, args.twin)
     print(f"wrote candidates/{args.cid}/card.yaml: submission_sha256={card['submission_sha256']}")
