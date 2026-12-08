@@ -16,7 +16,7 @@ data:
   chunk: 4096            # windows per simulated chunk; every window is used once
   seed_base: 31000000    # chunk c of a run with seed s uses make_batch seed 31000000 + 100000 s + c
   seed_stride: 100000
-  producers: 1           # worker processes simulating chunks ahead of the optimiser
+  producers: 1           # worker threads simulating chunks ahead of the optimiser
   lookahead: 3
 train:
   steps: 5000

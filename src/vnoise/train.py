@@ -36,10 +36,9 @@ import sys
 import time
 from collections import deque
 from collections.abc import Callable, Iterator
-from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from itertools import count
-from multiprocessing import get_context
 from pathlib import Path
 from typing import Any
 
@@ -265,10 +264,13 @@ def make_nn_chunk(variant: str, split: str, seed: int, n: int) -> dict[str, np.n
 
 
 class ChunkStream:
-    """Chunks in a fixed seed order, simulated ahead by worker processes.
+    """Chunks in a fixed seed order, simulated ahead by worker threads.
 
     Results are taken in submission order, so the data a run sees does not depend on
-    timing. ``producers = 0`` simulates in the calling process (tests).
+    timing. Threads, not processes: the development sandbox refuses the semaphore-limit
+    query of Python's process pool, and torch releases the interpreter lock while it
+    computes, so one simulating thread keeps up with the optimiser. ``producers = 0``
+    simulates in the calling thread (tests).
     """
 
     def __init__(
@@ -287,11 +289,7 @@ class ChunkStream:
         self.n = n
         self.make = make
         self.lookahead = max(1, lookahead)
-        self.pool = (
-            ProcessPoolExecutor(max_workers=producers, mp_context=get_context("spawn"))
-            if producers > 0
-            else None
-        )
+        self.pool = ThreadPoolExecutor(max_workers=producers) if producers > 0 else None
         self.pending: deque[Future] = deque()
 
     def __iter__(self) -> Iterator[dict[str, np.ndarray]]:
