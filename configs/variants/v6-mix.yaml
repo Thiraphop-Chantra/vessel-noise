@@ -1,7 +1,7 @@
-# Simulator variant v6-mix (SPEC I3), declared in chain/DECISIONS.md D-016.
+# Simulator variant v6-mix (SPEC I3), declared in chain/DECISIONS.md D-018 (supersedes D-016).
 # Frozen when the S1 gate passes (DECISIONS D-002): do not edit after the validation sets are built.
 id: v6-mix
-decision: D-016
+decision: D-018
 combined: true
 description: >-
   Combined variant: every option of every knob is drawn per window (domain randomisation over the choices of v1-v5).

@@ -90,7 +90,7 @@
 - Rejected: cell ขาดที่ขึ้นกับว่าเติมหรือไม่ — ทำให้รูปแบบ NaN บอก label; ทิ้งหน้าต่างที่มีช่องว่างทั้งหมด — ตัดสถานี 3 และ 6 ออก
 - Affects: `configs/variants/v5-data.yaml`, `data/processed/val/v5-data/`; S2
 
-### D-016 — Variant v6-mix (variant รวม)   (2026-12-08, stage S1, active)
+### D-016 — Variant v6-mix (variant รวม)   (2026-12-08, stage S1, superseded by D-018)
 - Decision: `configs/variants/v6-mix.yaml` (`combined: true`) สุ่มทุกทางเลือกต่อหน้าต่าง: สุ่ม clip หรือ hull; native, stretch, envelope เท่ากัน; ยืดหด 0.5–4 เท่า; กลับทิศเวลา 25%; channel none, mild, wide เท่ากัน; ไม่เติม 30%; prior ของ share แบบ uniform หรือ SNR เท่ากัน; สถานีเท่ากันหรือตามปริมาณข้อมูลเท่ากัน; เกณฑ์ 15, 12 หรือ 8 นาทีเท่ากัน; cell ขาดสังเคราะห์ 30%; ปัดหรือ dither เท่ากัน
 - Why: F-14 (การตั้งค่าที่ใช้สร้างเป็นความลับ) และ F-12 (ทั้งสามแกนถูกแปร) จึงสุ่มครอบทุกทางเลือกที่ v1–v5 ประกาศ (BRIEF §4 ข้อ 3: domain randomisation เป็นเกราะหลักต่อความไม่ตรงของ simulator); การกลับทิศเวลาเป็นการแปร time trajectory อีกแบบตาม F-12; สัดส่วนไม่เติม 30% อยู่ระหว่าง 25% ของ v1 และ 50% ของ v4; ความเป็นไปได้ของ "none" สำหรับ channel ครอบกรณีที่ channel ต่างจากต้นทางน้อย
 - Rejected: variant รวมที่สุ่มค่าเดียวต่อชุด — ไม่ครอบการผสมของทางเลือก; ช่วงกว้างกว่า v1–v5 — ไม่มีเหตุผลจาก FACTS หรือ BRIEF รองรับ
@@ -101,3 +101,16 @@
 - Why: SPEC I4; F-04 (metric และน้ำหนักเท่ากันทุกหน้าต่าง); F-38 (uncertainty ต้องคำนึงถึงการสังเกตซ้ำ) และ BRIEF §5 ("Uncertainty with repeated measurements": bootstrap แบบกลุ่ม) เพราะหน้าต่างจากวันหรือ hull เดียวกันไม่อิสระต่อกัน; `compliance/` ไม่อยู่ในรายการที่ S1 เขียนได้ จึงเก็บ manifest ไว้กับชุดข้อมูล; baseline ไม่ใช้ข้อมูล validation ในการ fit
 - Rejected: bootstrap แบบ iid — ช่วงแคบเกินจริง; fit ค่าคงที่บนชุด validation — ใช้ข้อมูล validation ในการ fit; ชุดเล็กกว่า 2,000 — CI กว้างจนเทียบ candidate ไม่ได้
 - Affects: `src/vnoise/eval.py`, `src/vnoise/baselines.py`, `data/processed/val/`; S2, W1, S5
+
+### D-018 — Variant v6-mix (variant รวม) แทน D-016   (2026-12-08, stage S1, active)
+- Decision: `configs/variants/v6-mix.yaml` (`combined: true`) คงค่าเดิมของ D-016 ทุกค่า: สุ่มทุกทางเลือกต่อหน้าต่าง (สุ่ม clip หรือ hull; native, stretch, envelope เท่ากัน; ยืดหดเวลา 0.5–4 เท่า; กลับทิศเวลา 25%; channel none, mild, wide เท่ากัน; ไม่เติม 30%; prior ของ share แบบ uniform หรือ SNR เท่ากัน; สถานีเท่ากันหรือตามปริมาณข้อมูลเท่ากัน; เกณฑ์ 15, 12 หรือ 8 นาทีเท่ากัน; cell ขาดสังเคราะห์ 30%; ปัดหรือ dither เท่ากัน) แก้เฉพาะเหตุผลของช่วงยืดหดเวลาซึ่ง D-016 ขัดกับตัวเอง
+- Why: F-14 (การตั้งค่าที่ใช้สร้างเป็นความลับ) และ F-12 (time trajectory, channel และ energy ถูกแปร) จึงสุ่มครอบทุกทางเลือกที่ v1–v5 ประกาศ (BRIEF §4 ข้อ 3: domain randomisation); ช่วงยืดหด 0.5–4 เท่า: clip เรือใน bank ยาว 2 ถึง 23 นาที เมื่อยืดหดแล้วได้ราว 1 ถึง 92 นาที ตรงกับระยะเวลาที่ได้ยินใน BRIEF §1 แถว "Audible duration, small craft (<25 m)" (1–15 นาที) และ "Audible duration, large ship (>100 m), one hydrophone" (10–90 นาที) ส่วน 0.5–3 เท่าของ v1–v5 ให้ราว 1–69 นาที; การกลับทิศเวลาเป็นการแปร time trajectory อีกแบบตาม F-12; สัดส่วนไม่เติม 30% อยู่ระหว่าง 25% ของ v1 และ 50% ของ v4; channel แบบ none ครอบกรณีที่ channel ต่างจากต้นทางน้อย
+- Rejected: ยืดหดเกิน 4 เท่า — clip ที่ยาวที่สุดจะยาวเกินขอบบน 90 นาทีของ BRIEF; ใช้ 0.5–3 เท่าเหมือน v1–v5 — ไม่ครอบเรือใหญ่ที่ได้ยินนานที่สุด; variant รวมที่สุ่มค่าเดียวต่อชุด — ไม่ครอบการผสมของทางเลือก
+- Affects: `configs/variants/v6-mix.yaml`, `data/processed/val/v6-mix/`; S2
+- Supersedes: D-016
+
+### D-019 — สิ่งที่ตัดสินจากการตรวจอิสระก่อนตรึงชุด validation   (2026-12-08, stage S1, active)
+- Decision: (1) คงการเลือกพื้นหลังตามที่ประกาศ แม้ใน v1–v4 ราว 2 ใน 3 ของชุด `station` มาจาก 7 วันของสถานี 9 และ 10 และ recorder หลักของสถานี 9 (ST300_201650217 ซึ่งบันทึกเป็นช่วงราว 5 นาที) ไม่ผ่านเกณฑ์ 12 นาที; เพิ่มผลรายสถานีในทุกชุด (`vnoise.eval.evaluate_by_station`) และในรายงาน baseline; (2) `ripple_db` คือส่วนเบี่ยงเบนมาตรฐานของ ripple ในแต่ละ band (Gaussian ที่ทำให้เรียบแล้วปรับให้ทุก band มีขนาดเท่ากัน รวม band ริม) ไม่ใช่ขอบเขต ±; (3) ป้าย `missing` เป็น `natural` เมื่อรูปแบบสังเคราะห์ไม่ได้ลบ cell ที่สังเกตได้เพิ่ม
+- Why: ผลการตรวจอิสระของ S1 (`scratch/s1/review.md`); สถานี 9 และ 10 มีข้อมูลที่ผ่านเกณฑ์เพียง 3–4 วัน การสุ่มรายวันภายในสถานีจึงไม่ช่วย และการถ่วงตามปริมาณข้อมูล (ซึ่งให้สถานี 13 และ recorder ดังกล่าวมากขึ้น) มีอยู่แล้วใน v5 และ v6; F-09 (ไม่ทราบว่าพื้นหลังที่ใช้ให้คะแนนมาจากสถานีใดและสัดส่วนเท่าใด จึงเก็บทั้งสองแบบ); BRIEF §1 แถว "Relative channel shape across the 25 bands" ให้ ripple ±3 dB ต่อ band ซึ่งอ่านเป็นขนาดทั่วไปของ ripple จึงใช้เป็นส่วนเบี่ยงเบนมาตรฐาน; ป้ายที่ถูกต้องจำเป็นต่อการวิเคราะห์ข้อมูลขาดของ W1
+- Rejected: เปลี่ยน v1–v4 เป็นสุ่มตามวันหรือตามปริมาณข้อมูล — ไม่แก้การที่สถานี 9 และ 10 มีข้อมูลน้อยและซ้ำกับ v5; ตัดสถานี 9 และ 10 ออกจากชุดที่กันไว้ — ลดจำนวนสถานีที่ไม่เคยเห็น
+- Affects: `src/vnoise/eval.py`, `src/vnoise/baselines.py`, `src/vnoise/sim/channel.py`, `src/vnoise/sim/core.py`, `reports/s1_baselines.md`; S2, W1
