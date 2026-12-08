@@ -1,0 +1,21 @@
+# Gradient-boosted trees on per-window features (stage S2, declared in chain/DECISIONS.md D-020).
+# Hyperparameters are chosen by hand and fixed before training; there is no automatic search
+# (FACTS F-19). Read by `./run python -m vnoise.train fit --config configs/models/gbdt-hgb.yaml`.
+name: gbdt-hgb
+family: gbdt
+data:
+  windows: 300000        # simulated training windows per model (vnoise.sim.make_batch)
+  chunk: 50000           # windows per make_batch call
+  seed_base: 21000000    # chunk c of a run with seed s uses make_batch seed 21000000 + 1000 s + c
+  seed_stride: 1000
+features: vnoise.features.window_features
+params:                  # sklearn HistGradientBoostingRegressor, loss squared_error
+  learning_rate: 0.05
+  max_iter: 1000
+  max_leaf_nodes: 63
+  min_samples_leaf: 200
+  l2_regularization: 1.0
+  max_bins: 255
+  early_stopping: true   # on a random 10% of the run's own training windows
+  validation_fraction: 0.1
+  n_iter_no_change: 50
