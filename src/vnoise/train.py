@@ -682,10 +682,15 @@ def write_card(
         "seeds": [record["seed"]],
         "train_data": (
             f"{record['n_windows']:,} windows simulated during training by "
-            f"vnoise.sim.make_batch('{record['variant']}', split='all', seeds from "
-            f"{record['config_path']}): released South African backgrounds of every station "
-            "and the vessel clips of every hull of VTUAD v1.3.2 (FACTS F-27: final model after "
-            "validation)"
+            f"vnoise.sim.make_batch('{record['variant']}', split='{record['split']}', seeds "
+            f"from {record['config_path']}): released South African backgrounds and VTUAD "
+            "v1.3.2 vessel clips of the split"
+            + (
+                " (split all: every station and every hull; FACTS F-27, final model after "
+                "validation)"
+                if record["split"] == "all"
+                else ""
+            )
         ),
         "val_scores": {
             "source": "twin: the same recipe and seed trained on split train",

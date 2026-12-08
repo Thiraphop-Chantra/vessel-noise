@@ -17,10 +17,10 @@ Every candidate of stage S2 (a card from ``c01`` on) also:
 5. has the weights its card lists under ``artifacts/<cid>/`` with the recorded SHA-256;
 6. regenerates its submission from those weights within 1e-6 (``vnoise.checks.repro``).
 
-Over the stage's model, training, prediction and calibration code, its configurations and
-every card:
+Over all code under ``src/`` and all configuration under ``configs/``, and every card:
 
-7. nothing reads the ledger or its upload lines (C5).
+7. nothing reads the ledger or its upload lines (C5). This check's own file is the one
+   exemption, since it has to spell the patterns it looks for.
 
 The constant candidate written by stage S0 (``c00-constant``: family constant, no variant,
 no training, calibration none) is exempt from 2 to 6 (DECISIONS D-020).
@@ -43,17 +43,15 @@ DECISIONS_REL = "chain/DECISIONS.md"
 VAL_PREFIX = "data/processed/val"
 S0_CONSTANT = "c00-constant"
 _CID = re.compile(r"^c(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$")
-# Code and configuration of stage S2 that could choose, fit or calibrate anything.
+# Every piece of code and configuration that could choose, fit or calibrate anything.
 SCANNED_GLOBS = (
-    "src/vnoise/features*.py",
-    "src/vnoise/predict*.py",
-    "src/vnoise/train*.py",
-    "src/vnoise/models/**/*.py",
-    "configs/models/**/*.yaml",
-    "configs/models/**/*.yml",
-    "configs/models/**/*.json",
+    "src/**/*.py",
+    "configs/**/*.yaml",
+    "configs/**/*.yml",
+    "configs/**/*.json",
     "candidates/*/card.yaml",
 )
+SCAN_EXEMPT = ("src/vnoise/checks/candidates.py",)
 LEDGER_PATTERNS = (
     re.compile(r"(?i)ledger"),
     re.compile(r"(?i)gate\s+verdicts"),
@@ -157,12 +155,14 @@ def ledger_reads(root: Path = ROOT) -> list[str]:
     found = []
     files = sorted({path for pattern in SCANNED_GLOBS for path in Path(root).glob(pattern)})
     for path in files:
-        if not path.is_file():
+        relative = path.relative_to(root).as_posix()
+        exempt = any(relative == e or relative.endswith("/" + e) for e in SCAN_EXEMPT)
+        if not path.is_file() or exempt:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for number, line in enumerate(text.splitlines(), start=1):
             if any(pattern.search(line) for pattern in LEDGER_PATTERNS):
-                found.append(f"{path.relative_to(root).as_posix()}:{number}")
+                found.append(f"{relative}:{number}")
     return found
 
 
@@ -213,7 +213,7 @@ def run(
         problems_total += len(problems)
     reads = ledger_reads(root)
     lines.append(
-        "ledger reads in model, training, prediction and calibration code, configs and cards: "
+        "ledger reads in code (src/), configuration (configs/) and cards: "
         + (", ".join(reads) if reads else "none")
     )
     problems_total += len(reads)

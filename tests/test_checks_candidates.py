@@ -138,6 +138,15 @@ def test_ledger_reads_are_flagged_in_model_code_configs_and_cards(tmp_path):
     assert check.ledger_reads(tmp_path) == ["configs/models/a.yaml:1", "src/vnoise/train.py:2"]
 
 
+def test_the_check_does_not_flag_its_own_patterns(tmp_path):
+    own = tmp_path / "src/vnoise/checks/candidates.py"
+    own.parent.mkdir(parents=True)
+    own.write_text('PATTERN = "ledger"\n')
+    other = tmp_path / "src/vnoise/calibrate.py"
+    other.write_text("SOURCE = 'chain/LEDGER.md'\n")
+    assert check.ledger_reads(tmp_path) == ["src/vnoise/calibrate.py:1"]
+
+
 def test_check_passes_on_this_repository():
     result = check.run()
     assert result.ok, "\n".join(result.lines)
