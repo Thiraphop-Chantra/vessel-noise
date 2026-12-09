@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-12-09T17:08:52Z",
+  "git_commit": "691a6ed7103fb83b6a547f58d740ad032dce993e",
+  "n": 2000,
+  "splits": [
+    "period",
+    "station"
+  ],
+  "sets": [
+    {
+      "variant": "v7-relchan",
+      "split": "period",
+      "seed": 1007001,
+      "n": 2000,
+      "file": "v7-relchan/period.npz",
+      "zero_fraction": 0.241,
+      "mean_share": 0.3813936609257742
+    },
+    {
+      "variant": "v7-relchan",
+      "split": "station",
+      "seed": 1007002,
+      "n": 2000,
+      "file": "v7-relchan/station.npz",
+      "zero_fraction": 0.25349999999999995,
+      "mean_share": 0.3668922673613632
+    },
+    {
+      "variant": "v8-mix-relchan",
+      "split": "period",
+      "seed": 1008001,
+      "n": 2000,
+      "file": "v8-mix-relchan/period.npz",
+      "zero_fraction": 0.2995,
+      "mean_share": 0.3507450409081402
+    },
+    {
+      "variant": "v8-mix-relchan",
+      "split": "station",
+      "seed": 1008002,
+      "n": 2000,
+      "file": "v8-mix-relchan/station.npz",
+      "zero_fraction": 0.30600000000000005,
+      "mean_share": 0.3542409773699595
+    }
+  ],
+  "variants": {
+    "v7-relchan": {
+      "decision": "D-027",
+      "config_sha256": "68ce3c17ba6e6030b61e027b9ee268341990148a3617c3fb1873e63991f49f7e"
+    },
+    "v8-mix-relchan": {
+      "decision": "D-028",
+      "config_sha256": "7e3f3d919df1a7b00bebf771182eb2997ecf1b9756cfcaa69ba4a33df7ec73c1"
+    }
+  }
+}

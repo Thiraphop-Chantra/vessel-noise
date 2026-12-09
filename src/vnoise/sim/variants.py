@@ -9,6 +9,12 @@ pairs from which a value is drawn per window.
 The registry is frozen once the stage S1 gate passes (DECISIONS D-002): each file
 names the DECISIONS entry that declares it, and ``./run python -m vnoise.checks s1``
 verifies that entry was committed before the validation sets were built.
+
+Set B (stage S1b, DECISIONS D-101, D-102, D-026) is a second, separate registry in
+``configs/variants-b/<id>.yaml``: the same schema plus a ``channel.relative`` block, and
+the channel mode ``relative`` (``CHANNEL_MODES_B``). ``list_variants()`` still lists set
+A only and ``list_variants_b()`` lists set B; ``load_variant`` (and so ``make_batch``)
+accepts an id of either set, reading each folder with its own rules.
 """
 
 from __future__ import annotations
@@ -27,10 +33,13 @@ from vnoise.io.paths import ROOT
 
 VARIANTS_DIR = ROOT / "configs" / "variants"
 MAX_VARIANTS = 6
+VARIANTS_B_DIR = ROOT / "configs" / "variants-b"
+MAX_VARIANTS_B = 2
 
 SAMPLING_OPTIONS = ("clip", "hull")
 TRAJECTORY_MODES = ("native", "stretch", "envelope")
 CHANNEL_MODES = ("none", "mild", "wide")
+CHANNEL_MODES_B = (*CHANNEL_MODES, "relative")  # set B only (D-102)
 SHARE_PRIORS = ("uniform", "logit_snr")
 WEIGHTINGS = ("station", "anchor")
 MIN_VALID_OPTIONS = (8, 12, 15)
@@ -81,10 +90,20 @@ class WideChannel:
 
 
 @dataclass(frozen=True)
+class RelativeChannel:
+    """Background-relative channel of set B (D-102, D-026): the range of the exponent
+    alpha and the quantile of both band spectra (``vnoise.sim.channel``)."""
+
+    alpha: tuple[float, float]
+    quantile: float
+
+
+@dataclass(frozen=True)
 class Channel:
     modes: dict[str, float]
     mild: MildChannel
     wide: WideChannel
+    relative: RelativeChannel | None = None  # set B only
 
 
 @dataclass(frozen=True)
@@ -234,15 +253,21 @@ _TOP_KEYS = (
 )  # fmt: skip
 
 
-def parse_variant(data: Mapping, *, source: str) -> Variant:
-    """Validate a variant mapping and return it as a frozen ``Variant``."""
+def parse_variant(data: Mapping, *, source: str, set_b: bool = False) -> Variant:
+    """Validate a variant mapping and return it as a frozen ``Variant``.
+
+    ``set_b`` reads a set-B file: its channel block also holds ``relative`` (``alpha``
+    within [0, 1], ``quantile`` within [0, 1]) and its modes may include ``relative``.
+    """
     top = _Reader(data, "", source, _TOP_KEYS)
     refs = top.child("references", ("sampling",))
     traj = top.child("trajectory", ("modes", "stretch_factor", "reverse_prob",
                                     "min_overlap_minutes", "envelope"))  # fmt: skip
     env = traj.child("envelope", ("cpa_distance_km", "speed_m_s", "spreading_n",
                                   "cpa_offset_min", "stern_excess_db"))  # fmt: skip
-    chan = top.child("channel", ("modes", "mild", "wide"))
+    chan = top.child(
+        "channel", ("modes", "mild", "wide", "relative") if set_b else ("modes", "mild", "wide")
+    )
     mild = chan.child("mild", ("tilt_db_per_decade", "ripple_db"))
     wide = chan.child("wide", ("tilt_db_per_decade", "ripple_db", "rolloff_depth_db",
                                "rolloff_corner_hz", "rolloff_slope_db_per_decade",
@@ -252,6 +277,12 @@ def parse_variant(data: Mapping, *, source: str) -> Variant:
     miss = top.child("missing", ("synthetic_prob", "patterns", "minutes_dropped", "cell_fraction",
                                  "top_bands_dropped", "min_observed_fraction"))  # fmt: skip
     rounding = top.child("rounding", ("modes",))
+    relative = None
+    if set_b:
+        rel = chan.child("relative", ("alpha", "quantile"))
+        relative = RelativeChannel(
+            alpha=rel.interval("alpha", 0.0, 1.0), quantile=rel.number("quantile", 0.0, 1.0)
+        )
     return Variant(
         id=top.text("id", _ID),
         decision=top.text("decision", _DECISION),
@@ -272,7 +303,7 @@ def parse_variant(data: Mapping, *, source: str) -> Variant:
             ),
         ),
         channel=Channel(
-            modes=chan.weights("modes", CHANNEL_MODES),
+            modes=chan.weights("modes", CHANNEL_MODES_B if set_b else CHANNEL_MODES),
             mild=MildChannel(
                 tilt_db_per_decade=mild.interval("tilt_db_per_decade", -30.0, 30.0),
                 ripple_db=mild.number("ripple_db", 0.0, 10.0),
@@ -287,6 +318,7 @@ def parse_variant(data: Mapping, *, source: str) -> Variant:
                 ),
                 drift_fraction=wide.number("drift_fraction", 0.0, 1.0),
             ),
+            relative=relative,
         ),
         energy=Energy(
             zero_prob=energy.number("zero_prob", 0.0, 1.0, open_high=True),
@@ -314,20 +346,38 @@ def parse_variant(data: Mapping, *, source: str) -> Variant:
 
 
 def variant_path(variant_id: str) -> Path:
-    return VARIANTS_DIR / f"{variant_id}.yaml"
+    """``configs/variants/<id>.yaml``, or ``configs/variants-b/<id>.yaml`` when only set B
+    has the id."""
+    path = VARIANTS_DIR / f"{variant_id}.yaml"
+    other = VARIANTS_B_DIR / f"{variant_id}.yaml"
+    return other if other.is_file() and not path.is_file() else path
 
 
 def list_variants() -> list[str]:
-    """Sorted ids (file stems) of the variant files in the registry."""
+    """Sorted ids (file stems) of the variant files in the registry (set A)."""
     return sorted(path.stem for path in VARIANTS_DIR.glob("*.yaml"))
 
 
+def list_variants_b() -> list[str]:
+    """Sorted ids (file stems) of the set-B variant files (``configs/variants-b``)."""
+    return sorted(path.stem for path in VARIANTS_B_DIR.glob("*.yaml"))
+
+
 def load_variant(variant_id: str) -> Variant:
-    """Load and validate ``configs/variants/<variant_id>.yaml``."""
+    """Load and validate ``configs/variants/<id>.yaml`` or, for set B,
+    ``configs/variants-b/<id>.yaml``; an id in both folders is an error."""
+    if (VARIANTS_DIR / f"{variant_id}.yaml").is_file() and (
+        VARIANTS_B_DIR / f"{variant_id}.yaml"
+    ).is_file():
+        raise ValueError(f"variant {variant_id!r} is in both {VARIANTS_DIR} and {VARIANTS_B_DIR}")
     path = variant_path(variant_id)
     if not path.is_file():
         raise FileNotFoundError(f"no variant file {path}")
-    variant = parse_variant(yaml.safe_load(path.read_text(encoding="utf-8")), source=path.name)
+    variant = parse_variant(
+        yaml.safe_load(path.read_text(encoding="utf-8")),
+        source=path.name,
+        set_b=path.parent == VARIANTS_B_DIR,
+    )
     if variant.id != path.stem:
         raise ValueError(f"{path.name}: id {variant.id!r} differs from the file name")
     return variant
