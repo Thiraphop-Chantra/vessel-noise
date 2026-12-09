@@ -59,3 +59,30 @@ def test_coverage_config_citations_match_yaml():
 
 def test_coverage_code_refs_point_at_symbols():
     _check_code_refs(COVERAGE_REPORT.read_text(encoding="utf-8"), minimum=10)
+
+
+# --- reports/s1b_simulator.md: statements F-11, F-12, F-28 and the code of the new channel ------
+
+SIMULATOR_REPORT = ROOT / "reports" / "s1b_simulator.md"
+TEST_REF = re.compile(r"`(tests/test_[a-z0-9_]+\.py)::([a-z0-9_]+)`")
+
+
+def test_s1b_simulator_refs_point_at_symbols():
+    _check_code_refs(SIMULATOR_REPORT.read_text(encoding="utf-8"), minimum=25)
+
+
+def test_s1b_simulator_named_tests_exist():
+    references = TEST_REF.findall(SIMULATOR_REPORT.read_text(encoding="utf-8"))
+    assert len(references) >= 10
+    for path, name in references:
+        source = (ROOT / path).read_text(encoding="utf-8")
+        assert re.search(rf"^def {name}\(", source, re.MULTILINE), f"{path}::{name} not found"
+
+
+def test_s1b_required_statements_present():
+    rows = [
+        line for line in SIMULATOR_REPORT.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| F-")
+    ]  # fmt: skip
+    for statement in ("F-11", "F-12", "F-28"):
+        assert any(row.startswith(f"| {statement}") for row in rows), statement
