@@ -86,3 +86,27 @@ def test_s1b_required_statements_present():
     ]  # fmt: skip
     for statement in ("F-11", "F-12", "F-28"):
         assert any(row.startswith(f"| {statement}") for row in rows), statement
+
+
+# --- reports/s1b_baselines.md and reports/s1b_twins.md (criterion C9) ---------------------------
+
+BASELINE_B_REPORT = ROOT / "reports" / "s1b_baselines.md"
+TWINS_REPORT = ROOT / "reports" / "s1b_twins.md"
+SET_B_PAIRS = [(v, s) for v in ("v7-relchan", "v8-mix-relchan") for s in ("period", "station")]
+
+
+def test_s1b_baseline_report_has_four_rows_each():
+    text = BASELINE_B_REPORT.read_text(encoding="utf-8")
+    assert text.count("| constant |") == 4 and text.count("| physics |") == 4
+    assert "./run python -m vnoise.eval baselines --report-b reports/s1b_baselines.md" in text
+    for variant, split in SET_B_PAIRS:
+        assert f"| constant | {variant} | {split} |" in text
+        assert f"| physics | {variant} | {split} |" in text
+
+
+def test_s1b_twins_report_scores_every_twin_on_every_set_b_set():
+    from vnoise.checks import s1b
+
+    text = TWINS_REPORT.read_text(encoding="utf-8")
+    assert s1b.twins_report_problems(text, s1b.TWINS, SET_B_PAIRS) == []
+    assert "The set-A rows equal the twins' recorded `scores.csv`" in text
