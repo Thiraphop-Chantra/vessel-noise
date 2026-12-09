@@ -120,13 +120,20 @@ def array_digests(path: Path) -> dict[str, str]:
         return {name: _array_digest(data[name]) for name in sorted(data.files)}
 
 
+def _hidden(path: Path, base: Path) -> bool:
+    """True for a file or folder whose name, or a folder above it, starts with a dot
+    (``.DS_Store`` and the like are not part of the frozen sets)."""
+    return any(part.startswith(".") for part in path.relative_to(base).parts)
+
+
 def file_hashes(root: Path, folders: Iterable[str] = SET_A_FOLDERS) -> dict[str, str]:
-    """``{path relative to root: SHA-256}`` of every file under the given folders."""
+    """``{path relative to root: SHA-256}`` of every file under the given folders (hidden
+    files aside)."""
     root = Path(root)
     found = {}
     for folder in folders:
         for path in sorted((root / folder).rglob("*")):
-            if path.is_file():
+            if path.is_file() and not _hidden(path, root / folder):
                 found[path.relative_to(root).as_posix()] = file_digest(path)
     return found
 
@@ -192,15 +199,15 @@ def rebuild_problems(
     return problems, compared
 
 
-def set_a_unchanged(lines: list[str], problems: list[str], root: Path = paths.ROOT) -> None:
-    """Item 1 on the real repository: the snapshot comparison and the full rebuild of set A."""
-    from vnoise import eval as ev
-    from vnoise.sim import variants as registry
-
+def snapshot_check(lines: list[str], problems: list[str], root: Path = paths.ROOT) -> None:
+    """Item 1, first half: the files of set A against the snapshot of the stage's start."""
     root = Path(root)
     snapshot = root / BEFORE_REL
     if not snapshot.is_file():
-        problems.append(f"{BEFORE_REL} is missing (the snapshot taken at the start of S1b)")
+        problems.append(
+            f"{BEFORE_REL} is missing; it is committed, restore it with "
+            f"`git checkout -- {BEFORE_REL}`"
+        )
     else:
         before = parse_sums(snapshot.read_text())
         current = file_hashes(root)
@@ -212,6 +219,14 @@ def set_a_unchanged(lines: list[str], problems: list[str], root: Path = paths.RO
             f"set A files: {len(current)} under {VAL_REL}/ and {VARIANTS_REL}/, "
             f"{len(before)} in {BEFORE_REL}: {'all identical' if not found else 'DIFFERENT'}"
         )
+
+
+def set_a_unchanged(lines: list[str], problems: list[str], root: Path = paths.ROOT) -> None:
+    """Item 1 on the real repository: the snapshot comparison and the full rebuild of set A."""
+    from vnoise import eval as ev
+    from vnoise.sim import variants as registry
+
+    snapshot_check(lines, problems, root)
     with tempfile.TemporaryDirectory(prefix="s1b-rebuild-") as tmp:
         found, compared = rebuild_problems(registry.list_variants(), ev.VAL_ROOT, Path(tmp))
     problems.extend(found)
@@ -243,7 +258,8 @@ def variant_b_problems(set_a_dir: Path, set_b_dir: Path, decisions: Mapping[str,
 
     set_a_dir, set_b_dir = Path(set_a_dir), Path(set_b_dir)
     problems = []
-    held = sorted(p.name for p in set_b_dir.iterdir() if p.is_file()) if set_b_dir.is_dir() else []
+    files = set_b_dir.iterdir() if set_b_dir.is_dir() else ()
+    held = sorted(p.name for p in files if p.is_file() and not p.name.startswith("."))
     expected = sorted(f"{variant_id}.yaml" for variant_id in SET_B)
     if held != expected:
         problems.append(f"{VARIANTS_B_REL} holds {held}; expected {expected}")

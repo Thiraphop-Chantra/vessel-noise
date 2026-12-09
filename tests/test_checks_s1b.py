@@ -284,3 +284,32 @@ def test_reference_problems_compare_with_the_recorded_scores(tmp_path):
     assert problems == [
         "c04-gbdt-v6mix on v1-base/period: one_minus_rmse 0.8 differs from the recorded 0.8001"
     ]
+
+
+# --- review findings: hidden files and a missing snapshot -----------------------------------------
+
+
+def test_file_hashes_skip_hidden_files(tmp_path):
+    folder = tmp_path / "configs" / "variants"
+    (folder / ".cache").mkdir(parents=True)
+    (folder / "v1-base.yaml").write_bytes(b"id: v1-base\n")
+    (folder / ".DS_Store").write_bytes(b"finder")
+    (folder / ".cache" / "x.yaml").write_bytes(b"x")
+    assert list(s1b.file_hashes(tmp_path, ("configs/variants",))) == [
+        "configs/variants/v1-base.yaml"
+    ]
+
+
+def test_variant_structure_ignores_hidden_files(tmp_path):
+    set_a, set_b, decisions = _registry(tmp_path)
+    (set_b / ".DS_Store").write_bytes(b"finder")
+    assert s1b.variant_b_problems(set_a, set_b, decisions) == []
+
+
+def test_snapshot_check_names_the_remedy_when_the_snapshot_is_missing(tmp_path):
+    lines, problems = [], []
+    s1b.snapshot_check(lines, problems, tmp_path)
+    assert problems == [
+        "scratch/s1b_before.sha256 is missing; it is committed, restore it with "
+        "`git checkout -- scratch/s1b_before.sha256`"
+    ]
