@@ -66,3 +66,6 @@ Retrieved 2026-12-07 16:55–18:00 UTC by the planner through the user's logged-
 ## State of the account and leaderboard at retrieval (context, not rules)
 - F-42 The user competes alone, with 0 of 200 submissions used. Public leaderboard: 1st 0.996142132, 3rd 0.995009142, 10th 0.993689619, 20th 0.983333496, 50th 0.956514016; benchmark 0.753867825.
 - F-43 Unofficial, from other participants' posts: scores above 0.99 were attributed to retrieval or matching methods that F-26 now forbids, so the top of the public board may not survive code review. Claims by participants about the hidden test settings are not evidence and are not used.
+
+## เพิ่ม 2026-12-09 (plan change PC1)
+- F-46 หน้า Info (สำเนาที่ระบบเก็บไว้เมื่อ 2026-12-08 12:51 UTC, planner อ่านเมื่อ 2026-12-09): ผู้เข้าแข่งขันเลือก 2 submission สำหรับ private leaderboard และคะแนน private ที่ดีกว่าของสองไฟล์ที่เลือกคือคะแนนที่ใช้ตอนปิดการแข่งขัน หน้าเดียวกันห้ามสร้างเฉลยรายตัวอย่างขึ้นใหม่ผ่านการ probe leaderboard (ดู F-21)

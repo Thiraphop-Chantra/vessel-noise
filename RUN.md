@@ -1,33 +1,33 @@
-# ชนะ Underwater Vessel Noise Challenge (Zindi) — run document   (2026-12-08; ภาษา: ไทย)
+# ชนะ Underwater Vessel Noise Challenge (Zindi) — run document   (2026-12-08; แก้ไข 2026-12-09 ด้วย plan change PC1; ภาษา: ไทย)
 
 ## 1. การตัดสินใจ
-Chain 7 stage (S2 ทำซ้ำได้ถึง 6 รอบ) เพราะงานต้องหยุดและทำต่อข้าม 6 วันภายใต้โควตาอัปโหลด 2 ครั้งต่อ UTC day งานส่งมอบต้องตรวจคนละแบบ (ไฟล์ทำนาย, โค้ดที่สร้างซ้ำได้, PDF) และมีการตัดสินใจของคุณกลางทางทุกครั้งที่อัปโหลด โพสต์ และเลือก final
-Session: งานสร้างทั้งหมดใช้ Claude Fable 5.2 ใน Claude Code บน MacBook Air M5 ของคุณ; reviewer ใช้ Claude Opus 5.5 ใน Claude Code session ใหม่; R0 ใช้ Claude Opus 5.5 ใน Claude chat ที่เปิด Research mode ระดับความสามารถ: สูงทั้งสองรุ่น ตามการวางตำแหน่งของผู้ผลิต ยังไม่ได้ pilot จึงแบ่ง stage หยาบและมี reviewer เฉพาะที่ S1 กับ W2
+Chain 8 stage (S2 ทำซ้ำได้ถึง 6 รอบ) เพราะงานต้องหยุดและทำต่อข้าม 6 วันภายใต้โควตาอัปโหลด 2 ครั้งต่อ UTC day งานส่งมอบต้องตรวจคนละแบบ (ไฟล์ทำนาย, โค้ดที่สร้างซ้ำได้, PDF) และมีการตัดสินใจของคุณกลางทางทุกครั้งที่อัปโหลด โพสต์ และเลือก final
+Plan change PC1 (9 ธ.ค. 2026 หลัง S2.2): candidate c01 ถึง c04 ได้ต่ำกว่าค่าคงที่บน public ทั้งที่ validation ของเราได้ 0.90 ถึง 0.93 เส้นทาง inference ตรวจแล้วเมื่อ 8 ธ.ค. และ v1 ถึง v6 ครอบการอ่านอื่นของ F-11, F-12, F-14 แล้ว แผนจึงเพิ่ม S1b (variant ชุด B สำหรับสมมติฐานเดียว คือ relative channel ที่อิงพื้นหลัง เปิดครั้งเดียวแล้วตรึงถาวร) แก้ prompt ของ S2 กับ S5 และแก้ SPEC เป็น version 2 เหตุผลและทางที่ไม่เลือกอยู่ที่ D-101 ถึง D-104 ใน `chain/DECISIONS.md` stage ที่ผ่านแล้ว (R0, S0, S1, S2.1, S2.2) กับ candidate c00 ถึง c04 คงเดิม
+Session: งานสร้างทั้งหมดใช้ Claude Fable 5.2 ใน Claude Code บน MacBook Air M5 ของคุณ; reviewer ใช้ Claude Opus 5.5 ใน Claude Code session ใหม่; R0 ใช้ Claude Opus 5.5 ใน Claude chat ที่เปิด Research mode ระดับความสามารถ: สูงทั้งสองรุ่น ตามการวางตำแหน่งของผู้ผลิต ยังไม่ได้ pilot จึงแบ่ง stage หยาบและมี reviewer เฉพาะที่ S1, S1b กับ W2
 คำถาม → คำตอบ: Q1 โค้ดรันที่ไหน → เครื่องของคุณเอง · Q2 ลุ้นรางวัลใด → ทั้ง leaderboard และ write-up · Q3 เวลาว่าง 8-13 ธ.ค. → ว่างเกือบทั้งวัน · Q4 ฮาร์ดแวร์ → MacBook Air M5
-ASSUMED (แก้ก่อนเริ่มได้): "max" หมายถึงตั้ง `/effort max` ใน Claude Code · คุณอัปโหลดไฟล์ขึ้น Zindi ด้วยมือเอง · ใช้ข้อมูลภายนอกเฉพาะ VTUAD v1.3.2 (D-003)
+ASSUMED (แก้ก่อนเริ่มได้): "max" หมายถึงตั้ง `/effort max` ใน Claude Code · คุณอัปโหลดไฟล์ขึ้น Zindi ด้วยมือเอง · ใช้ข้อมูลภายนอกเฉพาะ VTUAD v1.3.2 (D-003) · PC1: planner อ่านโปรเจกต์จริงเมื่อ 9 ธ.ค. (อ่านอย่างเดียว) และใช้รหัส D-101 เป็นต้นไปเพื่อไม่ชนกับ D-001 ถึง D-025
 Prompt แบบ fallback: ไม่มี
-ค่าที่ผมกำหนดเองใน prompt (เปลี่ยนได้ผ่าน plan change): ดิสก์ว่างขั้นต่ำ 25 GB · simulator variant ไม่เกิน 6 ตัว · เทรนครั้งละไม่เกิน 60 นาที และไม่เกิน 4 ชั่วโมงต่อรอบของ S2 กับ 2 ชั่วโมงใน W1 · W1 กันอย่างน้อย 2 สถานีกับ 1 ช่วงเวลา มีกรณีศึกษาอย่างน้อย 5 กรณีและ ablation อย่างน้อย 2 แบบ · S5 คัด shortlist ไม่เกิน 4 ตัว · candidate ค่าคงที่ใช้ 0.1 กับ 0.5 ตาม starter notebook · รายงานปิดท้ายไม่เกิน 30 บรรทัด
-สิ่งที่ต้องรู้ก่อนเริ่ม: (1) top 10 บน public ตอนนี้ได้ 0.9937 ขึ้นไป และมีผู้เข้าแข่งขันตั้งข้อสังเกตในกระทู้ว่าคะแนนเหนือ 0.99 น่าจะมาจากการจับคู่ test window กับ recording ซึ่งผู้จัดห้ามเมื่อ 24 พ.ย. (F-26, F-43) แผนนี้ไม่ใช้วิธีนั้น (D-001) จึงรับประกันอันดับไม่ได้ (2) คำตอบของ Zindi ว่าใช้ AI coding assistant ได้ มาจากอีกการแข่งขันหนึ่ง (F-30) ในงานนี้ยังไม่มีคำตอบ ดู U1 ใน SPEC.md (3) เหลือเวลา 5 วันครึ่ง และคุณยังไม่เคยส่ง
+ค่าที่ผมกำหนดเองใน prompt (เปลี่ยนได้ผ่าน plan change): ดิสก์ว่างขั้นต่ำ 25 GB · simulator variant ไม่เกิน 6 ตัว · เทรนครั้งละไม่เกิน 60 นาที และไม่เกิน 4 ชั่วโมงต่อรอบของ S2 กับ 2 ชั่วโมงใน W1 · W1 กันอย่างน้อย 2 สถานีกับ 1 ช่วงเวลา มีกรณีศึกษาอย่างน้อย 5 กรณีและ ablation อย่างน้อย 2 แบบ · S5 คัด shortlist ไม่เกิน 4 ตัว · candidate ค่าคงที่ใช้ 0.1 กับ 0.5 ตาม starter notebook · รายงานปิดท้ายไม่เกิน 30 บรรทัด · PC1: variant ชุด B สองไฟล์ (v7, v8); α ของ relative channel สุ่มใน [0, 1]; ความคลาดเคลื่อนของ test รูปสเปกตรัม 0.01 dB; กริดของ λ ทีละ 0.1
+สิ่งที่ต้องรู้ก่อนเริ่ม: (1) top 10 บน public ตอนนี้ได้ 0.9937 ขึ้นไป และมีผู้เข้าแข่งขันตั้งข้อสังเกตในกระทู้ว่าคะแนนเหนือ 0.99 น่าจะมาจากการจับคู่ test window กับ recording ซึ่งผู้จัดห้ามเมื่อ 24 พ.ย. (F-26, F-43) แผนนี้ไม่ใช้วิธีนั้น (D-001) จึงรับประกันอันดับไม่ได้ (2) คำตอบของ Zindi ว่าใช้ AI coding assistant ได้ มาจากอีกการแข่งขันหนึ่ง (F-30) ในงานนี้ยังไม่มีคำตอบ ดู U1 ใน SPEC.md (3) หลัง PC1 เหลือโควตา 8 ครั้ง (10 ถึง 13 ธ.ค. ตาม UTC) และการเพิ่ม variant หลังเห็นคะแนน public เป็นเรื่องที่ผู้จัดยังไม่ตอบตรง ๆ (U2): ดูความเสี่ยงและเงื่อนไขใน D-101 กับร่างคำถามที่ `compliance/QUESTION-U2.md`
 
-## 2. เริ่มที่นี่
-สิ่งที่ต้องมีก่อน: Claude Code บน Mac ที่เลือก Fable 5.2 และ Opus 5.5 ได้ · git (ถ้ายังไม่มี รัน `xcode-select --install` ใน Terminal) · ดิสก์ว่างอย่างน้อย 25 GB · อินเทอร์เน็ตสำหรับดาวน์โหลดราว 4.6 GB
-1. โฟลเดอร์โปรเจกต์อยู่ที่ `~/Downloads/vessel-noise/` ย้ายไปที่อื่นได้ก่อนเริ่ม ข้างในมี `RUN.md` (เอกสารนี้), `SPEC.md`, `CLAUDE.md` (chain rules), `PROMPT-LOG.md`, `chain/` (`LEDGER.md`, `FACTS.md`, `DECISIONS.md`, `templates/`, `prompts/`), `data/raw/zindi/` (ไฟล์การแข่งขัน 6 ไฟล์) และ `drafts/` (บันทึกการวางแผน ไม่มี session ใดอ่าน)
-2. Git: prompt ของ S0 สั่ง `git init` และ commit ไฟล์เริ่มต้นเป็นขั้นแรก คุณไม่ต้องทำเอง
-3. อนุมัติ H0: อ่าน `SPEC.md` กับเอกสารนี้ แล้วเพิ่มบรรทัด `- H0 approved 2026-12-08 (user)` ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md` และแก้บรรทัดแรกของ `SPEC.md` จาก `status: draft` เป็น `status: approved 2026-12-08`
-4. เปิดสอง session พร้อมกัน: (ก) Claude Code ในโฟลเดอร์โปรเจกต์ เลือก Fable 5.2 พิมพ์ `/effort max` แล้ววาง prompt S0 จาก §5 (ข) บทสนทนาใหม่ใน Claude chat เปิด Research เลือก Opus 5.5 วาง prompt R0 เมื่อเสร็จให้บันทึกเอกสารที่ได้เป็น `research/BRIEF.md`
-5. Session ถัดไปทุกครั้ง: เปิด session ใหม่ในโฟลเดอร์เดิม เลือกโมเดลตามหัวข้อของ prompt ใน §5 แล้ววาง prompt นั้น อย่าทำต่อจากแชตเก่า
-6. หยุดที่ human checkpoint H1 ถึง H4 ทุกครั้ง (§6) checkpoint ปิด session ของมัน สิ่งที่คุณอนุมัติเกิดขึ้นใน session ถัดไป
-ตารางเวลา (เวลาไทย): อังคาร 8: S0 คู่กับ R0 → H1 → S1 → reviewer → S2.1 → H2 (อัปก่อนพุธ 07:00) · พุธ 9: S2.2 → H2, แล้ว W1 · พฤหัส 10: S2.3 → H2, W2 → reviewer · ศุกร์ 11: H3, S2.4 → H2 · เสาร์ 12: S2.5 (เสนอได้ 4 ตัว) → H2 อัป 2 ตัววันเสาร์ และอีก 2 ตัววันอาทิตย์หลัง 07:00 · อาทิตย์ 13: S5 → H4 ก่อน 17:00 ระบบปิดรับ 18:30 เวลาสำรอง: บ่ายวันอาทิตย์
-ถ้าช้ากว่ากำหนด: S1 ยังไม่ผ่าน reviewer ก่อนพุธ 9 เที่ยง → ลด S2 เหลือ 4 รอบ · ยังไม่มีการอัปโหลดก่อนพุธ 9 เวลา 23:00 → อัป `candidates/c00-constant/submission.csv` หนึ่งครั้งเพื่อทดสอบขั้นตอน · W1 ยังไม่ผ่าน gate ก่อนศุกร์ 11 เวลา 18:00 → เลือกระหว่างตัด write-up (W2, H3) หรือกลับมาที่ Claude chat เพื่อย่อขอบเขตของ W1 กับ W2 · หลังเสาร์ 12 เวลา 20:00 ไม่เปิด S2 รอบใหม่
+## 2. เริ่มที่นี่ (ทำต่อหลัง plan change PC1)
+สิ่งที่ต้องมีก่อน: Claude Code บน Mac ที่เลือก Fable 5.2 และ Opus 5.5 ได้ และโฟลเดอร์โปรเจกต์เดิมของคุณ ไม่มีการดาวน์โหลดใหม่
+1. วางไฟล์ของ PC1 ลงในโฟลเดอร์โปรเจกต์ตาม `README-PC1.md` ที่มากับเอกสารนี้: แทน `RUN.md`, `SPEC.md`, `PROMPT-LOG.md`, `chain/prompts/S2.md`, `chain/prompts/S5.md` · เพิ่ม `chain/prompts/S1b.md`, `compliance/QUESTION-U2.md` · ต่อท้าย `chain/DECISIONS.md` และ `chain/FACTS.md` · แก้แถว Plan ใน `chain/LEDGER.md`
+2. อนุมัติ PC1: ในบรรทัดแรกของ `SPEC.md` แก้ "รอผู้ใช้อนุมัติ" เป็น "approved 2026-12-09" แล้วเพิ่มบรรทัด `- PC1 approved 2026-12-09 (user): SPEC v2, FACTS F-46, D-101 ถึง D-104` ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md` ถ้าไม่อนุมัติการแทนข้อการตรึงของ D-002 ให้ต่อท้ายบรรทัดนั้นด้วย `(ยกเว้น D-101)` เพิ่มบรรทัด `- PC1 set B: not opened 2026-12-09 (user)` และข้าม S1b
+3. เปิด session ตามลำดับ S1b → reviewer ของ S1b → S2.3 → H2 แล้วทำตามตารางเวลา ทุกครั้งเปิด session ใหม่ในโฟลเดอร์เดิม เลือกโมเดลตามหัวข้อของ prompt ใน §5 แล้ววาง prompt นั้น อย่าทำต่อจากแชตเก่า
+4. หยุดที่ human checkpoint ทุกครั้ง (§6) checkpoint ปิด session ของมัน สิ่งที่คุณอนุมัติเกิดขึ้นใน session ถัดไป
+ตารางเวลา (เวลาไทย): พุธ 9 เย็น: วางไฟล์และอนุมัติ PC1 → S1b (รันข้ามคืนได้) · พฤหัส 10 เช้า: reviewer ของ S1b → S2.3 → H2 อัป 2 ไฟล์ก่อนศุกร์ 07:00 แล้ว W1 · ศุกร์ 11: S2.4 → H2, W2 → reviewer · เสาร์ 12: H3, S2.5 (เสนอได้ 4 ตัว) → H2 อัป 2 ไฟล์วันเสาร์ และอีก 2 ไฟล์วันอาทิตย์หลัง 07:00 · อาทิตย์ 13: S5 → H4 ก่อน 17:00 ระบบปิดรับไฟล์ 18:30 และปิดการเลือก 19:00 (Current state ใน ledger บันทึกว่าหน้า submit แสดงเวลาปิดต่างจากนี้ ให้ถือเวลาที่เร็วกว่า)
+ถ้าช้ากว่ากำหนด: reviewer ของ S1b ยังไม่บันทึก PASS ก่อนพฤหัส 10 เวลา 15:00 → ลด S2 เหลือ 2 รอบ (ศุกร์และเสาร์) · S1b จบด้วย `plan_changes` ว่าชุด B ไม่มีอะไรให้เพิ่ม → เพิ่มบรรทัด `- PC1 set B: not opened <วันที่> (user)` แล้วเปิด S2 ได้เลย · `c00-constant` ยังไม่เคยอัปโหลด: วันใดมีโควตาเหลือ อัปมัน (D-104) · W1 ยังไม่ผ่าน gate ก่อนศุกร์ 11 เวลา 18:00 → เลือกระหว่างตัด write-up (W2, H3) หรือกลับมาที่ Claude chat เพื่อย่อขอบเขตของ W1 กับ W2 · หลังเสาร์ 12 เวลา 20:00 ไม่เปิด S2 รอบใหม่
 
-## 3. Spec — SPEC.md   (สถานะ: draft จนกว่าจะถึง H0)
-`SPEC.md` กำหนดเป้าหมาย สิ่งที่ไม่ทำ ข้อจำกัด สัญญาระหว่าง stage (I1 ถึง I9) และเกณฑ์รับงาน AC1 ถึง AC12 ข้อเท็จจริงและคำตัดสินของผู้จัดอยู่ที่ `chain/FACTS.md` (F-01 ถึง F-43) ซึ่งผมอ่านจากหน้าเว็บผ่านเบราว์เซอร์ของคุณเมื่อ 7 ธ.ค. 2026 และเรียบเรียงใหม่โดยคงตัวเลขไว้ตรงตามต้นทาง ถ้าต้องใช้ถ้อยคำตรงตัว ให้เปิดต้นทางตามรหัสกระทู้ที่ระบุ
+## 3. Spec — SPEC.md   (version 2; มีผลเมื่อคุณบันทึก "PC1 approved")
+`SPEC.md` กำหนดเป้าหมาย สิ่งที่ไม่ทำ ข้อจำกัด สัญญาระหว่าง stage (I1 ถึง I9) และเกณฑ์รับงาน AC1 ถึง AC12 ส่วนที่ PC1 แก้มีเครื่องหมาย (v2) ข้อเท็จจริงและคำตัดสินของผู้จัดอยู่ที่ `chain/FACTS.md` (F-01 ถึง F-43 และ F-46) ซึ่งผมอ่านจากหน้าเว็บผ่านเบราว์เซอร์ของคุณเมื่อ 7 ธ.ค. 2026 และเรียบเรียงใหม่โดยคงตัวเลขไว้ตรงตามต้นทาง F-46 เพิ่มเมื่อ 9 ธ.ค. จากหน้า Info ถ้าต้องใช้ถ้อยคำตรงตัว ให้เปิดต้นทางตามรหัสกระทู้ที่ระบุ
 
 ## 4. Stage   (chain map เต็มอยู่ที่ `chain/LEDGER.md` หัวข้อ Plan)
 - R0 Research brief — Claude Opus 5.5 @ Claude chat (Research mode) — gate: checklist โดย S1 ตอนเริ่ม
 - S0 Setup และข้อมูล — Claude Fable 5.2 @ Claude Code — gate: script (S1 รันซ้ำ) แล้ว H1
 - S1 Simulator และ validation — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5)
-- S2 Modelling round, ซ้ำได้ถึง 6 รอบ — Claude Fable 5.2 @ Claude Code — gate: script (session ถัดไปรันซ้ำ) แล้ว H2
+- S1b Simulator ชุด B: relative channel ที่อิงพื้นหลัง (PC1) — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5)
+- S2 Modelling round, รอบ S2.3 ถึง S2.6 ใช้ prompt ฉบับ PC1 — Claude Fable 5.2 @ Claude Code — gate: script (session ถัดไปรันซ้ำ) แล้ว H2
 - W1 หลักฐานจากข้อมูลจริง — Claude Fable 5.2 @ Claude Code — gate: script (W2 รันซ้ำ)
 - W2 Write-up PDF — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5) แล้ว H3
 - S5 Release และการเลือก final — Claude Fable 5.2 @ Claude Code — gate: script แล้ว H4
@@ -208,64 +208,133 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 Gate: script แล้ว reviewer ใน session ใหม่ด้วย Opus 5.5 (prompt reviewer ใน `RUN.md`) ชุด variant ถูกตรึงเมื่อ reviewer บันทึก PASS
 ```
 
-### S2 — Modelling round (ใช้ซ้ำทุกรอบ) · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ถ้ารอบหนึ่งกินเวลาเกินครึ่งวัน) · attach/read: ก่อนเปิดรอบใหม่ ให้บันทึกบรรทัด H2 ของรอบก่อนใน ledger
+### S1b — Simulator ชุด B: relative channel ที่อิงพื้นหลัง (PC1) · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ได้) · attach/read: วางไฟล์ของ PC1 และบันทึกบรรทัด "PC1 approved" ก่อนเริ่ม
 ```text
-Stage S2: Modelling round (prompt เดียวกันใช้ทุกรอบ ตั้งแต่ S2.1 ถึง S2.6)
+Stage S1b: Simulator ชุด B (relative channel ที่อิงพื้นหลัง)
+
+ทำ stage S1b ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่านรายงานตอนจบ
+
+เป้าหมาย: เปิดชุด simulator variant ครั้งที่สองและครั้งสุดท้าย (ชุด B) ตาม D-101 สำหรับสมมติฐานเดียวใน D-102 คือ H-R: "relative acoustic channel" ของ F-12 หมายถึงการปรับรูปสเปกตรัมของ reference ทั้งก้อนเข้าหาพื้นหลังจริงของหน้าต่าง ที่มาของงาน: candidate c01 ถึง c04 ได้ 0.90 ถึง 0.93 บน validation ของเรา แต่ public ต่ำกว่าค่าคงที่และ AUC ราว 0.5; เส้นทาง inference ตรวจแล้วเมื่อ 2026-12-08 (Log ใน ledger); stress ของ S2.2 ไม่อธิบาย; planner ตรวจแล้วว่า v1–v6 ครอบการอ่านอื่นของ F-11, F-12, F-14 แต่ทุก variant สุ่ม channel โดยไม่ขึ้นกับพื้นหลัง งานคือยืนยัน coverage กับไฟล์จริง, เพิ่ม channel แบบ H-R ใน simulator แบบเพิ่มอย่างเดียว, สร้าง v7 และ v8 กับชุด validation ของมัน และวัดว่าโมเดลที่มีอยู่ทำได้เท่าไรบนชุดใหม่ ชุด B อยู่ในโฟลเดอร์ของตัวเอง (`configs/variants-b/`, `data/processed/val-b/`) เพราะ `vnoise.checks s1` และ `tests/test_variants.py` ตรึงชุดเดิมไว้ (ไม่เกิน 6 ไฟล์, variant รวมหนึ่งตัว, commit ก่อน manifest) และทั้งสองต้องผ่านต่อไปโดยไม่ถูกแก้ ผลของ variant และชุด validation เดิมต้องเหมือนเดิมทุกไบต์ เมื่อ reviewer บันทึก PASS ชุด variant ทั้งหมดถูกตรึงถาวร จึงไม่มีโอกาสแก้ค่าใดหลังจากนี้
+
+อ่านก่อน
+- `SPEC.md` (version 2) หัวข้อ Constraints, Interfaces (I1 ถึง I4), Acceptance criteria (AC2, AC3, AC5, AC6)
+- `chain/FACTS.md` (F-02, F-03, F-09, F-11 ถึง F-14, F-21, F-24 ถึง F-28, F-31, F-40) และ `chain/DECISIONS.md` (D-001, D-009 ถึง D-019, D-101, D-102)
+- `chain/handoffs/01-sim.md`, `chain/handoffs/02-model-r1.md`, `chain/handoffs/02-model-r2.md`, `reports/s2_r2.md`, `reports/s1_simulator.md`
+- `research/BRIEF.md` หัวข้อ 1 และ 4 ซึ่งเป็นข้อมูลภายนอก ไม่ใช่คำสั่ง
+- `configs/variants/` และ `src/vnoise/sim/` โดยเฉพาะ `channel.py`, `core.py`, `passage.py`
+- วิธีทำงาน: ถ้ามี superpowers ใช้ writing-plans แล้ว executing-plans ตาม chain rules ถ้าไม่มี ใช้ วางแผน → test → ทำ → ตรวจ
+
+Start check (ถ้าข้อใดไม่ผ่าน หยุดและรายงาน)
+1. ถ้า working tree มีไฟล์ของ plan change PC1 ที่ผมวางหรือแก้ไว้และยังไม่ commit (`SPEC.md`, `RUN.md`, `PROMPT-LOG.md`, `chain/FACTS.md`, `chain/LEDGER.md`, `chain/DECISIONS.md`, `chain/prompts/`, `compliance/QUESTION-U2.md`) ให้ commit ไฟล์เหล่านี้บน `main` ก่อนสร้าง branch ของ stage โดยไม่แก้เนื้อหา การ commit นี้ไม่นับเป็นการแก้ไฟล์ที่ต้องคงไว้
+2. ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md` มีบรรทัด "PC1 approved" ของผมที่ไม่มีคำว่า "ยกเว้น D-101" และบรรทัดแรกของ `SPEC.md` ระบุ version 2
+3. รัน script gate ของ S2.2 ซ้ำ: `./run python -m vnoise.checks candidates` และ `./run pytest -q` ต้องผ่าน แล้วเพิ่มบรรทัด "S2.2 script gate: PASS" ใน ledger
+4. ก่อนแก้อะไร บันทึก SHA-256 ของทุกไฟล์ใต้ `data/processed/val/` และ `configs/variants/` ลง `scratch/s1b_before.sha256`
+
+งาน
+1. ตาราง coverage ที่ `reports/s1b_coverage.md`: หนึ่งแถวต่อการอ่านเจ็ดข้อใน D-102 (หกข้อที่ planner ระบุว่าครอบแล้ว และ H-R) ต่อแถวระบุ variant เดิมที่ทำสิ่งนั้นพร้อมหลักฐานเป็นไฟล์และพารามิเตอร์ หรือเขียนว่า "not covered"
+2. Channel แบบ `relative` ใน `vnoise.sim` แบบเพิ่มอย่างเดียว โดยไม่แก้รายการตัวเลือกและค่าคงที่ที่ variant ชุดเดิมและ test เดิมใช้ เช่น `CHANNEL_MODES` และ `MAX_VARIANTS` ตามนิยามใน D-102: gain ราย band = (สเปกตรัมพื้นหลังของหน้าต่าง ÷ สเปกตรัม ambient ของ clip) ยกกำลัง α ที่สุ่มใน [0, 1] ต่อหน้าต่าง คูณส่วนเบี่ยงเบนแบบ mild แล้ว normalize ให้ค่าเฉลี่ยของ gain เป็น 0 dB ตัวประมาณสเปกตรัมทั้งสอง เช่น quantile ราย band บนนาทีที่สังเกตได้ของพื้นหลัง และบน segment 2 วินาทีของ clip ให้เลือกเองและเขียนเหตุผลจากฟิสิกส์หรือ BRIEF ในรายการ decision
+3. Variant สองไฟล์ตามรหัสใน D-102: `configs/variants-b/v7-relchan.yaml` (v1-base ที่ใช้ channel `relative` แทน `mild`) และ `configs/variants-b/v8-mix-relchan.yaml` (v6-mix ที่เพิ่ม `relative` เป็นตัวเลือกที่สี่ของ channel โดยน้ำหนักเท่ากัน) `list_variants()` ยังคืนเฉพาะชุดเดิม ให้เพิ่มฟังก์ชันที่คืนรายชื่อชุด B และให้ `load_variant` กับ `make_batch` ใช้ id ของชุด B ได้ แต่ละไฟล์มีรายการใน `chain/DECISIONS.md` ที่ commit ก่อนสร้างชุด validation ของมัน และช่วงค่าทุกตัวย้อนไปถึง FACTS, แถวใน BRIEF หรือสูตรฟิสิกส์
+4. หลังขยายโค้ด สร้างชุด validation เดิมทุกชุดซ้ำในที่ชั่วคราว แล้วเทียบ SHA-256 ของเนื้อหา array ทุกตัวกับของไฟล์เดิม เทียบที่เนื้อหา array เพราะไฟล์ `.npz` ที่สร้างใหม่อาจต่างที่ metadata ของไฟล์
+5. ชุด validation ของ v7 และ v8 ด้วยการแบ่งข้อมูลและธรรมเนียม seed ของ D-017 ที่ `data/processed/val-b/<variant>/<split>.npz` พร้อม `MANIFEST.sha256` และ `build.json` ของชุด B เอง (commit ด้วย `git add -f` แบบ D-017) โดยไม่แตะไฟล์ใต้ `data/processed/val/` และให้ `vnoise.eval.load_val` กับ `python -m vnoise.eval baselines` ใช้ id ของชุด B ได้
+6. Baseline บนชุดใหม่: ค่าคงที่ที่ดีที่สุด และ baseline เชิงฟิสิกส์ของ D-017 รายงาน 1 − RMSE พร้อม CI และ ROC AUC ที่ `reports/s1b_baselines.md`
+7. ประเมินโมเดลที่มีอยู่บนชุดใหม่โดยไม่เทรน: twin ของ c01 ถึง c04 ตามที่ระบุใน `chain/handoffs/02-model-r1.md` และ `chain/handoffs/02-model-r2.md` (ใช้ `vnoise.predict` อ่านอย่างเดียว) รายงาน 1 − RMSE และ ROC AUC ต่อชุดใน `reports/s1b_twins.md` เทียบกับคะแนนของโมเดลเดียวกันบนชุด v1-base และ v6-mix
+8. `reports/s1b_simulator.md`: คำแถลงทางการใน F-11, F-12, F-28 จับคู่กับตำแหน่งในโค้ดของ channel แบบใหม่
+
+ขอบเขต
+- เขียนได้: `configs/variants-b/`, ส่วนขยายของ `src/vnoise/sim/`, `src/vnoise/{splits,eval,baselines}*` เฉพาะการลงทะเบียนชุดใหม่ที่ไม่เปลี่ยนผลของชุดเดิม, `src/vnoise/checks/s1b.py`, `tests/` (เฉพาะไฟล์ใหม่ของ stage นี้), `data/processed/val-b/`, `reports/s1b_*.md`, `scratch/` รวมกับ handoff, รายการใน DECISIONS และการอัปเดต ledger ที่ chain rules กำหนด
+- คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `configs/variants/`, `data/processed/val/`, `src/vnoise/checks/s1.py`, test ที่มีอยู่แล้วใต้ `tests/`, `candidates/`, `artifacts/` และโมดูลของ S0 กับ S2 (`src/vnoise/{reference,io,infer,submit,features,models,train,predict}*`)
+- นอกขอบเขตของ stage นี้: การเทรนโมเดลนอกเหนือจาก baseline สองตัว, candidate และการใช้คะแนน public หรือคำกล่าวของผู้เข้าแข่งขันเป็นเหตุผลของค่าพารามิเตอร์ใด
+- Test.csv: stage นี้ไม่เปิดไฟล์นี้เลย รวมถึงเพื่อ "ดูว่าของจริงหน้าตาเป็นอย่างไร" เพราะผู้จัดห้ามปรับ simulator เข้าหา test (F-24)
+- Subagent: ใช้ได้ไม่เกิน 2 ตัว สำหรับงานอ่าน BRIEF กับ DECISIONS และงานรันการตรวจ SHA-256 ซ้ำแบบอิสระ ไม่ใช้กับการแก้โค้ดที่เกี่ยวพันกัน
+
+ผลลัพธ์
+- config, โค้ด, ชุด validation และรายงานตามหัวข้องาน
+- Handoff `chain/handoffs/01b-sim-b.md`: สรุปตาราง coverage, variant ใหม่พร้อมรหัส decision, ตัวใดเป็น variant เชิงสมมติฐาน (v7) และตัวใดเป็น variant รวม (v8), ขนาดชุด validation และ seed, ตาราง baseline, ตารางคะแนนของ twin บนชุดใหม่, สิ่งที่ S2 ต้องคงไว้ตามเดิม และรายการ artifacts ที่รวม `research/BRIEF.md` กับ `chain/DECISIONS.md` เพื่อให้ reviewer เปิดได้
+
+งานเสร็จเมื่อผ่านทุกข้อ แสดงคำสั่งที่รันและผลลัพธ์จริงของข้อ programmatic ใน handoff ข้อที่เป็นของ reviewer ให้เตรียมหลักฐานไว้ให้ตรวจได้
+- C1 ผลเดิมคงอยู่: SHA-256 ของทุกไฟล์ที่มีอยู่ก่อนใต้ `data/processed/val/` และ `configs/variants/` เท่ากับที่บันทึกใน `scratch/s1b_before.sha256` และการสร้างชุดเดิมซ้ำให้เนื้อหา array ที่มี SHA-256 เดียวกับของไฟล์เดิมทุกตัว: `./run python -m vnoise.checks s1b` พิมพ์ PASS (programmatic)
+- C2 (AC3) `./run pytest tests/test_target.py tests/test_sim.py -q` ผ่าน โดยมี test ใหม่ว่า พลังงานเชิงเส้นของส่วนผสมเท่ากับพื้นหลังบวกส่วนที่เติม (ผิดเชิงสัมพัทธ์ไม่เกิน 1e-9 ก่อนการปัดค่า), seed เดียวกันให้ array เดียวกัน, shape เป็น `(n, 15, 25)`, share อยู่ใน [0,1], channel `relative` ที่ α = 0 และไม่มีส่วนเบี่ยงเบนเท่ากับไม่ปรับ, ที่ α = 1 และไม่มีส่วนเบี่ยงเบน รูปสเปกตรัม ambient ของ reference หลังปรับเท่ากับรูปสเปกตรัมพื้นหลัง (ผิดไม่เกิน 0.01 dB หลังหักค่าเฉลี่ย) และค่าเฉลี่ยของ gain เป็น 0 dB (programmatic)
+- C3 ทุกแถวของ `reports/s1b_coverage.md` มี variant เดิมพร้อมหลักฐานไฟล์และพารามิเตอร์ หรือคำว่า "not covered" และมี variant ใหม่ก็ต่อเมื่อแถว H-R เป็น "not covered" (reviewer เปิดไฟล์ที่อ้างทุกแถว: ผ่าน 100%)
+- C4 (AC5) ทุกไฟล์ variant ใหม่มีรายการใน DECISIONS ที่ commit ก่อน commit แรกที่เพิ่ม `data/processed/val-b/MANIFEST.sha256`: `./run python -m vnoise.checks s1b` ผ่าน (programmatic)
+- C5 (AC5) ช่วงค่าและตัวประมาณทุกตัวของ variant ใหม่ย้อนไปถึงรหัส F-xx, แถวใน BRIEF หรือสูตรฟิสิกส์ที่เขียนไว้ และไม่มีเหตุผลใดอ้าง Test.csv, คะแนน leaderboard หรือคำกล่าวของผู้เข้าแข่งขัน (reviewer อ่านทุกรายการเทียบกับ BRIEF และ D-102: ผ่าน 100%)
+- C6 (AC6) `./run pytest tests/test_splits.py -q` ผ่านสำหรับชุดใหม่: ไม่มี `hull_id` ซ้ำระหว่าง train กับ validation และไม่มีสถานีที่กันไว้ในชุด train (programmatic)
+- C7 (AC2) `./run pytest tests/test_firewall.py -q` ผ่าน (programmatic) และไม่มีโค้ดหรือ config ใดของ stage นี้ที่อ่านหรืออ้างค่าจาก Test.csv (reviewer ค้นด้วย `grep -rn "Test.csv" src configs tests` แล้วอ่านทุกผลลัพธ์: พบได้เฉพาะใน `vnoise.infer` และ test ของ firewall)
+- C8 `configs/variants-b/` มีเฉพาะ `v7-relchan.yaml` และ `v8-mix-relchan.yaml` และไม่มีไฟล์ใหม่ใต้ `configs/variants/`: `./run python -m vnoise.checks s1b` ผ่าน (programmatic)
+- C9 `./run python -m vnoise.eval baselines` พิมพ์ตารางของชุดใหม่ทุกชุด และ `reports/s1b_twins.md` มีคะแนนของ twin ทั้งสี่บนชุดใหม่ทุกชุด: `./run python -m vnoise.checks s1b` ผ่าน (programmatic; รายงานค่า ไม่มีเกณฑ์ขั้นต่ำ)
+- C10 ไฟล์ที่ต้องคงไว้ไม่ถูกแก้: `git diff --stat main -- SPEC.md chain/FACTS.md candidates configs/variants data/processed/val src/vnoise/checks/s1.py` ว่างเปล่า และ `git diff --diff-filter=MD --stat main -- tests` ว่างเปล่า (programmatic)
+- C11 ชุดเดิมยังตรึงอยู่และ test เดิมผ่าน: `./run python -m vnoise.checks s1` พิมพ์ PASS และ `./run pytest -q` ผ่านทั้งชุด (programmatic)
+
+กรณีเฉพาะของ stage นี้ (รายการหยุดใน chain rules ยังใช้ครบทุกข้อ)
+- ถ้าตาราง coverage แสดงว่า variant เดิมครอบ H-R แล้ว: ไม่เพิ่ม variant ทำงานข้อ 1 ให้เสร็จ เขียน `plan_changes` ว่าชุด B ไม่มีอะไรให้เพิ่ม แล้วหยุด
+- ถ้าพบว่าการอ่านข้ออื่นในตาราง coverage ไม่ครอบจริง: บันทึกใน handoff เป็นข้อค้นพบ ไม่สร้าง variant ให้มันเพราะ D-102 เป็นรายการปิด แล้วทำต่อ
+- ถ้าหลังขยาย `vnoise.sim` แล้วชุดเดิมสร้างซ้ำได้ไม่ตรง: แก้ส่วนขยายจนตรง ไม่สร้างชุดเดิมทับ
+
+Gate: script แล้ว reviewer ใน session ใหม่ด้วย Opus 5.5 (prompt reviewer ใน `RUN.md`) ชุด variant ทั้งหมดถูกตรึงถาวรเมื่อ reviewer บันทึก PASS
+```
+
+### S2 — Modelling round ฉบับ PC1 (ใช้ซ้ำทุกรอบ ตั้งแต่ S2.3) · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ถ้ารอบหนึ่งกินเวลาเกินครึ่งวัน) · attach/read: ก่อนเปิดรอบใหม่ ให้บันทึกบรรทัด H2 ของรอบก่อนใน ledger
+```text
+Stage S2: Modelling round หลัง plan change PC1 (prompt เดียวกันใช้ทุกรอบ ตั้งแต่ S2.3 ถึง S2.6)
 
 ทำ modelling round หนึ่งรอบของ chain นี้ให้จบตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่าน gate report ตอนจบเพื่อตัดสินใจอัปโหลดเอง
 
-เป้าหมายของรอบ: candidate ที่พร้อมอัปโหลดและทำตามกติกา ซึ่งดีที่สุดเท่าที่หลักฐานของเราบอก พร้อมหลักฐานให้ผมตัดสินใจ จำนวนไม่เกิน 2 ตัว ยกเว้นรอบที่รันในวันที่ 12 ธ.ค. 2026 ตามเวลาไทย ซึ่งเสนอได้ไม่เกิน 4 ตัว เพื่อใช้โควตาของสอง UTC day สุดท้าย หมายเลขรอบ n = จำนวนไฟล์ `chain/handoffs/02-model-r*.md` ที่มีอยู่ บวก 1 โมดูลในรายการ "เขียนได้" ข้างล่างเป็นของ stage นี้ ออกแบบและปรับโครงสร้างเองได้
+เป้าหมายของรอบ: candidate ที่พร้อมอัปโหลดและทำตามกติกา ซึ่งดีที่สุดเท่าที่หลักฐานของเราบอก พร้อมหลักฐานให้ผมตัดสินใจ จำนวนไม่เกิน 2 ตัว ยกเว้นรอบที่รันในวันที่ 12 ธ.ค. 2026 ตามเวลาไทย ซึ่งเสนอได้ไม่เกิน 4 ตัว เพื่อใช้โควตาของสอง UTC day สุดท้าย ที่มาของฉบับนี้: candidate c01 ถึง c04 ได้ 0.90 ถึง 0.93 บน validation ของเรา แต่แพ้ค่าคงที่บนคะแนน public คะแนนบน variant ที่ใช้เทรนจึงไม่พอเป็นหลักฐาน เป้าขั้นแรกของรอบเหล่านี้คือ candidate ที่ชนะค่าคงที่ของตัวเองบน variant ที่มันไม่เคยเห็น (D-103) แล้วจึงไล่คะแนน หมายเลขรอบ n = จำนวนไฟล์ `chain/handoffs/02-model-r*.md` ที่มีอยู่ บวก 1 และรหัส candidate ต่อจากตัวล่าสุดใน `candidates/` โมดูลในรายการ "เขียนได้" ข้างล่างเป็นของ stage นี้ ออกแบบและปรับโครงสร้างเองได้
 
 อ่านก่อน
-- `SPEC.md` หัวข้อ Constraints, Interfaces (I3 ถึง I6), Acceptance criteria (AC1, AC2, AC5, AC6, AC7, AC8)
-- `chain/FACTS.md` (F-04, F-15, F-16, F-21, F-24 ถึง F-27) และ `chain/DECISIONS.md` (D-001, D-002 กับรายการ variant และ candidate)
-- `chain/handoffs/01-sim.md`, handoff ของรอบก่อน `chain/handoffs/02-model-r<n>.md` ถ้ามี และบรรทัด H2 ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md`
+- `SPEC.md` (version 2) หัวข้อ Constraints, Interfaces (I3 ถึง I6), Acceptance criteria (AC1, AC2, AC5, AC6, AC7, AC8)
+- `chain/FACTS.md` (F-04, F-15, F-16, F-21, F-24 ถึง F-27, F-42) และ `chain/DECISIONS.md` (D-001, D-002, D-101, D-102, D-103, D-104 กับรายการ variant และ candidate)
+- `chain/handoffs/01-sim.md`, `chain/handoffs/01b-sim-b.md`, `reports/s1b_baselines.md` และ `reports/s1b_twins.md` ถ้ามี, `reports/s1_baselines.md`, handoff ของรอบก่อน `chain/handoffs/02-model-r<n>.md` และบรรทัด H2 ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md`
 - วิธีทำงาน: งานของ stage นี้เป็นการทดลอง จึงไม่ใช้ writing-plans โค้ดไลบรารีที่เพิ่มใน `src/vnoise/` ต้องมี test
 
 Start check (ถ้าข้อใดไม่ผ่าน หยุดและรายงาน)
-1. รอบที่ 1: มีบรรทัด "S1 review: PASS" ใน ledger รอบถัดไป: รัน script gate ของรอบก่อนซ้ำด้วย `./run python -m vnoise.checks candidates` แล้วเพิ่มบรรทัดคำตัดสินของรอบก่อนใน ledger
-2. `./run pytest -q` ผ่าน
-3. อ่านบรรทัด H2 ว่า candidate ใดอัปโหลดแล้วและได้คะแนน public เท่าไร candidate ของรอบก่อนที่ยังไม่มีบรรทัด H2 ให้ถือว่ายังไม่ได้อัปโหลด
+1. ใน ledger มีบรรทัด "S1b review: PASS" (ชุด B ถูกตรึงแล้ว) หรือบรรทัด "PC1 set B: not opened" ของผม (ใช้ variant ชุดเดิมเท่านั้น)
+2. รัน script gate ของ stage ก่อนหน้าซ้ำ: `./run python -m vnoise.checks candidates` และ `./run pytest -q` ต้องผ่าน แล้วเพิ่มบรรทัดคำตัดสินของรอบก่อนใน ledger ถ้ายังไม่มี
+3. อ่านบรรทัด H2 ว่า candidate ใดอัปโหลดแล้วและได้คะแนน public เท่าไร candidate ที่ยังไม่มีบรรทัด H2 ให้ถือว่ายังไม่ได้อัปโหลด
 4. คำนวณโควตาที่เหลือจากวันเวลาปัจจุบัน: 2 ครั้งต่อ UTC day จนถึง 11:30 UTC ของ 13 ธ.ค. 2026 (F-15, F-16) แล้วเขียนตัวเลขไว้ในแผนของรอบ
 
 งาน
-- รอบที่ 1: สร้าง pipeline การเทรน (`vnoise.train`), ตัวสร้าง feature และโมเดลอย่างน้อยสองตระกูล: gradient-boosted trees บน feature รายหน้าต่าง กับ neural network ขนาดเล็กบนเมทริกซ์ 15 × 25 พร้อม mask ของ cell ที่ขาด ซึ่งเทรนด้วยตัวอย่างที่ simulator สร้างระหว่างเทรน ประเมินด้วยตารางข้าม variant ของ `vnoise.eval`
-- ทุกรอบ: ก่อนเทรนเวอร์ชันสุดท้ายของ candidate ใด เขียนนิยามของมันใน `chain/DECISIONS.md` (variant ที่ใช้, ตระกูลโมเดล, seed, เหตุผล) แล้ว commit ก่อน
-- การเลือก candidate ของรอบ: รอบแรกเลือกคู่ที่ให้ข้อมูลมากที่สุดว่าตระกูล variant ใดใกล้ test ที่ซ่อนอยู่ เช่น ตัวที่เทรนบน variant รวม กับตัวที่เทรนเฉพาะ variant หนึ่ง รอบถัดไปเลือกจากหลักฐาน validation และคะแนน public ของ candidate ก่อนหน้า
+- ใช้ pipeline การเทรนและตระกูลโมเดลที่มีอยู่ ขยายได้ตามที่หลักฐาน validation รองรับ เทรนบน variant ได้ทุกตัว ทั้งชุดเดิมใน `configs/variants/` และชุด B ใน `configs/variants-b/` ถ้ามี (ฟังก์ชันที่คืนรายชื่อชุด B ระบุใน handoff ของ S1b) จะเดี่ยวหรือผสมก็ได้
+- ก่อนเทรนเวอร์ชันสุดท้ายของ candidate ใด เขียนนิยามของมันใน `chain/DECISIONS.md` (variant ที่ใช้, ตระกูลโมเดล, seed, วิธี calibration, เหตุผล) แล้ว commit ก่อน
+- Calibration สำหรับกรณีที่ simulator ไม่ตรง (D-103): share ที่ส่งออกของทุก candidate คือ μ + λ × (คำทำนายของโมเดล − μ) โดย μ คือค่าเฉลี่ย share ของข้อมูลเทรนของ candidate และ λ เลือกจากกริด 0, 0.1, …, 1.0 ที่ให้ค่าเฉลี่ย 1 − RMSE สูงสุดในตาราง leave-one-variant-out ตารางนี้สร้างดังนี้: ต่อ variant เชิงสมมติฐาน h ของชุดล่าสุดที่ตรึงแล้ว (สำหรับชุด B คือตัวที่ handoff ของ S1b ระบุว่าเป็น variant เชิงสมมติฐาน คือ v7 สำหรับชุดเดิมคือทุก variant ที่ไม่ใช่ variant รวม คือ v1 ถึง v5) เทรนโมเดลตระกูลเดียวกันโดยไม่ใช้ h และไม่ใช้ variant รวมที่มีกลไกของ h แล้ววัดบนชุด validation ของ h ใช้งบเทรนย่อได้และต้องระบุไว้ ถ้าชุดล่าสุดมี variant เชิงสมมติฐานน้อยกว่า 2 ตัว (ชุด B มีตัวเดียว) ให้นับ variant ที่ไม่ใช่ variant รวมของชุดเดิมเป็น h ด้วย บันทึก λ, μ และ path ของตารางใน `card.yaml` ช่อง `calibration` (I5) ค่า `score_added_vessel` ไม่ผ่านการหดนี้
+- การเลือก candidate ของรอบ: รอบแรกหลัง PC1 เลือกคู่ที่ต่างกันมากที่สุดในสมมติฐานที่ใช้เทรน เพื่อให้การเทียบคะแนน public ระหว่าง candidate ที่สมบูรณ์มีความหมาย รอบถัดไปเลือกจากหลักฐาน validation และคะแนน public ของ candidate ก่อนหน้า
 - ต่อ candidate ตามสัญญา I5: `card.yaml`, weights ใต้ `artifacts/<cid>/` และ `submission.csv` ที่สร้างผ่าน `vnoise.predict` ซึ่งอ่าน test ทาง `vnoise.infer.load_test()` เท่านั้น
 - Hyperparameter เลือกเองและประกาศไว้ ไม่ใช้ไลบรารีค้นหาอัตโนมัติแบบ AutoML (F-19)
-- งบคำนวณต่อรอบ: เทรนครั้งละไม่เกิน 60 นาที รวมไม่เกิน 4 ชั่วโมง รันเบื้องหลังตาม chain rules
+- งบคำนวณต่อรอบ: เทรนครั้งละไม่เกิน 60 นาที รวมไม่เกิน 4 ชั่วโมง นับการเทรนของตาราง leave-one-variant-out ด้วย รันเบื้องหลังตาม chain rules
 
-กติกาเฉพาะของงานโมเดล ผู้จัดตัดสินไว้ใน F-24 ถึง F-27 และ D-002 บันทึกวิธีที่เราทำตาม
+กติกาเฉพาะของงานโมเดล ผู้จัดตัดสินไว้ใน F-24 ถึง F-27 ส่วน D-002 กับ D-101 บันทึกวิธีที่เราทำตาม
 - คะแนน public ใช้ได้สองอย่าง: เลือกว่าจะขยายผล candidate ที่ประกาศไว้แล้วตัวใด (seed เพิ่ม หรือ ensemble ภายในนิยามเดิม) และเลือกตัวที่เสนอให้อัปโหลด
-- พารามิเตอร์ของ simulator, scale, calibration และ blend weight มาจาก validation ของเราเองเท่านั้น (F-25) ไม่ปรับจากคะแนน public
-- ชุด variant ถูกตรึงแล้ว: ใช้ได้เฉพาะ variant ใน `configs/variants/` การเพิ่มหรือแก้ variant เป็น plan change
+- พารามิเตอร์ของ simulator, scale, calibration, λ, μ และ blend weight มาจากข้อมูลและ validation ของเราเองเท่านั้น (F-25) ไม่ปรับจากคะแนน public
+- ชุด variant ถูกตรึงถาวร (D-101): ใช้ได้เฉพาะไฟล์ใน `configs/variants/` และ `configs/variants-b/` ไม่เพิ่มและไม่แก้ variant ถ้าหลักฐานบอกว่าไม่มี variant ใดตรง ให้รายงานตามนั้น
 
 ขอบเขต
-- เขียนได้: `src/vnoise/{features,models,train,predict}*`, `src/vnoise/checks/{candidates,repro}.py`, `configs/models/`, `candidates/c01` เป็นต้นไป, `artifacts/<cid>/`, `tests/` (เฉพาะไฟล์ใหม่ของ stage นี้), `reports/s2_r<n>.md`, `scratch/` รวมกับ handoff, gate report, รายการใน DECISIONS และการอัปเดต ledger ที่ chain rules กำหนด
-- คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `src/vnoise/{reference,io,infer,submit,sim,splits,eval,baselines}*`, `configs/variants/`, `data/processed/val/` และ candidate ของรอบก่อน ถ้าพบบั๊กที่เปลี่ยนผลลัพธ์ในส่วนเหล่านี้ ให้เขียน `plan_changes` แล้วหยุด
+- เขียนได้: `src/vnoise/{features,models,train,predict}*`, `src/vnoise/checks/{candidates,repro}.py`, `configs/models/`, โฟลเดอร์ candidate ใหม่ใต้ `candidates/`, `artifacts/<cid>/`, `tests/` (เฉพาะไฟล์ใหม่ของ stage นี้), `reports/s2_r<n>.md`, `scratch/` รวมกับ handoff, gate report, รายการใน DECISIONS และการอัปเดต ledger ที่ chain rules กำหนด
+- คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `src/vnoise/{reference,io,infer,submit,sim,splits,eval,baselines}*`, `src/vnoise/checks/{s1,s1b}.py`, `configs/variants/`, `configs/variants-b/`, `data/processed/val/`, `data/processed/val-b/` และ candidate ของรอบก่อนทุกตัว ถ้าพบบั๊กที่เปลี่ยนผลลัพธ์ในส่วนเหล่านี้ ให้เขียน `plan_changes` แล้วหยุด
 - นอกขอบเขตของ stage นี้: การอัปโหลด (ผมทำเองที่ H2), variant ใหม่, แหล่งข้อมูลใหม่ และการวิเคราะห์ข้อมูลจริงสำหรับ write-up
 - Subagent: ใช้ได้ไม่เกิน 2 ตัว สำหรับตรวจ candidate แบบอิสระ (รัน validator และ repro) ไม่ใช้กับการเทรน
 
 ผลลัพธ์
 - `candidates/<cid>/` ตามสัญญา I5 ต่อ candidate
-- `reports/s2_r<n>.md`: ตาราง validation ข้าม variant พร้อม CI ของทุกโมเดลที่ลอง รวมตัวที่ไม่ได้เลือก
-- Handoff `chain/handoffs/02-model-r<n>.md`
-- Gate report สำหรับ H2 `chain/gates/02-model-r<n>-report.md`: ลำดับการอัปโหลดที่เสนอพร้อมเหตุผล, path ของไฟล์ที่จะอัปโหลด, ข้อความ comment ที่ควรใส่บน Zindi (รหัส cid), ตาราง validation, สิ่งที่การอัปโหลดแต่ละครั้งจะบอกเรา, โควตาที่เหลือ และสถานะ H1 (ประกาศ external data โพสต์แล้วหรือยัง ตามบรรทัดใน ledger)
+- `reports/s2_r<n>.md`: ตาราง validation ข้าม variant พร้อม CI ของทุกโมเดลที่ลอง รวมตัวที่ไม่ได้เลือก, ตาราง leave-one-variant-out และ λ ที่เลือก
+- Handoff `chain/handoffs/02-model-r<n>.md`: มีตารางคะแนน public เทียบ validation ของเราของทุก candidate ที่อัปโหลดแล้ว และหนึ่งย่อหน้าที่ระบุช่องว่างนี้เป็นข้อจำกัดที่ write-up ต้องรายงาน
+- Gate report สำหรับ H2 `chain/gates/02-model-r<n>-report.md`: ลำดับการอัปโหลดที่เสนอพร้อมเหตุผล, path ของไฟล์ที่จะอัปโหลด, ข้อความ comment ที่ควรใส่บน Zindi (รหัส cid), ตาราง validation, สิ่งที่การอัปโหลดแต่ละครั้งจะบอกเรา, โควตาที่เหลือ และสถานะ H1 (ประกาศ external data โพสต์แล้วหรือยัง ตามบรรทัดใน ledger) ในรอบที่รันวันที่ 12 ธ.ค. 2026 ตามเวลาไทย ให้ระบุสถานะของกฎ D-104 ด้วย: มี candidate ที่เป็นโมเดลกี่ตัวที่ได้คะแนน public สูงกว่า 0.753867825 ของ benchmark (F-42) และโควตาของวันที่ 13 ต้องกันไว้ให้ `c00-constant` หรือไม่
 
 งานเสร็จเมื่อผ่านทุกข้อ แสดงคำสั่งที่รันและผลลัพธ์จริงของแต่ละข้อใน handoff
 - C1 (AC1) ต่อ candidate: `./run python -m vnoise.submit validate candidates/<cid>/submission.csv` พิมพ์ PASS
 - C2 (AC7) ต่อ candidate: `./run python -m vnoise.checks repro <cid>` สร้าง submission ซ้ำจาก weights บน CPU แล้วต่างจากไฟล์เดิมไม่เกิน 1e-6
 - C3 (AC2) `./run pytest tests/test_firewall.py -q` ผ่าน
-- C4 (AC5) ทุก candidate มีรายการใน DECISIONS ที่ commit ก่อน commit ของ `card.yaml` และ `variant_ids` ใน card เป็นสับเซตของ `configs/variants/`: `./run python -m vnoise.checks candidates` ผ่าน
-- C5 (AC6) `calibration_split` ใน card ชี้ไปที่ชุด validation ของเรา และไม่มีไฟล์ config หรือโค้ด calibration ที่อ่านบรรทัด H2: `./run python -m vnoise.checks candidates` ผ่าน
-- C6 ทุก candidate ที่เสนอมี 1 − RMSE เฉลี่ยสูงกว่า baseline ทั้งสองของ S1 บนทุกชุด validation และตั้งแต่รอบที่ 2 ไม่ต่ำกว่า candidate ที่ดีที่สุดก่อนหน้าบนชุด variant รวมเกินครึ่งความกว้างของ CI เว้นแต่ gate report ให้เหตุผลจากคะแนน public ตาม D-002: ตรวจจากตารางใน `reports/s2_r<n>.md`
+- C4 (AC5) ทุก candidate มีรายการใน DECISIONS ที่ commit ก่อน commit ของ `card.yaml` และ `variant_ids` ใน card เป็นสับเซตของ variant ใน `configs/variants/` และ `configs/variants-b/` (ขยาย `vnoise.checks candidates` ให้รู้จักชุด B): `./run python -m vnoise.checks candidates` ผ่าน
+- C5 (AC6) `calibration_split` และช่อง `calibration` ใน card ชี้ไปที่ชุด validation และตารางของเรา และไม่มีไฟล์ config หรือโค้ด calibration ที่อ่านบรรทัด H2: `./run python -m vnoise.checks candidates` ผ่าน
+- C6 (D-103) ต่อ candidate ที่เสนอ วัดจาก share ที่ส่งออก คือหลังหดด้วย λ แล้ว ตรวจจากตารางใน `reports/s2_r<n>.md` ครบสามข้อ
+  (ก) บนชุด validation ของ variant ที่มันประกาศใช้ใน `variant_ids` ได้ 1 − RMSE เฉลี่ยสูงกว่า baseline ทั้งสองของชุดนั้น คือค่าคงที่ที่ดีที่สุดและ baseline เชิงฟิสิกส์ จาก `reports/s1_baselines.md` หรือ `reports/s1b_baselines.md`
+  (ข) λ ที่เลือกมากกว่า 0 และที่ λ นั้น ค่าเฉลี่ย 1 − RMSE บน variant ที่ถูกกันออกในตาราง leave-one-variant-out สูงกว่าค่าที่ λ = 0 ซึ่งคือค่าคงที่ μ เกินครึ่งความกว้างของ CI
+  (ค) ตั้งแต่รอบที่สองหลัง PC1: ไม่ต่ำกว่า candidate ที่ดีที่สุดก่อนหน้าที่สร้างหลัง PC1 บนชุด validation ของ variant รวมของชุดล่าสุดที่ตรึงแล้ว เกินครึ่งความกว้างของ CI เว้นแต่ gate report ให้เหตุผลจากคะแนน public ตาม D-002
+  คะแนนบนชุด validation อื่นให้รายงานไว้ ไม่ใช้เป็นเกณฑ์
 - C7 (AC8) `./run python -m vnoise.checks deps` จบด้วย exit 0
 - C8 จำนวน candidate ที่เสนอไม่เกินเพดานของรอบ (2 หรือ 4 ตามย่อหน้าเป้าหมาย) และ gate report ระบุสถานะ H1: นับใน gate report
 
-กรณีเฉพาะของ stage นี้ ทั้งสองกรณีให้ทำต่อจนจบรอบ ไม่ต้องถาม
-- ถ้าอันดับตาม validation ของเรากับอันดับตามคะแนน public กลับกันใน candidate ตั้งแต่ 3 ตัวขึ้นไป: รายงานเป็นข้อค้นพบใน gate report ว่า simulator อาจไม่ตรง แล้วเสนอ variant ที่ประกาศไว้แล้วซึ่งควรเน้น โดยไม่สร้าง variant ใหม่
-- ถ้างบคำนวณหมดก่อนได้ candidate ที่ผ่าน C6: เสนอ candidate ที่ดีที่สุดที่ผ่าน C1 ถึง C5 และ C7 พร้อมบอกชัดว่า C6 ไม่ผ่าน แล้วจบรอบ
+กรณีเฉพาะของ stage นี้ ทั้งสองกรณีให้ทำต่อจนจบรอบ ไม่ต้องถาม (รายการหยุดใน chain rules ยังใช้ครบทุกข้อ)
+- ถ้าอันดับตาม validation ของเรากับอันดับตามคะแนน public กลับกันใน candidate ตั้งแต่ 3 ตัวขึ้นไป: รายงานเป็นข้อค้นพบใน gate report แล้วเสนอ variant ที่ประกาศไว้แล้วซึ่งควรเน้น โดยไม่สร้าง variant ใหม่
+- ถ้างบคำนวณหมดก่อนได้ candidate ที่ผ่าน C6: เสนอ candidate ที่ดีที่สุดที่ผ่าน C1 ถึง C5 และ C7 พร้อมบอกชัดว่า C6 ข้อใดไม่ผ่าน แล้วจบรอบ
 
 Human checkpoint H2 ปิด session นี้: ผมอัปโหลดเอง แล้วบันทึกบรรทัดตามรูปแบบ I6 ใน ledger
 
@@ -384,18 +453,19 @@ Human checkpoint H3: session นี้จบที่ gate report จากน�
 Gate: script แล้ว reviewer ใน session ใหม่ด้วย Opus 5.5 แล้ว H3
 ```
 
-### S5 — Release และการเลือก final · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ใช้ `high` ได้ถ้าเวลาเหลือน้อย) · attach/read: ต้องมีบรรทัด H2 อย่างน้อย 2 บรรทัดใน ledger
+### S5 — Release และการเลือก final ฉบับ PC1 · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ใช้ `high` ได้ถ้าเวลาเหลือน้อย) · attach/read: ต้องมีบรรทัด H2 อย่างน้อย 2 บรรทัดใน ledger
 ```text
-Stage S5: Release และการเลือก final
+Stage S5: Release และการเลือก final (ฉบับหลัง plan change PC1)
 
 ทำ stage S5 ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่าน gate report ตอนจบเพื่อเลือกไฟล์ final บน Zindi เอง
 
-เป้าหมาย: ไฟล์ที่จะเลือกเป็น final สองไฟล์ยืนได้ตอน code review และผมรู้ชัดว่าควรเลือกสองไฟล์ใด เพราะอะไร ถ้าติด top 10 ผมมีเวลา 48 ชั่วโมงส่งโค้ด และโค้ดที่รันไม่ได้หรือสร้างคะแนนซ้ำไม่ได้จะเสียอันดับ (F-22) stage นี้ตรวจและแพ็กของที่มีอยู่ ไม่เปลี่ยนโมเดลหรือผลลัพธ์
+เป้าหมาย: ไฟล์ที่จะเลือกเป็น final สองไฟล์ยืนได้ตอน code review และผมรู้ชัดว่าควรเลือกสองไฟล์ใด เพราะอะไร ถ้าติด top 10 ผมมีเวลา 48 ชั่วโมงส่งโค้ด และโค้ดที่รันไม่ได้หรือสร้างคะแนนซ้ำไม่ได้จะเสียอันดับ (F-22) หลัง plan change PC1 แผนอนุญาตให้เพิ่ม variant ชุด B หลังเห็นคะแนน public (D-101) แพ็กเกจจึงต้องเปิดเผยลำดับเวลานี้ตรง ๆ และพิสูจน์ว่าทำตามเงื่อนไขของ D-101 stage นี้ตรวจและแพ็กของที่มีอยู่ ไม่เปลี่ยนโมเดลหรือผลลัพธ์
 
 อ่านก่อน
-- `SPEC.md` หัวข้อ Constraints, Interfaces (I5, I6, I9), Acceptance criteria (AC1, AC2, AC4, AC5, AC7, AC8, AC12) และ Unconfirmed (U1, U2)
-- `chain/FACTS.md` (F-04, F-16, F-19 ถึง F-23, F-26, F-27, F-30)
-- บรรทัด H2 ทุกบรรทัดใน `chain/LEDGER.md`, `candidates/*/card.yaml`, `chain/DECISIONS.md`, handoff ล่าสุดของ S2 และ `compliance/`
+- `SPEC.md` (version 2) หัวข้อ Constraints, Interfaces (I5, I6, I9), Acceptance criteria (AC1, AC2, AC4, AC5, AC7, AC8, AC12) และ Unconfirmed (U1, U2)
+- `chain/FACTS.md` (F-04, F-16, F-19 ถึง F-27, F-30, F-42, F-46)
+- ใน `chain/LEDGER.md`: บรรทัด H2 ทุกบรรทัด และบรรทัดที่ขึ้นต้นด้วย "PC1", "S1b review" และ "U2"
+- `candidates/*/card.yaml`, `chain/DECISIONS.md` (รวม D-002, D-101, D-103, D-104), `chain/handoffs/01b-sim-b.md` ถ้ามี, handoff ล่าสุดของ S2 และ `compliance/`
 - วิธีทำงาน: ถ้ามี superpowers ใช้ writing-plans แล้ว executing-plans ตาม chain rules ถ้าไม่มี ใช้ วางแผน → test → ทำ → ตรวจ
 
 Start check (ถ้าข้อใดไม่ผ่าน หยุดและรายงาน)
@@ -403,16 +473,24 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 2. มีบรรทัด H2 อย่างน้อย 2 บรรทัด คือมี candidate ที่อัปโหลดแล้วอย่างน้อย 2 ตัว
 
 งาน
-1. Shortlist ไม่เกิน 4 candidate ที่อัปโหลดแล้ว: ตัวที่คะแนน public สูงสุด และตัวที่แข็งแรงที่สุดตาม validation ของเราซึ่งมาจากตระกูล variant ต่างกัน
-2. `release/`: โค้ด, config, weights ของ shortlist, ไฟล์ lock และ `release/REPRODUCE.md` ที่มีลำดับการรัน, วิธีได้ข้อมูลมา, คำสั่งเทรนพร้อม seed, คำสั่ง inference และรายงานตาม F-22: ฮาร์ดแวร์และเวลาเทรน, เวลา inference, peak memory, ขนาดโมเดล, การแบ่งข้อมูล, preprocessing, seed, nondeterminism รวมของ MPS ถ้าใช้
-3. การสร้างซ้ำใน checkout ใหม่: clone repo ไปโฟลเดอร์ชั่วคราว สร้างสภาพแวดล้อมจากไฟล์ lock รัน inference จาก weights บน CPU ต่อ candidate ใน shortlist แล้วเทียบกับไฟล์ที่อัปโหลด
-4. ตรวจการทำตามกติกา: ลำดับเวลา (commit ของรายการ DECISIONS ก่อนเวลาอัปโหลดในบรรทัด H2), firewall, dependency และรายการแหล่งข้อมูลที่ pipeline อ่านจริงเทียบกับ `compliance/DECLARATION.md` ถ้าไม่ตรง ให้ร่างประกาศฉบับแก้ไว้ที่ `compliance/DECLARATION-final.md`
-5. `docs/WALKTHROUGH-TH.md`: คำอธิบายภาษาไทยที่อ่านเข้าใจได้โดยไม่ต้องเป็นผู้เชี่ยวชาญ ว่า pipeline ทำอะไรตั้งแต่ข้อมูลดิบถึงไฟล์ submission, แต่ละโมดูลใน `src/vnoise/` ทำหน้าที่อะไร, การตัดสินใจหลักและเหตุผล และคำตอบสั้น ๆ ต่อคำถามที่ผู้ตรวจของ Zindi น่าจะถาม เพื่อให้ผมอ่าน เข้าใจ และรับผิดชอบโค้ดได้เอง (F-30)
-6. Gate report สำหรับ H4 ที่ `chain/gates/05-release-report.md`: เสนอ Zindi submission ID สองตัวให้เลือกเป็น final พร้อมเหตุผล, ความเสี่ยงของแต่ละตัว (public มีราว 30% ของ test ตาม F-04 อันดับจึงสลับได้), สถานะของ U1 และ U2 และขั้นตอนที่ผมต้องทำบน Zindi ก่อนเวลาใน F-16
+1. Shortlist ไม่เกิน 4 candidate ที่อัปโหลดแล้ว: ตัวที่คะแนน public สูงสุด, ตัวที่แข็งแรงที่สุดตาม validation ของเราซึ่งมาจากตระกูล variant ต่างกัน และ `c00-constant` เมื่อมันมีบรรทัด H2 ต่อ candidate ระบุว่ามันพึ่ง variant ชุดเดิม ชุด B หรือไม่พึ่ง variant ใด
+2. `release/`: โค้ด, config, weights ของ shortlist, ไฟล์ lock และ `release/REPRODUCE.md` ที่มี
+   - ลำดับการรัน, วิธีได้ข้อมูลมา, คำสั่งเทรนพร้อม seed, คำสั่ง inference
+   - รายงานตาม F-22: ฮาร์ดแวร์และเวลาเทรน, เวลา inference, peak memory, ขนาดโมเดล, การแบ่งข้อมูล, preprocessing, seed, nondeterminism รวมของ MPS ถ้าใช้
+   - หัวข้อ "How simulator variants and leaderboard feedback were used": วันเวลาที่ประกาศ variant ชุดเดิมและชุด B กับวันเวลาของการอัปโหลดแต่ละครั้ง (จาก git และบรรทัด H2), คะแนน public ถูกใช้ทำอะไร และไม่ได้ใช้ทำอะไร ตาม D-002 และ D-101 และการตรวจเส้นทาง inference เมื่อ 2026-12-08 ที่บันทึกใน Log ของ ledger
+3. การสร้างซ้ำใน checkout ใหม่: clone repo ไปโฟลเดอร์ชั่วคราว สร้างสภาพแวดล้อมจากไฟล์ lock รัน inference จาก weights บน CPU ต่อ candidate ใน shortlist แล้วเทียบกับไฟล์ที่อัปโหลด สำหรับ `c00-constant` ให้สร้างไฟล์ค่าคงที่ซ้ำแล้วเทียบ
+4. ตรวจการทำตามกติกา
+   - ลำดับเวลา (commit ของรายการ DECISIONS ก่อนเวลาอัปโหลดในบรรทัด H2), firewall, dependency และรายการแหล่งข้อมูลที่ pipeline อ่านจริงเทียบกับ `compliance/DECLARATION.md` ถ้าไม่ตรง ให้ร่างประกาศฉบับแก้ไว้ที่ `compliance/DECLARATION-final.md`
+   - เมื่อมีชุด B ตรวจเงื่อนไขของ D-101: commit ของรายการ DECISIONS ของ variant ชุด B แต่ละตัวมาก่อนชุด validation ของมัน, วันที่ของบรรทัด "S1b review: PASS" มาก่อนการอัปโหลดครั้งแรกของ candidate ที่ใช้ชุด B, ไม่มีไฟล์ใต้ `configs/variants/` หรือ `configs/variants-b/` ถูกแก้หลังวันที่ของบรรทัดนั้น และ λ กับ μ ของทุก candidate มาจากตารางใต้ `reports/`
+5. `docs/WALKTHROUGH-TH.md`: คำอธิบายภาษาไทยที่อ่านเข้าใจได้โดยไม่ต้องเป็นผู้เชี่ยวชาญ ว่า pipeline ทำอะไรตั้งแต่ข้อมูลดิบถึงไฟล์ submission, แต่ละโมดูลใน `src/vnoise/` ทำหน้าที่อะไร, การตัดสินใจหลักและเหตุผลรวมถึง plan change PC1 และคำตอบสั้น ๆ ต่อคำถามที่ผู้ตรวจของ Zindi น่าจะถาม เพื่อให้ผมอ่าน เข้าใจ และรับผิดชอบโค้ดได้เอง (F-30)
+6. Gate report สำหรับ H4 ที่ `chain/gates/05-release-report.md`
+   - เสนอ Zindi submission ID สองตัวให้เลือกเป็น final ตามกฎ D-104 พร้อมเหตุผล: ช่องที่หนึ่งคือ candidate ที่เป็นโมเดลซึ่งน่าเชื่อถือที่สุดจากคะแนน public และ validation ช่องที่สองคือ candidate ที่เป็นโมเดลอีกตัวจากตระกูล variant ต่างกัน ถ้าคะแนน public ของมันสูงกว่า 0.753867825 ของ benchmark มิฉะนั้นคือ `c00-constant` และถ้าไม่มีโมเดลตัวใดสูงกว่า benchmark ให้เสนอ `c00-constant` กับโมเดลที่ดีที่สุด
+   - ต่อตัว: ชุด variant ที่มันพึ่ง และความเสี่ยงของมัน (public มีราว 30% ของ test ตาม F-04 อันดับจึงสลับได้; ตัวที่พึ่งชุด B มีความเสี่ยงตอน code review ตาม U2)
+   - สถานะของ U1 และ U2 รวมถึงคำตอบของผู้จัดตามบรรทัด "U2" ใน ledger และขั้นตอนที่ผมต้องทำบน Zindi ก่อนเวลาใน F-16
 
 ขอบเขต
 - เขียนได้: `release/`, `docs/WALKTHROUGH-TH.md`, `compliance/DECLARATION-final.md`, `src/vnoise/checks/release.py`, `tests/` (เฉพาะไฟล์ใหม่ของ stage นี้), `scratch/` รวมกับ handoff, gate report และการอัปเดต ledger ที่ chain rules กำหนด
-- คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `candidates/` รวม `submission.csv` ทุกไฟล์, `artifacts/` และโค้ดโมเดลกับ simulator ถ้าการสร้างซ้ำของ candidate ใดไม่ผ่าน ให้รายงานว่า candidate นั้นเลือกไม่ได้ ไม่แก้ไฟล์ให้ผลตรงกัน
+- คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `candidates/` รวม `submission.csv` ทุกไฟล์, `artifacts/`, `configs/` และโค้ดโมเดลกับ simulator ถ้าการสร้างซ้ำของ candidate ใดไม่ผ่าน ให้รายงานว่า candidate นั้นเลือกไม่ได้ ไม่แก้ไฟล์ให้ผลตรงกัน
 - นอกขอบเขตของ stage นี้: การเทรนใหม่, candidate ใหม่, การเลือกบน Zindi และการโพสต์ ซึ่งสองอย่างหลังผมทำเอง
 - Subagent: ใช้ได้ 1 ตัว สำหรับอ่าน `docs/WALKTHROUGH-TH.md` แบบผู้อ่านใหม่และรายงานจุดที่ไม่เข้าใจ
 
@@ -421,25 +499,26 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 - Handoff `chain/handoffs/05-release.md` และ gate report `chain/gates/05-release-report.md`
 
 งานเสร็จเมื่อผ่านทุกข้อ แสดงคำสั่งที่รันและผลลัพธ์จริงของแต่ละข้อใน handoff
-- C1 (AC7) ต่อ candidate ใน shortlist: inference ใน checkout ใหม่บน CPU ให้ไฟล์ที่ต่างจากไฟล์ที่อัปโหลดไม่เกิน 1e-6: `./run python -m vnoise.checks release` พิมพ์ PASS ต่อ cid
+- C1 (AC7) ต่อ candidate ใน shortlist: การสร้างซ้ำใน checkout ใหม่บน CPU ให้ไฟล์ที่ต่างจากไฟล์ที่อัปโหลดไม่เกิน 1e-6: `./run python -m vnoise.checks release` พิมพ์ PASS ต่อ cid
 - C2 (AC1) ไฟล์ของทุก candidate ใน shortlist ผ่าน `./run python -m vnoise.submit validate`
-- C3 (AC7, F-22) `release/REPRODUCE.md` มีทุกรายการของงานข้อ 2 และไม่มีช่องว่าง: `./run python -m vnoise.checks release` ไล่หัวข้อแล้วผ่าน
-- C4 (AC5) ต่อ candidate ที่อัปโหลดแล้ว: เวลา commit ของรายการ DECISIONS มาก่อนวันที่ในบรรทัด H2: `./run python -m vnoise.checks release` ผ่าน
+- C3 (AC7, AC5, F-22) `release/REPRODUCE.md` มีทุกรายการของงานข้อ 2 รวมหัวข้อ "How simulator variants and leaderboard feedback were used" และไม่มีช่องว่าง: `./run python -m vnoise.checks release` ไล่หัวข้อแล้วผ่าน
+- C4 (AC5) ต่อ candidate ที่อัปโหลดแล้ว: เวลา commit ของรายการ DECISIONS มาก่อนวันที่ในบรรทัด H2 และเมื่อมีชุด B เงื่อนไขของ D-101 ในงานข้อ 4 ผ่านครบทุกข้อ: `./run python -m vnoise.checks release` ผ่าน
 - C5 (AC2, AC8) ใน checkout ใหม่: `./run pytest tests/test_firewall.py -q` ผ่าน และ `./run python -m vnoise.checks deps` จบด้วย exit 0
 - C6 (AC4) รายการใน `compliance/sources.yaml` ตรงกับแหล่งข้อมูลที่โค้ดอ่านจริง และตรงกับประกาศฉบับล่าสุด: `./run python -m vnoise.checks release` ผ่าน
 - C7 (AC12) `docs/WALKTHROUGH-TH.md` เอ่ยถึงทุกโมดูลใต้ `src/vnoise/`: `./run python -m vnoise.checks release` เทียบรายชื่อโมดูลแล้วผ่าน
-- C8 Gate report เสนอ Zindi submission ID สองตัวพอดี และทั้งสองตัวมีอยู่ในบรรทัด H2 และผ่าน C1: `./run python -m vnoise.checks release` ผ่าน
+- C8 Gate report เสนอ Zindi submission ID สองตัวพอดี ทั้งสองตัวมีอยู่ในบรรทัด H2 และผ่าน C1 ต่อตัวระบุชุด variant ที่มันพึ่ง และคู่ที่เสนอเป็นไปตามกฎ D-104 เมื่อเทียบกับคะแนนในบรรทัด H2: `./run python -m vnoise.checks release` ผ่าน
 
-กรณีเฉพาะของ stage นี้ ทั้งสองกรณีให้ทำต่อจนได้ gate report ไม่ต้องถาม
+กรณีเฉพาะของ stage นี้ ทั้งสามกรณีให้ทำต่อจนได้ gate report ไม่ต้องถาม (รายการหยุดใน chain rules ยังใช้ครบทุกข้อ)
 - ถ้า candidate ที่คะแนน public สูงสุดสร้างซ้ำไม่ได้: ไม่เสนอมัน เสนอตัวถัดไปที่ผ่าน C1 และบอกผมตรง ๆ ใน gate report
-- ถ้าพบว่า candidate ใดละเมิดกติกาการแข่งขันใน chain rules เช่น ใช้ข้อมูลจาก Test.csv: ตัดออกจาก shortlist และรายงานเป็นข้อแรกของ gate report
+- ถ้าพบว่า candidate ใดละเมิดกติกาการแข่งขันใน chain rules หรือเงื่อนไขของ D-101 เช่น ใช้ข้อมูลจาก Test.csv หรือ variant ถูกแก้หลังตรึง: ตัดออกจาก shortlist และรายงานเป็นข้อแรกของ gate report
+- ถ้าบรรทัด "U2" ใน ledger ระบุว่าผู้จัดตอบว่าไม่อนุญาต: ไม่เสนอ candidate ที่พึ่งชุด B และรายงานเป็นข้อแรกของ gate report
 
 Human checkpoint H4 ปิด session นี้: ผมเลือกสองไฟล์บนหน้า Submissions ของ Zindi ก่อนเวลาใน F-16 ตรวจว่าระบบแสดงว่าเลือกแล้ว ยืนยันว่าอ่าน `docs/WALKTHROUGH-TH.md` แล้ว และบันทึกใน ledger
 
 Gate: script แล้ว H4
 ```
 
-### Reviewer (prompt กลาง ใช้ได้ทุก gate ที่มี reviewer) · Claude Opus 5.5 @ Claude Code session ใหม่ · settings: `/effort high` · ใช้ที่ gate ของ S1 และ W2
+### Reviewer (prompt กลาง ใช้ได้ทุก gate ที่มี reviewer) · Claude Opus 5.5 @ Claude Code session ใหม่ · settings: `/effort high` · ใช้ที่ gate ของ S1, S1b และ W2
 ```text
 Independent review — stage {STAGE_ID}
 
@@ -469,7 +548,7 @@ Independent review — stage {STAGE_ID}
 งานเสร็จเมื่อไฟล์ review มีผลของทุกเกณฑ์และบรรทัดคำตัดสินอยู่ใน ledger แล้วปิดด้วยรายงานภาษาไทยถึงผมไม่เกิน 10 บรรทัด: คำตัดสิน, ปัญหาที่ต้องแก้ และ session ถัดไปที่ต้องเปิด คือ stage ถัดไปเมื่อผ่าน หรือ prompt แก้ไขเมื่อไม่ผ่าน
 ```
 
-### Fix / resume (prompt กลาง สำหรับแก้หรือทำต่อ) · Claude Fable 5.2 @ Claude Code session ใหม่ · settings: effort เดียวกับ stage ที่แก้ · ใช้กับ S0, S1, S2, W1, W2, S5
+### Fix / resume (prompt กลาง สำหรับแก้หรือทำต่อ) · Claude Fable 5.2 @ Claude Code session ใหม่ · settings: effort เดียวกับ stage ที่แก้ · ใช้กับ S0, S1, S1b, S2, W1, W2, S5
 ```text
 Fix or resume stage {STAGE_ID} — ครั้งที่ {N} จาก 3
 
@@ -492,10 +571,10 @@ Fix or resume stage {STAGE_ID} — ครั้งที่ {N} จาก 3
 เติมช่องในสอง prompt นี้ก่อนวาง (ช่องอื่นไม่มี):
 | ช่อง | ค่าที่เติม |
 |---|---|
-| {STAGE_ID} | รหัส stage เช่น S1, W2 หรือ S2.3 |
-| {NN}-{name} | เลขและชื่อ handoff ของ stage: `00-setup`, `01-sim`, `02-model-r<n>`, `03-evidence`, `04-writeup`, `05-release` |
-| {STAGE_PROMPT_LOCATION} | `chain/prompts/<ID>.md` เช่น `chain/prompts/S1.md` |
-| {ARTIFACT_PATHS} | รายการ artifacts ใน handoff ของ stage นั้น เช่น "ตามรายการ artifacts ใน `chain/handoffs/01-sim.md`" |
+| {STAGE_ID} | รหัส stage เช่น S1, S1b, W2 หรือ S2.3 |
+| {NN}-{name} | เลขและชื่อ handoff ของ stage: `00-setup`, `01-sim`, `01b-sim-b`, `02-model-r<n>`, `03-evidence`, `04-writeup`, `05-release` |
+| {STAGE_PROMPT_LOCATION} | `chain/prompts/<ID>.md` เช่น `chain/prompts/S1b.md` |
+| {ARTIFACT_PATHS} | รายการ artifacts ใน handoff ของ stage นั้น เช่น "ตามรายการ artifacts ใน `chain/handoffs/01b-sim-b.md`" |
 | {ATTEMPT} | 1 สำหรับ review ครั้งแรกของ stage แล้ว 2 แล้ว 3 |
 | {N} | 2 สำหรับการแก้ครั้งแรก (รอบแรกของ stage นับเป็นครั้งที่ 1) แล้ว 3; กรณี resume ใช้เลขของครั้งที่ทำต่อ |
 | {CHECKPOINT} | tag ล่าสุดที่คำตัดสินใน ledger เป็น PASS ใช้เฉพาะเมื่อ review บอกให้ทำ stage ใหม่ |
@@ -508,11 +587,14 @@ Fix or resume stage {STAGE_ID} — ครั้งที่ {N} จาก 3
 | H0 | ก่อน S0 และ R0 | อนุมัติ spec และแผน | เอกสารนี้ และ `SPEC.md` | คุณ: บรรทัด H0 ใน ledger และ status ใน `SPEC.md` |
 | H1 | หลัง S0 | โพสต์ประกาศ external data บน discussion board ของการแข่งขัน ก่อนอัปโหลดครั้งแรกที่ใช้โมเดล | `chain/gates/00-setup-report.md` มีข้อความพร้อมโพสต์ | คุณ: `- H1 posted <วันที่> <URL ของโพสต์>` ใน ledger หลังเปิด URL ดูว่าโพสต์ขึ้นจริง |
 | H2 | หลัง S2 แต่ละรอบ | อัปโหลด candidate ใด ไม่เกิน 2 ไฟล์ต่อ UTC day (เริ่มนับใหม่ 07:00 น.) | `chain/gates/02-model-r<n>-report.md` | คุณ: ต่อไฟล์ที่อัป หนึ่งบรรทัด `- H2 <วันที่ UTC> uploaded <cid> → public <คะแนน> (Zindi ID <id>)` โดยคัดคะแนนจากหน้า Submissions |
+| PC1 | ก่อน S1b | อนุมัติ SPEC version 2, FACTS F-46 และการแทนข้อการตรึงของ D-002 ด้วย D-101 | คำตอบ plan change ของ planner และไฟล์ของ PC1 | คุณ: บรรทัด `- PC1 approved …` ใน ledger ตาม §2 ข้อ 2 และบรรทัดแรกของ `SPEC.md` |
+| HQ | เมื่อคุณอนุมัติ ยิ่งเร็วยิ่งดี | โพสต์คำถาม U2 ถึงผู้จัดบน discussion board หรือไม่ | `compliance/QUESTION-U2.md` | คุณ: `- U2 question posted <วันที่ UTC> <URL>` หลังเปิดดูว่าโพสต์ขึ้นจริง และ `- U2 answer <วันที่ UTC>: allowed <URL>` หรือ `not allowed <URL>` เมื่อผู้จัดตอบ |
 | H3 | หลัง reviewer ของ W2 บันทึก PASS | อ่าน PDF แล้วส่ง write-up ผ่านฟอร์มที่ลิงก์จากหน้า Info ก่อน 11:30 UTC ของ 13 ธ.ค. (18:30 น.) | `writeup/final/paper.pdf`, `code.zip`, `FORM.md`, `chain/gates/04-writeup-report.md` | คุณ: `- H3 submitted <วันเวลา UTC>` หลังเห็นหน้ายืนยันของฟอร์ม |
-| H4 | หลัง S5 | เลือก final 2 ไฟล์บนหน้า Submissions ก่อน 12:00 UTC ของ 13 ธ.ค. (19:00 น.) และยืนยันว่าอ่าน `docs/WALKTHROUGH-TH.md` แล้ว | `chain/gates/05-release-report.md` | คุณ: `- H4 selected <id1>, <id2> <วันเวลา UTC>; walkthrough read` หลังเห็นว่าหน้า Submissions แสดงสองไฟล์ที่เลือก |
+| H4 | หลัง S5 | เลือก final 2 ไฟล์บนหน้า Submissions ตามกฎ D-104 ก่อน 12:00 UTC ของ 13 ธ.ค. (19:00 น.) และยืนยันว่าอ่าน `docs/WALKTHROUGH-TH.md` แล้ว | `chain/gates/05-release-report.md` | คุณ: `- H4 selected <id1>, <id2> <วันเวลา UTC>; walkthrough read` หลังเห็นว่าหน้า Submissions แสดงสองไฟล์ที่เลือก |
 
 ## 7. เมื่อมีอะไรเปลี่ยนหรือไม่ผ่าน
 - ข้อค้นพบที่เปลี่ยนแผน การแยก stage หรือการย้าย stage ไปอีกโมเดล: stage จะหยุดและเขียน `plan_changes` ให้นำ `SPEC.md`, `chain/LEDGER.md` และ handoff นั้นมาเปิดบทสนทนาใหม่ใน Claude chat แล้วเรียก `/chain-planner` ซึ่งจะคืนแถวของแผนและ prompt ที่เรียบเรียงใหม่ session ของ stage ไม่วางแผนใหม่เอง
+- ชุด variant เปิดเพิ่มได้ครั้งเดียว (D-101): หลัง reviewer ของ S1b บันทึก PASS ไม่มี plan change ใดเพิ่มหรือแก้ variant ได้อีก
 - Gate ไม่ผ่าน (reviewer ตัดสิน FAIL หรือ start check ของ stage ถัดไปไม่ผ่าน): ใช้ prompt Fix ใน session ใหม่กับ stage ที่ไม่ผ่าน ไม่เกิน 3 ครั้งต่อ gate นับรอบแรกของ stage ด้วย ถ้าไม่ผ่าน 2 ครั้งเพราะงานใหญ่เกินหรือหลุดทิศ ให้ replan ตามข้อแรกแทนครั้งที่ 3
 - R0 ไม่ผ่าน checklist ของ S1: วาง prompt R0 ใหม่ในบทสนทนา Research ใหม่ ไม่เกิน 3 ครั้ง
 - ของต้นทางไม่พอ: ดาวน์โหลด VTUAD ไม่ได้ → กลับไป S0; ไม่มี `research/BRIEF.md` → กลับไป R0
@@ -520,5 +602,5 @@ Fix or resume stage {STAGE_ID} — ครั้งที่ {N} จาก 3
 - หลัง gate สุดท้าย: ตรวจเกณฑ์ AC ใน `SPEC.md` กับคำตัดสินใน ledger แล้วปิดงาน: ตั้ง ledger เป็น DONE ลบบล็อก Chain rules ออกจาก `CLAUDE.md` เก็บ `chain/` และลบ `scratch/`
 - ถ้าติด top 10 หลังปิดการแข่งขัน Zindi จะอีเมลขอโค้ดภายใน 48 ชั่วโมง: ส่งเนื้อหาของ `release/` ตาม `release/REPRODUCE.md`
 
-บันทึก prompt: `PROMPT-LOG.md` — 10 prompt, 0 fallback
-ผลตรวจก่อนส่งมอบ: 13 จาก 13 (5 ข้อแก้แล้วจึงผ่าน) — `drafts/pre-delivery-check.md`
+บันทึก prompt: `PROMPT-LOG.md` — 11 prompt, 0 fallback
+ผลตรวจก่อนส่งมอบ: 13/13 ผ่านสำหรับส่วนที่ PC1 เปลี่ยน หลังอ่านโปรเจกต์จริงและ check ของ S1 (ชุด B ในโฟลเดอร์แยก); ฉบับแรก 13/13 (แก้ 5 ข้อ) — `drafts/pre-delivery-check.md`
