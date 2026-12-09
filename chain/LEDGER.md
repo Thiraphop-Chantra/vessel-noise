@@ -44,6 +44,7 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - PC1 approved 2026-12-09 (user ในแชตของ planner: "อนุมัติ จัดการได้เลย"; planner บันทึกแทน): SPEC v2, FACTS F-46, D-101 ถึง D-104
 - U2 question posted 2026-12-09 13:00 UTC https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge/discussions/37302 (planner โพสต์แทนผู้ใช้ผ่าน Claude in Chrome ตามที่ผู้ใช้อนุมัติในแชต; ข้อความตรงกับ `compliance/QUESTION-U2.md`; เปิดดูหลังโพสต์แล้วขึ้นครบ; ณ เวลาโพสต์ กระทู้ 35693 และ 36732 ยังไม่มีคำตอบจากผู้จัด)
 - PC1 SPEC path correction approved 2026-12-09 (user ในแชตของ planner: "อนุมัติ"; planner แก้แทน): SPEC v2 หัวข้อ I3, I4, AC5 ระบุว่าชุด B อยู่ใน `configs/variants-b/` และ `data/processed/val-b/`
+- S2.2 script gate: PASS 2026-12-09 (S1b start check: ./run python -m vnoise.checks candidates → c00-constant, c01-nn-v6mix, c02-nn-v4prior, c03-nnrel-v6mix, c04-gbdt-v6mix PASS; ./run pytest -q → 391 passed)
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 planner สร้างแผนและไฟล์เริ่มต้น — ไฟล์การแข่งขัน 6 ไฟล์อยู่ที่ data/raw/zindi/
