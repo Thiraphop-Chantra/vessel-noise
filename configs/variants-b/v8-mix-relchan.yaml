@@ -1,0 +1,52 @@
+# Simulator variant v8-mix-relchan (SPEC I3, set B), declared in chain/DECISIONS.md D-028.
+# Frozen for good when the S1b reviewer records PASS (DECISIONS D-101): do not edit.
+id: v8-mix-relchan
+decision: D-028
+combined: true
+description: >-
+  Combined variant of set B: v6-mix with the background-relative channel of D-102 as a fourth channel option of equal weight (none, mild, wide, relative); every other value as v6-mix.
+references:
+  sampling: {clip: 1.0, hull: 1.0}
+trajectory:
+  modes: {native: 1.0, stretch: 1.0, envelope: 1.0}
+  stretch_factor: [0.5, 4.0]
+  reverse_prob: 0.25
+  min_overlap_minutes: 1.0
+  envelope:
+    cpa_distance_km: [0.1, 5.0]
+    speed_m_s: [2.0, 10.0]
+    spreading_n: [10.0, 20.0]
+    cpa_offset_min: [-30.0, 45.0]
+    stern_excess_db: [0.0, 10.0]
+channel:
+  modes: {none: 1.0, mild: 1.0, wide: 1.0, relative: 1.0}
+  mild:
+    tilt_db_per_decade: [-3.0, 3.0]
+    ripple_db: 1.0
+  wide:
+    tilt_db_per_decade: [-10.0, 10.0]
+    ripple_db: 3.0
+    rolloff_depth_db: [0.0, 30.0]
+    rolloff_corner_hz: [30.0, 300.0]
+    rolloff_slope_db_per_decade: [20.0, 60.0]
+    drift_fraction: 0.5
+  relative:
+    alpha: [0.0, 1.0]
+    quantile: 0.05
+energy:
+  zero_prob: 0.3
+  share_prior: {uniform: 1.0, logit_snr: 1.0}
+  uniform_range: [0.001, 0.999]
+  logit_snr_db: [-25.0, 25.0]
+background:
+  weighting: {station: 1.0, anchor: 1.0}
+  min_valid_minutes: {8: 1.0, 12: 1.0, 15: 1.0}
+missing:
+  synthetic_prob: 0.3
+  patterns: {minutes: 1.0, cells: 1.0, top_bands: 1.0}
+  minutes_dropped: [1, 4]
+  cell_fraction: [0.02, 0.10]
+  top_bands_dropped: [1, 3]
+  min_observed_fraction: 0.5
+rounding:
+  modes: {grid_0.1: 1.0, dither_0.1: 1.0}
