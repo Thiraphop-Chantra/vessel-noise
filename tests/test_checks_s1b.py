@@ -137,3 +137,150 @@ def test_file_hashes_lists_every_file_under_the_folders(tmp_path):
     expected = hashlib.sha256(b"id: v1-base\n").hexdigest()
     found = s1b.file_hashes(tmp_path, ("configs/variants",))
     assert found == {"configs/variants/v1-base.yaml": expected}
+
+
+# --- C8: the set-B registry and its structure ---------------------------------------------------
+
+FOUR = {"none": 1.0, "mild": 1.0, "wide": 1.0, "relative": 1.0}
+RELATIVE = {"alpha": [0.0, 1.0], "quantile": 0.05}
+
+
+def _registry(tmp_path, *, v7_changes=None):
+    import yaml
+    from simconfig import MIXED, config
+
+    set_a, set_b = tmp_path / "variants", tmp_path / "variants-b"
+    set_a.mkdir()
+    set_b.mkdir()
+    files = {
+        set_a / "v1-base.yaml": config(id="v1-base", decision="D-011"),
+        set_a / "v6-mix.yaml": config(id="v6-mix", decision="D-018", combined=True, **MIXED),
+        set_b / "v7-relchan.yaml": config(
+            id="v7-relchan",
+            decision="D-027",
+            **{"channel.modes": {"relative": 1.0}, "channel.relative": dict(RELATIVE)},
+            **(v7_changes or {}),
+        ),
+        set_b / "v8-mix-relchan.yaml": config(
+            id="v8-mix-relchan",
+            decision="D-028",
+            combined=True,
+            **{**MIXED, "channel.modes": FOUR, "channel.relative": dict(RELATIVE)},
+        ),
+    }
+    for path, data in files.items():
+        path.write_text(yaml.safe_dump(data, sort_keys=False))
+    decisions = {
+        "D-027": "### D-027 — v7\n- Affects: `configs/variants-b/v7-relchan.yaml`",
+        "D-028": "### D-028 — v8\n- Affects: `configs/variants-b/v8-mix-relchan.yaml`",
+    }
+    return set_a, set_b, decisions
+
+
+def test_differences_lists_dotted_keys():
+    new = {"a": 1, "b": {"c": 2, "d": 3}}
+    old = {"a": 1, "b": {"c": 5}, "e": 0}
+    assert s1b.differences(new, old) == ["b.c", "b.d", "e"]
+
+
+def test_variant_structure_accepts_the_declared_pair(tmp_path):
+    set_a, set_b, decisions = _registry(tmp_path)
+    assert s1b.variant_b_problems(set_a, set_b, decisions) == []
+
+
+def test_variant_structure_flags_an_extra_change(tmp_path):
+    set_a, set_b, decisions = _registry(tmp_path, v7_changes={"energy.zero_prob": 0.4})
+    problems = s1b.variant_b_problems(set_a, set_b, decisions)
+    assert problems == ["v7-relchan: differs from v1-base in ['energy.zero_prob']"]
+
+
+def test_variant_structure_flags_extra_files_and_unnamed_decisions(tmp_path):
+    set_a, set_b, decisions = _registry(tmp_path)
+    (set_b / "v9-extra.yaml").write_text("id: v9-extra\n")
+    decisions["D-028"] = "### D-028 — v8 without its path"
+    text = "\n".join(s1b.variant_b_problems(set_a, set_b, decisions))
+    assert "configs/variants-b holds" in text and "v9-extra.yaml" in text
+    assert "D-028 does not name configs/variants-b/v8-mix-relchan.yaml" in text
+
+
+def test_decision_problems_flag_forbidden_words_and_missing_entries():
+    entries = {
+        "D-026": "### D-026 — method\n- Why: tuned on the leaderboard",
+        "D-027": "### D-027 — v7",
+        "D-028": "### D-028 — v8",
+    }
+    text = "\n".join(s1b.decision_problems(entries))
+    assert "D-026 cites 'leaderboard'" in text
+    assert "D-029 is not in chain/DECISIONS.md" in text
+
+
+# --- frozen state ------------------------------------------------------------------------------
+
+
+def test_frozen_text_ignores_trailing_blank_lines():
+    then = "### D-027 — v7\n- Decision: x\n- Affects: y"
+    now_appended = then + "\n\n### D-030 — later entry\n- Decision: z\n"
+    now_changed = "### D-027 — v7\n- Decision: x2\n- Affects: y\n"
+    assert s1b.frozen_text_problems(then, now_appended, ["D-027"]) == []
+    assert s1b.frozen_text_problems(then, now_changed, ["D-027"]) == [
+        "D-027 changed after the set-B validation sets were frozen"
+    ]
+
+
+def test_val_b_problems_report_sets_that_are_not_frozen(tmp_path):
+    problems = s1b.val_b_manifest_problems(tmp_path)
+    assert problems == ["data/processed/val-b/MANIFEST.sha256 is missing (set B is not frozen)"]
+
+
+# --- C9: twins report ----------------------------------------------------------------------------
+
+PAIRS = [
+    ("v7-relchan", "period"), ("v7-relchan", "station"),
+    ("v8-mix-relchan", "period"), ("v8-mix-relchan", "station"),
+]  # fmt: skip
+TWINS = {"c01-nn-v6mix": "runs/a", "c04-gbdt-v6mix": "runs/b"}
+
+
+def _twin_table():
+    import pandas as pd
+
+    rows = []
+    for twin, run in TWINS.items():
+        for variant, split in [*PAIRS, ("v1-base", "period")]:
+            rows.append(
+                {"twin": twin, "run": run, "variant": variant, "split": split, "n": 2000,
+                 "one_minus_rmse": 0.8, "ci_low": 0.7, "ci_high": 0.9, "rmse": 0.2,
+                 "auc": 0.6, "auc_low": 0.5, "auc_high": 0.7}
+            )  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def test_twins_report_round_trips_through_the_parser():
+    text = s1b.format_twins_report(_twin_table(), reference_problems=[])
+    assert s1b.twins_report_problems(text, TWINS, PAIRS) == []
+
+
+def test_twins_report_parser_flags_a_missing_row_and_a_nan():
+    table = _twin_table()
+    table = table.drop(index=table.index[(table["twin"] == "c04-gbdt-v6mix")
+                                         & (table["variant"] == "v8-mix-relchan")
+                                         & (table["split"] == "station")])  # fmt: skip
+    table.loc[0, "auc"] = float("nan")
+    text = "\n".join(s1b.twins_report_problems(s1b.format_twins_report(table, []), TWINS, PAIRS))
+    assert "c04-gbdt-v6mix on v8-mix-relchan/station: no row" in text
+    assert "c01-nn-v6mix on v7-relchan/period: a value is not finite" in text
+
+
+def test_reference_problems_compare_with_the_recorded_scores(tmp_path):
+    table = _twin_table()
+    for twin, run in TWINS.items():
+        (tmp_path / run).mkdir(parents=True)
+        (tmp_path / run / "scores.csv").write_text(
+            "variant,split,n,one_minus_rmse,ci_low,ci_high,rmse,auc,auc_low,auc_high\n"
+            f"v1-base,period,2000,{0.8 if twin.startswith('c01') else 0.8001},"
+            "0.7,0.9,0.2,0.6,0.5,0.7\n"
+        )
+    problems = s1b.reference_problems(table[table["variant"] == "v1-base"], TWINS, tmp_path)
+    assert problems == [
+        "c04-gbdt-v6mix on v1-base/period: one_minus_rmse 0.8 differs from the recorded 0.8001"
+    ]
