@@ -18,9 +18,9 @@ resampling clusters keeps the interval honest about repeated observations.
 
 Command line::
 
-    ./run python -m vnoise.eval build                 # build and freeze the sets
+    ./run python -m vnoise.eval build | build-b       # freeze set A | set B (val-b)
     ./run python -m vnoise.eval summary [--generate N]
-    ./run python -m vnoise.eval baselines [--report reports/s1_baselines.md]
+    ./run python -m vnoise.eval baselines [--report PATH] [--report-b PATH]
 """
 
 from __future__ import annotations
@@ -209,13 +209,16 @@ def build_val_sets(
 ) -> dict[str, Any]:
     """Build every (variant, split) set, ``build.json`` and ``MANIFEST.sha256``; return the record.
 
-    With ``require_clean`` the build refuses to run while ``configs/variants`` or
-    ``src/vnoise`` has uncommitted changes, so every set comes from a committed state.
+    With ``require_clean`` the build refuses to run while ``configs/variants``,
+    ``configs/variants-b`` or ``src/vnoise`` has uncommitted changes, so every set comes
+    from a committed state.
     """
     variants = list(registry.list_variants() if variants is None else variants)
     specs = {variant: registry.load_variant(variant) for variant in variants}
     if require_clean:
-        dirty = _git("status", "--porcelain", "--", "configs/variants", "src/vnoise")
+        dirty = _git(
+            "status", "--porcelain", "--", "configs/variants", "configs/variants-b", "src/vnoise"
+        )
         if dirty:
             raise RuntimeError(f"uncommitted changes; commit before building:\n{dirty}")
     try:
@@ -271,9 +274,19 @@ def build_val_sets(
     return record
 
 
-def load_val(variant: str, split: str, root: Path = VAL_ROOT) -> ValSet:
-    """Load one frozen set."""
-    path = Path(root) / variant / f"{split}.npz"
+# --- set B (stage S1b; DECISIONS D-101, D-102, D-029) -------------------------------------------
+
+VAL_B_ROOT = ROOT / "data" / "processed" / "val-b"
+
+
+def val_root(variant_id: str) -> Path:
+    """Folder of a variant's frozen sets: ``val-b`` for a set-B variant, else ``val``."""
+    return VAL_B_ROOT if variant_id in registry.list_variants_b() else VAL_ROOT
+
+
+def load_val(variant: str, split: str, root: Path | None = None) -> ValSet:
+    """Load one frozen set, from ``root`` or else from the variant's folder (``val_root``)."""
+    path = Path(val_root(variant) if root is None else root) / variant / f"{split}.npz"
     with np.load(path, allow_pickle=False) as data:
         meta = pd.DataFrame(
             {
@@ -314,16 +327,18 @@ def evaluate(
     predict: Predictor | Mapping[str, Predictor],
     *,
     sets: Sequence[tuple[str, str]] | None = None,
-    root: Path = VAL_ROOT,
+    root: Path | None = None,
     b: int = BOOTSTRAP_B,
 ) -> pd.DataFrame:
     """Score a predictor on frozen sets: one row per (variant, split).
 
     ``predict(X) -> (share, score)`` sees only the windows. A mapping gives one
-    predictor per variant id (used by the constant baseline).
+    predictor per variant id (used by the constant baseline). Without ``sets``, the sets
+    of ``root``'s ``build.json`` are scored (set A when ``root`` is not given); a set is
+    read from ``root``, or from its variant's folder (``val_root``) when ``root`` is None.
     """
     rows = []
-    for variant, split in sets if sets is not None else frozen_sets(root):
+    for variant, split in sets if sets is not None else frozen_sets(root or VAL_ROOT):
         valset = load_val(variant, split, root=root)
         function = predict[variant] if isinstance(predict, Mapping) else predict
         share_pred, score_pred = function(valset.X)
@@ -362,15 +377,16 @@ def evaluate_by_station(
     predict: Predictor | Mapping[str, Predictor],
     *,
     sets: Sequence[tuple[str, str]] | None = None,
-    root: Path = VAL_ROOT,
+    root: Path | None = None,
 ) -> pd.DataFrame:
     """Scores per station inside every frozen set: one row per (variant, split, station).
 
     Shows how much of a set's score rests on each background station; there is no
-    interval here because a station's windows often come from very few days.
+    interval here because a station's windows often come from very few days. Sets are
+    found as in ``evaluate``.
     """
     rows = []
-    for variant, split in sets if sets is not None else frozen_sets(root):
+    for variant, split in sets if sets is not None else frozen_sets(root or VAL_ROOT):
         valset = load_val(variant, split, root=root)
         function = predict[variant] if isinstance(predict, Mapping) else predict
         share_pred, score_pred = function(valset.X)
@@ -455,20 +471,29 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m vnoise.eval")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("build", help="build and freeze the validation sets")
+    sub.add_parser("build-b", help="build and freeze the set-B validation sets (val-b)")
     summary = sub.add_parser("summary", help="describe the frozen sets")
     summary.add_argument("--generate", type=int, default=0, help="describe N fresh train windows")
     baselines = sub.add_parser("baselines", help="score both baselines on every frozen set")
     baselines.add_argument("--report", type=Path, default=None)
+    baselines.add_argument("--report-b", type=Path, default=None, help="set-B report")
     args = parser.parse_args(argv)
 
-    if args.command == "build":
-        record = build_val_sets()
+    if args.command in ("build", "build-b"):
+        root = VAL_ROOT if args.command == "build" else VAL_B_ROOT
+        if args.command == "build":
+            record = build_val_sets()
+        else:
+            if (VAL_B_ROOT / MANIFEST).exists():
+                print(f"set B is already frozen ({VAL_B_ROOT / MANIFEST}); refusing to overwrite")
+                return 1
+            record = build_val_sets(registry.list_variants_b(), root=VAL_B_ROOT)
         for entry in record["sets"]:
             print(
                 f"{entry['file']}: n={entry['n']} seed={entry['seed']} "
                 f"zero_fraction={entry['zero_fraction']:.3f} mean_share={entry['mean_share']:.3f}"
             )
-        print(f"commit {record['git_commit']}; manifest {VAL_ROOT / MANIFEST}")
+        print(f"commit {record['git_commit']}; manifest {root / MANIFEST}")
         return 0
     if args.command == "summary":
         if args.generate:
@@ -482,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     from vnoise import baselines as baseline_module  # lazy: baselines imports this module
 
-    return baseline_module.main_report(args.report)
+    return baseline_module.main_report(args.report, args.report_b)
 
 
 if __name__ == "__main__":
