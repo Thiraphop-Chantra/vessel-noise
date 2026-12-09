@@ -240,7 +240,7 @@ def make_batch(
         observed[i] &= ~drop
         target, prior = 0.0, ""
         if rng.random() >= spec.energy.zero_prob:
-            reference, window.info = _passage(rng, spec, pools.references, observed[i])
+            reference, window.info = _addition(rng, spec, pools, observed[i], background[i])
             target, prior = _share_target(rng, spec.energy)
             bg_energy = background[i][observed[i]].sum()
             ref_energy = reference[observed[i]].sum()
@@ -315,3 +315,27 @@ def make_batch(
         added=added if components else None,
         mixture=mixture if components else None,
     )
+
+
+def _addition(
+    rng: np.random.Generator,
+    variant: Variant,
+    pools: Sources,
+    observed: np.ndarray,
+    background: np.ndarray,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """The unscaled passage of one window: ``_passage``, plus, when its channel is the
+    background-relative channel of set B (DECISIONS D-102, D-026), the gains that need the
+    window's measured background. For every other channel the result of ``_passage`` is
+    returned as it is, with the same draws, so set A is unchanged.
+
+    ``background`` is the window's linear background ``[15, 25]``; only the cells in
+    ``observed`` enter its spectrum. The relative gains multiply the whole reference (the
+    passage and its own ambient, F-11, F-28) before ``make_batch`` scales it to the share.
+    """
+    reference, info = _passage(rng, variant, pools.references, observed)
+    if info["channel"] != "relative":
+        return reference, info
+    segments = pools.references.segments[info["clip_id"]]
+    gains = channel.relative_channel_gains_db(rng, variant.channel, background, observed, segments)
+    return reference * 10.0 ** (gains / 10.0), info

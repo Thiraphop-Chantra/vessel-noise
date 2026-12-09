@@ -71,4 +71,90 @@ def channel_gains_db(rng: np.random.Generator, mode: str, params: Channel) -> np
         end = _wide_shape(rng, params.wide)
         fraction = np.arange(WINDOW_MINUTES)[:, None] / (WINDOW_MINUTES - 1)
         return start[None, :] + fraction * params.wide.drift_fraction * (end - start)[None, :]
+    if mode == "relative":  # set B: its gains need the window's background (see below)
+        return np.zeros((WINDOW_MINUTES, BAND_CENTRES_HZ.size))
     raise ValueError(f"unknown channel mode {mode!r}")
+
+
+# --- set B: the background-relative channel (DECISIONS D-101, D-102, D-026) -------------------
+#
+# Hypothesis H-R of D-102: the relative acoustic channel of F-12 moves the spectral shape of
+# the whole reference (passage and its own ambient) toward the shape of the real background
+# it is mixed into. ``channel_gains_db`` above returns no gain for this mode and draws
+# nothing; ``vnoise.sim.core._addition`` applies ``relative_channel_gains_db`` to the
+# reference once the passage is built, because only there is the window's background known.
+
+MINUTE_SEGMENTS = 30  # F-13: a minute is the linear mean of 30 two-second segments
+
+
+def _level_db(power: np.ndarray) -> np.ndarray:
+    """10 log10 of positive, finite powers; NaN where the power is not positive or finite."""
+    power = np.asarray(power, dtype=np.float64)
+    defined = np.isfinite(power) & (power > 0.0)
+    level = np.full(power.shape, np.nan)
+    level[defined] = 10.0 * np.log10(power[defined])
+    return level
+
+
+def background_spectrum_db(
+    background: np.ndarray, observed: np.ndarray, quantile: float
+) -> np.ndarray:
+    """L_bg: per band, the ``quantile`` of the window's linear background over its observed
+    minutes, in dB, shape ``[25]``; NaN for a band without an observed minute."""
+    values = np.where(np.asarray(observed, dtype=bool), background, np.nan)
+    power = np.full(values.shape[1], np.nan)
+    seen = np.isfinite(values).any(axis=0)
+    if seen.any():
+        power[seen] = np.nanquantile(values[:, seen], quantile, axis=0)
+    return _level_db(power)
+
+
+def ambient_spectrum_db(segments: np.ndarray, quantile: float) -> np.ndarray:
+    """L_amb: per band, the ``quantile`` of the clip's running one-minute means (every run of
+    ``MINUTE_SEGMENTS`` consecutive 2-second segments; the whole clip when it is shorter),
+    in dB, shape ``[25]``; NaN where that power is not positive."""
+    segments = np.asarray(segments, dtype=np.float64)
+    width = min(MINUTE_SEGMENTS, segments.shape[0])
+    windows = np.lib.stride_tricks.sliding_window_view(segments, width, axis=0)
+    return _level_db(np.quantile(windows.mean(axis=-1), quantile, axis=0))
+
+
+def relative_gains_db(
+    background_db: np.ndarray, ambient_db: np.ndarray, alpha: float, deviation_db: np.ndarray
+) -> np.ndarray:
+    """Per-band gains (dB, shape ``[25]``): alpha * (L_bg - L_amb) + deviation, minus its mean,
+    so the mean gain is 0 dB (F-12: the absolute gain is discarded). A band where L_bg or L_amb
+    is undefined takes the mean of the defined bands before the deviation is added."""
+    ratio = np.asarray(background_db, dtype=np.float64) - np.asarray(ambient_db, dtype=np.float64)
+    defined = np.isfinite(ratio)
+    fill = ratio[defined].mean() if defined.any() else 0.0
+    gains = alpha * np.where(defined, ratio, fill) + np.asarray(deviation_db, dtype=np.float64)
+    return gains - gains.mean()
+
+
+def relative_channel_gains_db(
+    rng: np.random.Generator,
+    params: Channel,
+    background: np.ndarray,
+    observed: np.ndarray,
+    segments: np.ndarray,
+) -> np.ndarray:
+    """Per-minute gains ``[15, 25]`` of the background-relative channel for one window.
+
+    ``background``: the window's linear background ``[15, 25]``; ``observed``: its observed
+    cells; ``segments``: the clip's 2-second band powers. Draws alpha uniformly from
+    ``params.relative.alpha``, then the mild deviation (tilt, then ripple), in that order.
+    The gain is the same in every minute.
+    """
+    relative = params.relative
+    if relative is None:
+        raise ValueError("the relative channel needs a set-B variant (channel.relative)")
+    alpha = float(rng.uniform(*relative.alpha))
+    deviation = _tilt_and_ripple(rng, params.mild.tilt_db_per_decade, params.mild.ripple_db)
+    gains = relative_gains_db(
+        background_spectrum_db(background, observed, relative.quantile),
+        ambient_spectrum_db(segments, relative.quantile),
+        alpha,
+        deviation,
+    )
+    return np.tile(gains, (WINDOW_MINUTES, 1))
