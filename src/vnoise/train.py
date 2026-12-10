@@ -3,29 +3,38 @@
 Command line (``./run python -m vnoise.train <command>``)::
 
     fit --config configs/models/gbdt-hgb.yaml --variant v6-mix --split train --seed 1 --out DIR
-    fit --config ... --split all --cid <cid>      # final version of a declared candidate
+    fit --config ... --variant v1-base v2-trajectory ... --out DIR   # equal-part mixture
+    fit --config ... --split all --cid <cid> [--lovo-table CSV]     # final version of a candidate
     evaluate DIR [DIR ...]                         # frozen validation sets -> DIR/scores.csv
     select --runs DIR [DIR ...]                    # candidate-pair rule of DECISIONS D-020
-    card <cid> --twin DIR                          # submission + candidates/<cid>/card.yaml
+    card <cid> --twin DIR [--twin-eval DIR]        # submission + candidates/<cid>/card.yaml
     report --round N --runs DIR [DIR ...] --baselines CSV --out reports/s2_r<N>.md
         [--stress-baselines CSV --selection CSV --c6-reference DIR --cids CID ...]
 
 Network configurations may name an input design (``inputs``, DECISIONS D-023; default
 ``standard``) and tree configurations a feature set (``features``; default
 ``vnoise.features.window_features``); both are kept in ``run.json`` and read back by
-``vnoise.predict``. The stress battery of round 2 lives in ``vnoise.train_stress``.
+``vnoise.predict``. The stress battery of round 2 lives in ``vnoise.train_stress``; the
+leave-one-variant-out table and the shrink of round 3 (DECISIONS D-030) in
+``vnoise.train_lovo``.
 
 Training data: every window is simulated on the fly by ``vnoise.sim.make_batch`` from
-the split named on the command line. ``train`` (training backgrounds and hulls) is
-used by every model whose validation scores are reported; ``all`` only by the final
-version of a declared candidate, after its validation (FACTS F-27, DECISIONS D-010).
-The frozen validation sets of ``vnoise.eval`` only score finished models; the monitor
-windows of a network run are fresh windows of the held-out splits, logged and never
-used to choose anything automatically.
+the split named on the command line, from one frozen variant of either set
+(``configs/variants`` or ``configs/variants-b``) or from several in equal parts. ``train``
+(training backgrounds and hulls) is used by every model whose validation scores are
+reported; ``all`` only by the final version of a declared candidate, after its validation
+(FACTS F-27, DECISIONS D-010). The frozen validation sets of ``vnoise.eval`` only score
+finished models; the monitor windows of a network run are fresh windows of the held-out
+splits, logged and never used to choose anything automatically. ``run.json`` records the
+mean share of the windows a model was trained on (``train_mean_share``), the prior mean of
+the shrink of DECISIONS D-103.
 
 A final version (``--cid``) refuses to train unless ``chain/DECISIONS.md`` at HEAD
 holds exactly one entry naming the candidate and ``src/``, ``configs/`` and the
-decision file have no uncommitted change (SPEC AC5); the commit is recorded.
+decision file have no uncommitted change (SPEC AC5); the commit is recorded. With
+``--lovo-table`` (candidates built after the plan change), the committed
+leave-one-variant-out table fixes lambda and the run records the shrink in ``run.json``,
+which ``vnoise.predict`` applies.
 """
 
 from __future__ import annotations
@@ -41,7 +50,7 @@ import subprocess
 import sys
 import time
 from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import partial
@@ -64,7 +73,7 @@ from vnoise.features import (
 from vnoise.io.checksums import file_digest, write_manifest
 from vnoise.io.paths import CANDIDATES, ROOT
 from vnoise.predict import ARTIFACTS, RUN_RECORD, load_predictor, predict_candidate, read_record
-from vnoise.sim import make_batch
+from vnoise.sim import Batch, make_batch
 from vnoise.sim import variants as registry
 
 TRAIN_SPLITS = ("train", "all")
@@ -73,6 +82,12 @@ MANIFEST = "MANIFEST.sha256"
 CALIBRATION_SPLIT = (
     "data/processed/val (frozen validation sets of vnoise.eval; used only to score and "
     "choose between declared models; no calibration parameter is fitted)"
+)
+CALIBRATION_SPLIT_SHRINK = (
+    "data/processed/val and data/processed/val-b (frozen validation sets of vnoise.eval): "
+    "lambda of the shrink comes from the leave-one-variant-out table on these sets named in "
+    "'calibration'; prior_mean is the mean share of the candidate's own training windows "
+    "(DECISIONS D-103, D-030)"
 )
 HARDWARE_NOTE = "MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)"
 
@@ -140,6 +155,79 @@ def chunk_seed(config: dict[str, Any], seed: int, chunk: int) -> int:
     """Seed of chunk ``chunk`` of a run with seed ``seed``: base + stride x seed + chunk."""
     data = config["data"]
     return int(data["seed_base"]) + int(data["seed_stride"]) * int(seed) + int(chunk)
+
+
+# --- training variants: one, or several in equal parts ---------------------------------------
+
+
+def known_variants() -> list[str]:
+    """Every frozen variant id: set A (``configs/variants``), then set B
+    (``configs/variants-b``)."""
+    return [*registry.list_variants(), *registry.list_variants_b()]
+
+
+def variant_tuple(variant: str | Sequence[str]) -> tuple[str, ...]:
+    """The training variants of a run: one id, or several ids mixed in equal parts."""
+    ids = (variant,) if isinstance(variant, str) else tuple(str(v) for v in variant)
+    if not ids:
+        raise ValueError("name at least one training variant")
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"a training variant is named twice: {list(ids)}")
+    return ids
+
+
+def variant_label(variant: str | Sequence[str]) -> str:
+    """The id of a single variant, or the ids of a mixture joined by '+'."""
+    return "+".join(variant_tuple(variant))
+
+
+def mixture_counts(n: int, k: int) -> list[int]:
+    """Windows per variant when ``n`` windows are shared by ``k`` variants as evenly as
+    possible; the first ``n mod k`` variants get one window more."""
+    base, extra = divmod(int(n), int(k))
+    return [base + (1 if i < extra else 0) for i in range(int(k))]
+
+
+def make_mixture(
+    variant: str | Sequence[str],
+    n: int,
+    split: str,
+    seed: int,
+    *,
+    components: bool = False,
+    make: Callable[..., Any] = make_batch,
+) -> Any:
+    """``n`` simulated windows of one variant, or of several in equal parts, in the order named.
+
+    A single variant gives exactly ``make(variant, n, split, seed)``, so a single-variant run
+    sees the same windows as before mixtures existed. Every part of a mixture uses the same
+    seed; the simulator's window generators also depend on the variant id
+    (``vnoise.sim.core.window_rng``), so the parts are independent draws.
+    """
+    ids = variant_tuple(variant)
+    if len(ids) == 1:
+        return make(ids[0], n, split, seed, components=components)
+    parts = [
+        make(v, m, split, seed, components=components)
+        for v, m in zip(ids, mixture_counts(n, len(ids)), strict=True)
+        if m > 0
+    ]
+    if not parts:
+        return make(ids[0], 0, split, seed, components=components)
+
+    def joined(name: str) -> np.ndarray | None:
+        values = [getattr(part, name) for part in parts]
+        return None if any(value is None for value in values) else np.concatenate(values)
+
+    return Batch(
+        X=np.concatenate([part.X for part in parts]),
+        y_share=np.concatenate([part.y_share for part in parts]),
+        y_added=np.concatenate([part.y_added for part in parts]),
+        meta=pd.concat([part.meta for part in parts], ignore_index=True),
+        background=joined("background"),
+        added=joined("added"),
+        mixture=joined("mixture"),
+    )
 
 
 def _peak_rss_mb() -> float:
@@ -225,7 +313,7 @@ def require_declared(cid: str) -> tuple[str, str]:
 
 def fit_gbdt(
     config: dict[str, Any],
-    variant: str,
+    variant: str | Sequence[str],
     split: str,
     seed: int,
     out_dir: Path,
@@ -241,7 +329,7 @@ def fit_gbdt(
     features, targets = [], []
     for chunk in range(math.ceil(total / size)):
         n = min(size, total - chunk * size)
-        batch = make(variant, n, split, chunk_seed(config, seed, chunk))
+        batch = make_mixture(variant, n, split, chunk_seed(config, seed, chunk), make=make)
         features.append(feature_set.function(batch.X))
         targets.append(np.asarray(batch.y_share, dtype=np.float64))
         log(f"chunk {chunk}: {n} windows simulated and summarised")
@@ -258,6 +346,7 @@ def fit_gbdt(
         "n_iter": model.n_iter,
         "train_rmse": ev.rmse(y, fitted),
         "train_mean_target": float(y.mean()),
+        "train_mean_share": float(y.mean()),
     }
 
 
@@ -281,10 +370,11 @@ def nn_chunk_from_batch(batch: Any, inputs: str = "standard") -> dict[str, np.nd
 
 
 def make_nn_chunk(
-    variant: str, split: str, seed: int, n: int, inputs: str = "standard"
+    variant: str | Sequence[str], split: str, seed: int, n: int, inputs: str = "standard"
 ) -> dict[str, np.ndarray]:
-    """One chunk of simulated training windows turned into network inputs and targets."""
-    return nn_chunk_from_batch(make_batch(variant, n, split, seed, components=True), inputs)
+    """One chunk of simulated training windows (one variant, or several in equal parts)
+    turned into network inputs and targets."""
+    return nn_chunk_from_batch(make_mixture(variant, n, split, seed, components=True), inputs)
 
 
 class ChunkStream:
@@ -299,7 +389,7 @@ class ChunkStream:
 
     def __init__(
         self,
-        variant: str,
+        variant: str | Sequence[str],
         split: str,
         seeds: Iterator[int],
         n: int,
@@ -351,20 +441,24 @@ def lr_factor(step: int, total: int, warmup_fraction: float, final_fraction: flo
 
 
 def monitor_sets(
-    config: dict[str, Any], variant: str, *, make: Callable[..., Any] = make_batch
+    config: dict[str, Any],
+    variant: str | Sequence[str],
+    *,
+    make: Callable[..., Any] = make_batch,
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """Fresh windows of the run's variant from the held-out splits, for the training log."""
+    """Fresh windows of the run's variant(s) from the held-out splits, for the training log."""
     monitor = config["monitor"]
     sets = {}
     for split in ev.VAL_SPLITS:
-        batch = make(variant, int(monitor["windows"]), split, int(monitor["seed"]))
+        batch = make_mixture(variant, int(monitor["windows"]), split, int(monitor["seed"]),
+                             make=make)  # fmt: skip
         sets[split] = (batch.X, np.asarray(batch.y_share))
     return sets
 
 
 def fit_nn(
     config: dict[str, Any],
-    variant: str,
+    variant: str | Sequence[str],
     split: str,
     seed: int,
     out_dir: Path,
@@ -418,11 +512,14 @@ def fit_nn(
     step, start = 0, time.perf_counter()
     running: dict[str, float] = {}
     history: list[dict[str, Any]] = []
+    share_sum, share_count = 0.0, 0  # mean share of the windows actually trained on
     try:
         for chunk in stream:
             order = rng.permutation(len(chunk["y_share"]))
             for first in range(0, len(order) - batch_size + 1, batch_size):
                 rows = order[first : first + batch_size]
+                share_sum += float(chunk["y_share"][rows].astype(np.float64).sum())
+                share_count += len(rows)
                 t = {key: torch.from_numpy(value[rows]).to(device) for key, value in chunk.items()}
                 share, fraction, logit = model(t["cells"], t["side"], t["mask"], t["weights"])
                 loss, parts = network.loss_terms(
@@ -472,7 +569,13 @@ def fit_nn(
         stream.close()
     seconds = time.perf_counter() - start
     model = model.to("cpu")
-    extra = {"variant": variant, "split": split, "seed": seed, "inputs": design.name}
+    extra = {
+        "variant": variant_label(variant),
+        "variants": list(variant_tuple(variant)),
+        "split": split,
+        "seed": seed,
+        "inputs": design.name,
+    }
     network.save(model, out_dir / "model.pt", extra=extra)
     return {
         "model_file": "model.pt",
@@ -482,15 +585,69 @@ def fit_nn(
         "train_seconds": round(seconds, 1),
         "windows_per_s": round(steps * batch_size / seconds, 1),
         "monitor_history": history,
+        "train_mean_share": share_sum / share_count if share_count else float("nan"),
     }
+
+
+def nn_training_mean_share(
+    record: dict[str, Any], *, make: Callable[..., Any] = make_batch
+) -> float:
+    """Mean share of the windows a finished network run trained on, rebuilt from its record.
+
+    Replays the run's chunk seeds and batch order (``fit_nn``) without training, for runs
+    written before ``train_mean_share`` was recorded. The value equals what ``fit_nn``
+    records for the same run.
+    """
+    config = record["config"]
+    seed, split = int(record["seed"]), str(record["split"])
+    variants = record.get("variants") or [record["variant"]]
+    steps, batch_size = int(config["train"]["steps"]), int(config["train"]["batch"])
+    n = int(config["data"]["chunk"])
+    if n < batch_size or steps < 1:
+        raise ValueError("a chunk must hold at least one batch and the run at least one step")
+    rng = np.random.default_rng([seed, 7919])
+    total, used, step = 0.0, 0, 0
+    for chunk in count():
+        y = np.asarray(
+            make_mixture(variants, n, split, chunk_seed(config, seed, chunk), make=make).y_share,
+            dtype=np.float32,
+        )
+        order = rng.permutation(len(y))
+        for first in range(0, len(order) - batch_size + 1, batch_size):
+            rows = order[first : first + batch_size]
+            total += float(y[rows].astype(np.float64).sum())
+            used += len(rows)
+            step += 1
+            if step >= steps:
+                return total / used
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 # --- one run ------------------------------------------------------------------------------------
 
 
+def committed_table(path: str | Path) -> tuple[Path, str]:
+    """``(path, repository-relative path)`` of a leave-one-variant-out table that is tracked by
+    git and has no uncommitted change; anything else is refused."""
+    table = Path(path)
+    if not table.is_file():
+        raise FileNotFoundError(f"no table at {table}")
+    rel = _rel(table)
+    try:
+        tracked = _git("ls-files", "--", rel)
+    except (OSError, subprocess.CalledProcessError):
+        tracked = ""
+    if not tracked:
+        raise RuntimeError(f"commit the table first (git add -f {rel}); it is not tracked")
+    dirty = git_dirty(rel)
+    if dirty:
+        raise RuntimeError(f"commit the table first; uncommitted change:\n{dirty}")
+    return table, rel
+
+
 def fit(
     config_path: str | Path,
-    variant: str,
+    variant: str | Sequence[str],
     split: str,
     seed: int,
     *,
@@ -498,19 +655,28 @@ def fit(
     cid: str | None = None,
     steps: int | None = None,
     device: str = "cpu",
+    lovo_table: str | Path | None = None,
 ) -> Path:
     """Train one model and write its directory: weights, ``run.json``, log and manifest."""
     config = load_config(config_path)
-    if variant not in registry.list_variants():
-        raise ValueError(
-            f"unknown variant {variant!r}; frozen variants: {registry.list_variants()}"
-        )
+    variants = variant_tuple(variant)
+    unknown = [v for v in variants if v not in known_variants()]
+    if unknown:
+        raise ValueError(f"unknown variant {unknown}; frozen variants: {known_variants()}")
     if split not in TRAIN_SPLITS:
         raise ValueError(f"training split must be one of {TRAIN_SPLITS}, got {split!r}")
     if steps is not None:
         if config["family"] != "nn":
             raise ValueError("--steps applies to network runs only")
         config["train"]["steps"] = int(steps)
+    if lovo_table is not None and cid is None:
+        raise ValueError("--lovo-table applies to the final version of a declared candidate")
+    shrink_lambda, table, table_rel = None, None, None
+    if lovo_table is not None:
+        from vnoise.train_lovo import lambda_from_table
+
+        table, table_rel = committed_table(lovo_table)
+        shrink_lambda = lambda_from_table(table)
     decision, head = None, git_head()
     if cid is not None:
         decision, head = require_declared(cid)
@@ -530,8 +696,13 @@ def fit(
         "config_path": _rel(config_path),
         "config_sha256": file_digest(Path(config_path)),
         "config": config,
-        "variant": variant,
-        "variant_sha256": registry.config_sha256(variant),
+        "variant": variant_label(variants),
+        "variants": list(variants),
+        "variant_sha256": (
+            registry.config_sha256(variants[0])
+            if len(variants) == 1
+            else {v: registry.config_sha256(v) for v in variants}
+        ),
         "split": split,
         "seed": int(seed),
         "cid": cid,
@@ -545,13 +716,28 @@ def fit(
         "cpu_count": os.cpu_count(),
         "versions": _versions(),
     }
-    log(f"fit {config['name']} on {variant}/{split} seed {seed} -> {_rel(out_dir)}")
+    label = variant_label(variants)
+    log(f"fit {config['name']} on {label}/{split} seed {seed} -> {_rel(out_dir)}")
     start = time.perf_counter()
     if config["family"] == "gbdt":
-        result = fit_gbdt(config, variant, split, seed, out_dir, log)
+        result = fit_gbdt(config, variants, split, seed, out_dir, log)
     else:
-        result = fit_nn(config, variant, split, seed, out_dir, log, device=device)
+        result = fit_nn(config, variants, split, seed, out_dir, log, device=device)
     record.update(result)
+    if table is not None and shrink_lambda is not None:
+        from vnoise.train_lovo import METHOD_DECISION
+
+        record["calibration"] = {
+            "lambda": float(shrink_lambda),
+            "prior_mean": float(record["train_mean_share"]),
+            "table_path": table_rel,
+            "table_sha256": file_digest(table),
+            "rule": METHOD_DECISION,
+        }
+        log(
+            f"shrink: lambda {shrink_lambda:.1f} from {table_rel}; prior mean "
+            f"{record['train_mean_share']:.6f}"
+        )
     model_path = out_dir / record["model_file"]
     record.update(
         {
@@ -676,15 +862,51 @@ def select_pair(
 # --- candidate card ------------------------------------------------------------------------------
 
 
+def _shrunk_twin_scores(
+    twin_eval: str | Path, lam: float
+) -> tuple[dict[str, dict[str, Any]], dict[str, float]]:
+    """Per-set scores of the twin's shrunk share at ``lam`` (``vnoise.train_lovo`` evaluation
+    folder: ``scores_lambda.csv`` for 1 - RMSE and its interval, ``scores16.csv`` for AUC)."""
+    grid = pd.read_csv(Path(twin_eval) / "scores_lambda.csv")
+    raw = pd.read_csv(Path(twin_eval) / "scores16.csv")
+    chosen = [r for r in grid.to_dict("records") if abs(float(r["lambda"]) - lam) < 1e-9]
+    if len(chosen) != len(raw):
+        raise RuntimeError(f"{twin_eval}: lambda {lam} is not on the evaluated grid for every set")
+    auc = {(r["variant"], r["split"]): float(r["auc"]) for r in raw.to_dict("records")}
+    sets = {
+        f"{row['variant']}/{row['split']}": {
+            "one_minus_rmse": round(float(row["one_minus_rmse"]), 4),
+            "ci95": [round(float(row["ci_low"]), 4), round(float(row["ci_high"]), 4)],
+            "auc": round(auc[(row["variant"], row["split"])], 3),
+        }
+        for row in chosen
+    }
+    set_b = set(registry.list_variants_b())
+    in_b = [float(r["one_minus_rmse"]) for r in chosen if r["variant"] in set_b]
+    in_a = [float(r["one_minus_rmse"]) for r in chosen if r["variant"] not in set_b]
+    means = {
+        "set_a": float(np.mean(in_a)) if in_a else float("nan"),
+        "set_b": float(np.mean(in_b)) if in_b else float("nan"),
+    }
+    return sets, means
+
+
 def write_card(
     cid: str,
     twin_dir: str | Path,
     *,
+    twin_eval: str | Path | None = None,
     artifacts: Path = ARTIFACTS,
     candidates: Path = CANDIDATES,
     predict: Callable[..., dict[str, Any]] = predict_candidate,
 ) -> dict[str, Any]:
-    """Write the candidate's submission (through ``vnoise.predict``) and its ``card.yaml``."""
+    """Write the candidate's submission (through ``vnoise.predict``) and its ``card.yaml``.
+
+    A final version that records a shrink (``calibration`` in ``run.json``, candidates built
+    after the plan change) needs ``twin_eval``, the twin's evaluation folder written by
+    ``vnoise.train_lovo evaluate``: its scores are reported at the candidate's lambda, with the
+    twin's own prior mean.
+    """
     final_dir = Path(artifacts) / cid
     record = read_record(final_dir)
     twin = read_record(twin_dir)
@@ -694,25 +916,54 @@ def write_card(
     differs = [key for key in same if record[key] != twin[key]]
     if differs or twin["split"] != "train":
         raise RuntimeError(f"the twin must be the same recipe on split train; differs in {differs}")
+    calibration = record.get("calibration")
+    if calibration is not None and twin_eval is None:
+        raise RuntimeError(f"{cid} records a shrink; give the twin's evaluation folder")
     inference = predict(cid, artifacts=artifacts, candidates=candidates)
-    scores = load_scores(twin_dir)
-    sets = {
-        f"{row['variant']}/{row['split']}": {
-            "one_minus_rmse": round(float(row["one_minus_rmse"]), 4),
-            "ci95": [round(float(row["ci_low"]), 4), round(float(row["ci_high"]), 4)],
-            "auc": round(float(row["auc"]), 3),
+    if calibration is None:
+        scores = load_scores(twin_dir)
+        sets = {
+            f"{row['variant']}/{row['split']}": {
+                "one_minus_rmse": round(float(row["one_minus_rmse"]), 4),
+                "ci95": [round(float(row["ci_low"]), 4), round(float(row["ci_high"]), 4)],
+                "auc": round(float(row["auc"]), 3),
+            }
+            for row in scores.to_dict("records")
         }
-        for row in scores.to_dict("records")
-    }
+        val_scores: dict[str, Any] = {
+            "source": "twin: the same recipe and seed trained on split train",
+            "twin_run": twin["run_id"],
+            "mean_one_minus_rmse": round(float(np.mean(scores["one_minus_rmse"].to_numpy())), 4),
+            "sets": sets,
+        }
+    else:
+        assert twin_eval is not None
+        lam = float(calibration["lambda"])
+        sets, means = _shrunk_twin_scores(twin_eval, lam)
+        evaluation = json.loads((Path(twin_eval) / "evaluation.json").read_text())
+        val_scores = {
+            "source": (
+                "twin: the same recipe and seed trained on split train; its share shrunk with "
+                "the candidate's lambda towards the twin's own prior mean (exported share = "
+                "prior_mean + lambda x (prediction - prior_mean)); AUC of the unshrunk score"
+            ),
+            "twin_run": twin["run_id"],
+            "twin_prior_mean": round(float(evaluation["prior_mean"]), 6),
+            "lambda": lam,
+            "mean_one_minus_rmse_set_a": round(means["set_a"], 4),
+            "mean_one_minus_rmse_set_b": round(means["set_b"], 4),
+            "sets": sets,
+        }
     weights = [
         {"path": _rel(final_dir / record["model_file"]), "sha256": record["model_sha256"],
          "bytes": record["model_bytes"]}
     ]  # fmt: skip
+    variant_ids = list(record.get("variants") or [record["variant"]])
     card = {
         "cid": cid,
         "created_utc": _now(),
         "git_commit": git_head(),
-        "variant_ids": [record["variant"]],
+        "variant_ids": variant_ids,
         "family": record["config_name"],
         "seeds": [record["seed"]],
         "train_data": (
@@ -727,13 +978,8 @@ def write_card(
                 else ""
             )
         ),
-        "val_scores": {
-            "source": "twin: the same recipe and seed trained on split train",
-            "twin_run": twin["run_id"],
-            "mean_one_minus_rmse": round(float(np.mean(scores["one_minus_rmse"].to_numpy())), 4),
-            "sets": sets,
-        },
-        "calibration_split": CALIBRATION_SPLIT,
+        "val_scores": val_scores,
+        "calibration_split": CALIBRATION_SPLIT if calibration is None else CALIBRATION_SPLIT_SHRINK,
         "infer_cmd": f"./run python -m vnoise.predict {cid}",
         "submission_sha256": inference["sha256"],
         "decision": record["decision"],
@@ -761,6 +1007,14 @@ def write_card(
         },
         "versions": record["versions"],
     }
+    if calibration is not None:
+        card["calibration"] = {
+            "lambda": float(calibration["lambda"]),
+            "prior_mean": float(calibration["prior_mean"]),
+            "table_path": str(calibration["table_path"]),
+            "table_sha256": str(calibration["table_sha256"]),
+            "rule": str(calibration.get("rule", "")),
+        }
     target = Path(candidates) / cid / "card.yaml"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(yaml.safe_dump(card, sort_keys=False, allow_unicode=True))
@@ -775,13 +1029,21 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     fit_cmd = sub.add_parser("fit", help="train one model")
     fit_cmd.add_argument("--config", type=Path, required=True)
-    fit_cmd.add_argument("--variant", required=True)
+    fit_cmd.add_argument(
+        "--variant", nargs="+", required=True, help="one variant, or several mixed in equal parts"
+    )
     fit_cmd.add_argument("--split", default="train", choices=TRAIN_SPLITS)
     fit_cmd.add_argument("--seed", type=int, default=1)
     fit_cmd.add_argument("--out", type=Path, default=None)
     fit_cmd.add_argument("--cid", default=None, help="final version of a declared candidate")
     fit_cmd.add_argument("--steps", type=int, default=None, help="network steps (pilot runs)")
     fit_cmd.add_argument("--device", default="cpu")
+    fit_cmd.add_argument(
+        "--lovo-table",
+        type=Path,
+        default=None,
+        help="committed leave-one-variant-out table that fixes the shrink (with --cid)",
+    )
     evaluate_cmd = sub.add_parser("evaluate", help="score runs on the frozen validation sets")
     evaluate_cmd.add_argument("runs", nargs="+", type=Path)
     evaluate_cmd.add_argument("--out", type=Path, default=None, help="output folder (one run)")
@@ -820,11 +1082,18 @@ def main(argv: list[str] | None = None) -> int:
     card_cmd = sub.add_parser("card", help="write a candidate's submission and card")
     card_cmd.add_argument("cid")
     card_cmd.add_argument("--twin", type=Path, required=True)
+    card_cmd.add_argument(
+        "--twin-eval",
+        type=Path,
+        default=None,
+        help="twin's evaluation folder (vnoise.train_lovo evaluate); needed with a shrink",
+    )
     args = parser.parse_args(argv)
 
     if args.command == "fit":
-        out_dir = fit(args.config, args.variant, args.split, args.seed, out=args.out,
-                      cid=args.cid, steps=args.steps, device=args.device)  # fmt: skip
+        variant = args.variant[0] if len(args.variant) == 1 else args.variant
+        out_dir = fit(args.config, variant, args.split, args.seed, out=args.out, cid=args.cid,
+                      steps=args.steps, device=args.device, lovo_table=args.lovo_table)  # fmt: skip
         print(f"run written to {_rel(out_dir)}")
         return 0
     if args.command == "evaluate":
@@ -853,7 +1122,7 @@ def main(argv: list[str] | None = None) -> int:
                      c6_reference=args.c6_reference, cids=args.cids)  # fmt: skip
         print(f"report written to {_rel(args.out)}")
         return 0
-    card = write_card(args.cid, args.twin)
+    card = write_card(args.cid, args.twin, twin_eval=args.twin_eval)
     print(f"wrote candidates/{args.cid}/card.yaml: submission_sha256={card['submission_sha256']}")
     return 0
 

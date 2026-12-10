@@ -14,6 +14,13 @@ Inference runs on CPU in float32 with a fixed thread count and batch size, so a
 submission regenerates bit for bit from the saved weights (SPEC AC7,
 ``python -m vnoise.checks repro``).
 
+A model whose ``run.json`` records a ``calibration`` (candidates built after the plan
+change, DECISIONS D-103 and D-030) exports the shrunk share
+``prior_mean + lambda * (share - prior_mean)`` (``shrink``); ``lambda`` comes from our
+leave-one-variant-out table and ``prior_mean`` is the mean share of the model's own
+training windows, so nothing about the scored windows enters it. The score output is
+never shrunk.
+
 Command line: ``./run python -m vnoise.predict <cid> [--out PATH]``
 """
 
@@ -132,16 +139,49 @@ def _gbdt_predictor(model_dir: Path, record: dict[str, Any]) -> Callable[[np.nda
     return predict
 
 
+def shrink(share: Any, lam: float, prior_mean: float) -> np.ndarray:
+    """The exported share of DECISIONS D-103: ``prior_mean + lam * (share - prior_mean)``.
+
+    ``lam`` and ``prior_mean`` lie in [0, 1], so a share in [0, 1] stays there; the result
+    is clipped to [0, 1] against rounding all the same.
+    """
+    lam, prior_mean = float(lam), float(prior_mean)
+    if not (0.0 <= lam <= 1.0 and 0.0 <= prior_mean <= 1.0):
+        raise ValueError(f"lambda {lam} and prior mean {prior_mean} must lie in [0, 1]")
+    values = np.asarray(share, dtype=np.float64)
+    return np.clip(prior_mean + lam * (values - prior_mean), 0.0, 1.0)
+
+
+def _calibrated(
+    predict: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]], calibration: dict[str, Any]
+) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    lam, prior_mean = float(calibration["lambda"]), float(calibration["prior_mean"])
+    shrink(np.zeros(1), lam, prior_mean)  # refuse values outside [0, 1] when loading
+
+    def shrunk(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        share, score = predict(X)
+        return shrink(share, lam, prior_mean), score
+
+    return shrunk
+
+
 def load_predictor(model_dir: str | Path) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
-    """``predict(X) -> (share, score)`` of the model saved in ``model_dir``."""
+    """``predict(X) -> (share, score)`` of the model saved in ``model_dir``.
+
+    When the model's record holds a ``calibration``, the share is the shrunk one
+    (``shrink``); the score is the model's own.
+    """
     model_dir = Path(model_dir)
     record = read_record(model_dir)
     family = record["family"]
     if family == "nn":
-        return _nn_predictor(model_dir, record)
-    if family == "gbdt":
-        return _gbdt_predictor(model_dir, record)
-    raise ValueError(f"unknown model family {family!r} in {model_dir / RUN_RECORD}")
+        predictor = _nn_predictor(model_dir, record)
+    elif family == "gbdt":
+        predictor = _gbdt_predictor(model_dir, record)
+    else:
+        raise ValueError(f"unknown model family {family!r} in {model_dir / RUN_RECORD}")
+    calibration = record.get("calibration")
+    return predictor if not calibration else _calibrated(predictor, calibration)
 
 
 def predict_windows(model_dir: str | Path, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
