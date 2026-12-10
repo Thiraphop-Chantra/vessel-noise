@@ -1,0 +1,23 @@
+{
+  "family": "gbdt-hgb",
+  "table": "scratch/s2r3/lovo-gbdt-hgb.csv",
+  "rule": "D-030",
+  "held_out": [
+    "v7-relchan",
+    "v1-base",
+    "v2-trajectory",
+    "v3-channel",
+    "v4-prior",
+    "v5-data"
+  ],
+  "lambda_star": 1.0,
+  "criterion_b": {
+    "lambda": 1.0,
+    "mean_at_lambda": 0.8778296772623362,
+    "mean_at_zero": 0.6583429428317892,
+    "gain": 0.219486734430547,
+    "half_width": 0.004540813998425097,
+    "passes": true
+  },
+  "created_utc": "2026-12-10T09:43:22Z"
+}

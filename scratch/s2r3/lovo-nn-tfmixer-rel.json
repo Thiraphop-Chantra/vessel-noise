@@ -1,0 +1,23 @@
+{
+  "family": "nn-tfmixer-rel",
+  "table": "scratch/s2r3/lovo-nn-tfmixer-rel.csv",
+  "rule": "D-030",
+  "held_out": [
+    "v7-relchan",
+    "v1-base",
+    "v2-trajectory",
+    "v3-channel",
+    "v4-prior",
+    "v5-data"
+  ],
+  "lambda_star": 1.0,
+  "criterion_b": {
+    "lambda": 1.0,
+    "mean_at_lambda": 0.863133948647274,
+    "mean_at_zero": 0.6583972222435154,
+    "gain": 0.20473672640375862,
+    "half_width": 0.005279952640105168,
+    "passes": true
+  },
+  "created_utc": "2026-12-10T10:20:10Z"
+}
