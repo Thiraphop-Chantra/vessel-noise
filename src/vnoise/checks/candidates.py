@@ -8,7 +8,8 @@ Every ``candidates/<cid>/card.yaml``:
 
 Every candidate of stage S2 (a card from ``c01`` on) also:
 
-2. lists in ``variant_ids`` a non-empty subset of the frozen variants (``configs/variants``);
+2. lists in ``variant_ids`` a non-empty subset of the frozen variants (``configs/variants``
+   and, since plan change PC1, ``configs/variants-b``);
 3. is named (in backquotes) by exactly one ``chain/DECISIONS.md`` entry, which is the
    card's ``decision``; that entry's heading was committed strictly before the commit that
    first added the card, and is contained in the card's ``train_commit`` (the commit the
@@ -16,6 +17,17 @@ Every candidate of stage S2 (a card from ``c01`` on) also:
 4. points ``calibration_split`` at our frozen validation sets (``data/processed/val``);
 5. has the weights its card lists under ``artifacts/<cid>/`` with the recorded SHA-256;
 6. regenerates its submission from those weights within 1e-6 (``vnoise.checks.repro``).
+
+Every candidate built after plan change PC1 (a card from ``c05`` on; DECISIONS D-103, D-030)
+also:
+
+8. records the shrink in ``calibration`` (``lambda``, ``prior_mean``, ``table_path``,
+   ``table_sha256``): lambda is on the grid 0, 0.1, ..., 1.0 and equals lambda* recomputed
+   from the table file, which is committed, has the recorded SHA-256 and is contained in
+   ``train_commit``; the same calibration is in ``artifacts/<cid>/run.json``, whose prior
+   mean is the mean share of the final version's training windows;
+9. has a declaring DECISIONS entry that cites neither the scored file nor scores of the
+   leaderboard (SPEC AC5, version 2).
 
 Over all code under ``src/`` and all configuration under ``configs/``, and every card:
 
@@ -28,6 +40,7 @@ no training, calibration none) is exempt from 2 to 6 (DECISIONS D-020).
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -35,13 +48,15 @@ from typing import Any
 import yaml
 
 from vnoise.checks import CheckResult
-from vnoise.checks.s1 import GitLog, SubprocessGit, decision_entries
+from vnoise.checks.s1 import GitLog, SubprocessGit, decision_entries, forbidden_citations
 from vnoise.io.checksums import file_digest
 from vnoise.io.paths import CANDIDATES, ROOT
 
 DECISIONS_REL = "chain/DECISIONS.md"
 VAL_PREFIX = "data/processed/val"
 S0_CONSTANT = "c00-constant"
+FIRST_AFTER_PC1 = 5  # c05 onward: candidates built after plan change PC1 (D-103)
+CALIBRATION_KEYS = ("lambda", "prior_mean", "table_path", "table_sha256")
 _CID = re.compile(r"^c(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Every piece of code and configuration that could choose, fit or calibrate anything.
 SCANNED_GLOBS = (
@@ -96,12 +111,89 @@ def submission_problems(folder: Path, card: dict[str, Any]) -> list[str]:
     return problems
 
 
+def cid_number(cid: str) -> int:
+    """The number of a candidate id (``c05-...`` -> 5); -1 when the id is malformed."""
+    match = _CID.match(cid)
+    return int(match.group(1)) if match else -1
+
+
+def frozen_variants() -> list[str]:
+    """Set A (``configs/variants``) and set B (``configs/variants-b``) variant ids."""
+    from vnoise.sim import variants
+
+    return [*variants.list_variants(), *variants.list_variants_b()]
+
+
 def variant_problems(card: dict[str, Any], frozen: list[str]) -> list[str]:
     ids = card.get("variant_ids")
     if not isinstance(ids, list) or not ids:
         return ["variant_ids is empty"]
     unknown = sorted(set(map(str, ids)) - set(frozen))
-    return [f"variant_ids not in configs/variants: {unknown}"] if unknown else []
+    return (
+        [f"variant_ids not in configs/variants or configs/variants-b: {unknown}"] if unknown else []
+    )
+
+
+def shrink_problems(
+    card: dict[str, Any],
+    run_record: dict[str, Any] | None,
+    git: GitLog,
+    root: Path = ROOT,
+) -> list[str]:
+    """Problems with the shrink of a candidate built after plan change PC1 (item 8)."""
+    from vnoise.train_lovo import LAMBDA_GRID, lambda_from_table
+
+    calibration = card.get("calibration")
+    if not isinstance(calibration, dict):
+        return ["calibration (lambda, prior_mean, table_path, table_sha256) is missing"]
+    problems = [f"calibration lacks {key!r}" for key in CALIBRATION_KEYS if key not in calibration]
+    if problems:
+        return problems
+    lam, prior = float(calibration["lambda"]), float(calibration["prior_mean"])
+    if not any(abs(lam - grid) < 1e-9 for grid in LAMBDA_GRID):
+        problems.append(f"lambda {lam} is not on the grid {LAMBDA_GRID}")
+    if not 0.0 <= prior <= 1.0:
+        problems.append(f"prior_mean {prior} is outside [0, 1]")
+    table_rel = str(calibration["table_path"])
+    table = Path(root) / table_rel
+    if not table.is_file():
+        problems.append(f"table {table_rel} is missing")
+    elif file_digest(table) != calibration["table_sha256"]:
+        problems.append(f"table {table_rel} differs from the recorded SHA-256")
+    else:
+        expected = lambda_from_table(table)
+        if abs(expected - lam) > 1e-9:
+            problems.append(f"lambda {lam} is not lambda* {expected} of {table_rel}")
+    added = git.first_add(table_rel)
+    train_commit = str(card.get("train_commit") or "")
+    if added is None:
+        problems.append(f"table {table_rel} is not committed")
+    elif not train_commit or not git.is_ancestor(added, train_commit):
+        problems.append(f"table {table_rel} is not in train_commit {train_commit[:7] or '(none)'}")
+    recorded = (run_record or {}).get("calibration")
+    if not isinstance(recorded, dict):
+        problems.append("artifacts run.json records no calibration")
+    else:
+        for key in CALIBRATION_KEYS:
+            if str(recorded.get(key)) != str(calibration.get(key)):
+                problems.append(f"calibration {key} differs between card and run.json")
+        mean = (run_record or {}).get("train_mean_share")
+        if mean is None or abs(float(mean) - float(recorded.get("prior_mean", -1))) > 1e-12:
+            problems.append("prior_mean is not the mean share of the training windows")
+    return problems
+
+
+def citation_problems(decisions_text: str, entry: str | None) -> list[str]:
+    """Item 9: the declaring entry cites neither the scored file nor leaderboard scores."""
+    if entry is None:
+        return []
+    body = decision_entries(decisions_text).get(entry, "")
+    return [f"{entry} cites {phrase!r}" for phrase in forbidden_citations(body)]
+
+
+def read_run_record(cid: str, root: Path = ROOT) -> dict[str, Any] | None:
+    path = Path(root) / "artifacts" / cid / "run.json"
+    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def decision_problems(
@@ -174,12 +266,11 @@ def run(
     reproduce: Any = None,
 ) -> CheckResult:
     import vnoise.checks.repro as repro
-    from vnoise.sim import variants
 
     git = git or SubprocessGit(root)
     reproduce = reproduce or repro.reproduce
     decisions_text = (root / DECISIONS_REL).read_text(encoding="utf-8")
-    frozen = variants.list_variants()
+    frozen = frozen_variants()
     lines: list[str] = []
     problems_total = 0
     folders = sorted(path.parent for path in Path(candidates).glob("*/card.yaml"))
@@ -200,6 +291,9 @@ def run(
             card_rel = (folder / "card.yaml").resolve().relative_to(Path(root).resolve()).as_posix()
             found, entry = decision_problems(git, cid, card, decisions_text, card_rel)
             problems += found + calibration_problems(card) + weight_problems(card, root)
+            if cid_number(cid) >= FIRST_AFTER_PC1:
+                problems += shrink_problems(card, read_run_record(cid, root), git, root)
+                problems += citation_problems(decisions_text, entry)
             if not problems:
                 passed, summary = reproduce(cid, candidates=candidates)
                 if not passed:
