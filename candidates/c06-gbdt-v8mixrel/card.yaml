@@ -1,0 +1,158 @@
+cid: c06-gbdt-v8mixrel
+created_utc: '2026-12-10T10:32:00Z'
+git_commit: a1b0b30211b7b3b9b0a2955ae69b2c1e59070cbc
+variant_ids:
+- v8-mix-relchan
+family: gbdt-hgb
+seeds:
+- 1
+train_data: '300,000 windows simulated during training by vnoise.sim.make_batch(''v8-mix-relchan'',
+  split=''all'', seeds from configs/models/gbdt-hgb.yaml): released South African
+  backgrounds and VTUAD v1.3.2 vessel clips of the split (split all: every station
+  and every hull; FACTS F-27, final model after validation)'
+val_scores:
+  source: 'twin: the same recipe and seed trained on split train; its share shrunk
+    with the candidate''s lambda towards the twin''s own prior mean (exported share
+    = prior_mean + lambda x (prediction - prior_mean)); AUC of the unshrunk score'
+  twin_run: gbdt-v8-mix-relchan-train-s1
+  twin_prior_mean: 0.349559
+  lambda: 1.0
+  mean_one_minus_rmse_set_a: 0.8926
+  mean_one_minus_rmse_set_b: 0.8767
+  sets:
+    v1-base/period:
+      one_minus_rmse: 0.9056
+      ci95:
+      - 0.8937
+      - 0.9159
+      auc: 0.975
+    v1-base/station:
+      one_minus_rmse: 0.8885
+      ci95:
+      - 0.8724
+      - 0.9018
+      auc: 0.946
+    v2-trajectory/period:
+      one_minus_rmse: 0.8995
+      ci95:
+      - 0.8882
+      - 0.9105
+      auc: 0.968
+    v2-trajectory/station:
+      one_minus_rmse: 0.8821
+      ci95:
+      - 0.8708
+      - 0.8916
+      auc: 0.942
+    v3-channel/period:
+      one_minus_rmse: 0.9001
+      ci95:
+      - 0.8855
+      - 0.9127
+      auc: 0.969
+    v3-channel/station:
+      one_minus_rmse: 0.8894
+      ci95:
+      - 0.8746
+      - 0.902
+      auc: 0.946
+    v4-prior/period:
+      one_minus_rmse: 0.9196
+      ci95:
+      - 0.9065
+      - 0.9308
+      auc: 0.906
+    v4-prior/station:
+      one_minus_rmse: 0.879
+      ci95:
+      - 0.8648
+      - 0.8928
+      auc: 0.869
+    v5-data/period:
+      one_minus_rmse: 0.9008
+      ci95:
+      - 0.886
+      - 0.9141
+      auc: 0.966
+    v5-data/station:
+      one_minus_rmse: 0.8781
+      ci95:
+      - 0.8651
+      - 0.8909
+      auc: 0.939
+    v6-mix/period:
+      one_minus_rmse: 0.8959
+      ci95:
+      - 0.8836
+      - 0.9063
+      auc: 0.925
+    v6-mix/station:
+      one_minus_rmse: 0.873
+      ci95:
+      - 0.8563
+      - 0.8858
+      auc: 0.907
+    v7-relchan/period:
+      one_minus_rmse: 0.8779
+      ci95:
+      - 0.863
+      - 0.8916
+      auc: 0.954
+    v7-relchan/station:
+      one_minus_rmse: 0.8724
+      ci95:
+      - 0.8586
+      - 0.8853
+      auc: 0.923
+    v8-mix-relchan/period:
+      one_minus_rmse: 0.8865
+      ci95:
+      - 0.8724
+      - 0.8996
+      auc: 0.932
+    v8-mix-relchan/station:
+      one_minus_rmse: 0.8702
+      ci95:
+      - 0.8567
+      - 0.8828
+      auc: 0.914
+calibration_split: 'data/processed/val and data/processed/val-b (frozen validation
+  sets of vnoise.eval): lambda of the shrink comes from the leave-one-variant-out
+  table on these sets named in ''calibration''; prior_mean is the mean share of the
+  candidate''s own training windows (DECISIONS D-103, D-030)'
+infer_cmd: ./run python -m vnoise.predict c06-gbdt-v8mixrel
+submission_sha256: 5235dbccbf3f1c73885d923805ef0988c704cf01fdc3bbb241172a92877beac2
+decision: D-032
+train_commit: a1b0b30211b7b3b9b0a2955ae69b2c1e59070cbc
+trained_utc: '2026-12-10T10:29:59Z'
+config: configs/models/gbdt-hgb.yaml
+config_sha256: 41f0d1040600c5530cf266059b57a832673109e247f0920821062d189a4e5a2e
+weights:
+- path: artifacts/c06-gbdt-v8mixrel/model.joblib
+  sha256: 118acf75549403b3941cadc4e83d63ec262e838f8e889bebed18627504a0a357
+  bytes: 7726622
+training:
+  device: cpu
+  hardware: MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)
+  seconds: 106.2
+  windows: 300000
+  peak_rss_mb: 4357.1
+  nondeterminism: seeded (torch, numpy, simulator); training is not guaranteed bit-exact
+    across machines or thread counts; inference is (CPU, fixed threads and batch)
+inference:
+  device: cpu
+  seconds: 0.8
+  peak_rss_mb: 261.6
+  model_bytes: 7726622
+versions:
+  python: 3.13.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0
+calibration:
+  lambda: 1.0
+  prior_mean: 0.349867047555911
+  table_path: scratch/s2r3/lovo-gbdt-hgb.csv
+  table_sha256: 6475577c61b50a988ba3dcaf498da6ace688ddaf21bf374627e5473c3d797614
+  rule: D-030
