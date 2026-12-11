@@ -27,7 +27,11 @@ also:
    ``train_commit``; the same calibration is in ``artifacts/<cid>/run.json``, whose prior
    mean is the mean share of the final version's training windows;
 9. has a declaring DECISIONS entry that cites neither the scored file nor scores of the
-   leaderboard (SPEC AC5, version 2).
+   leaderboard (SPEC AC5, version 2), in English (``vnoise.checks.s1``) or in Thai
+   (``THAI_CITATIONS``);
+10. when its ``run.json`` is an ensemble (DECISIONS D-033): the member weights sum to 1, the
+    card lists the weights file of every member with the member's SHA-256, and the card's
+    member weights are those of ``run.json``.
 
 Over all code under ``src/`` and all configuration under ``configs/``, and every card:
 
@@ -67,6 +71,17 @@ SCANNED_GLOBS = (
     "candidates/*/card.yaml",
 )
 SCAN_EXEMPT = ("src/vnoise/checks/candidates.py",)
+# Thai phrases that cite scores of the leaderboard, other entrants or the scored file. The
+# patterns of ``vnoise.checks.s1`` (stage S1, not edited here) cover English wording only.
+THAI_CITATIONS = (
+    re.compile(r"(?i)คะแนน\s*(?:บน\s*|ของ\s*)?public"),
+    re.compile(r"คะแนนสาธารณะ"),
+    re.compile(r"กระดาน(?:อันดับ|คะแนน|ผู้นำ)"),
+    re.compile(r"ลีดเดอร์บอร์ด"),
+    re.compile(r"ผู้เข้าแข่งขัน"),
+    re.compile(r"(?i)ไฟล์\s*test"),
+)
+ENSEMBLE_FAMILY = "ensemble"
 LEDGER_PATTERNS = (
     re.compile(r"(?i)ledger"),
     re.compile(r"(?i)gate\s+verdicts"),
@@ -188,7 +203,38 @@ def citation_problems(decisions_text: str, entry: str | None) -> list[str]:
     if entry is None:
         return []
     body = decision_entries(decisions_text).get(entry, "")
-    return [f"{entry} cites {phrase!r}" for phrase in forbidden_citations(body)]
+    phrases = forbidden_citations(body)
+    phrases += [match.group(0) for pattern in THAI_CITATIONS for match in pattern.finditer(body)]
+    return [f"{entry} cites {phrase!r}" for phrase in phrases]
+
+
+def ensemble_problems(card: dict[str, Any], run_record: dict[str, Any] | None) -> list[str]:
+    """Item 10: an ensemble candidate's card and ``run.json`` name the same members."""
+    if not isinstance(run_record, dict) or run_record.get("family") != ENSEMBLE_FAMILY:
+        return []
+    members = run_record.get("members")
+    if not isinstance(members, list) or not members:
+        return ["ensemble run.json lists no member"]
+    problems = []
+    weights = [float(member.get("weight", 0.0)) for member in members]
+    if any(weight <= 0.0 for weight in weights) or abs(sum(weights) - 1.0) > 1e-9:
+        problems.append(f"ensemble member weights {weights} are not positive or do not sum to 1")
+    raw_listed = card.get("weights")
+    listed: list[Any] = raw_listed if isinstance(raw_listed, list) else []
+    digests = [str(entry.get("sha256")) for entry in listed if isinstance(entry, dict)]
+    for member in members:
+        if str(member.get("model_sha256")) not in digests:
+            problems.append(f"member {member.get('name')} is missing from the card's weights")
+    if len(listed) != len(members):
+        problems.append(f"the card lists {len(listed)} weights files for {len(members)} members")
+    raw_described = card.get("members")
+    described: list[Any] = raw_described if isinstance(raw_described, list) else []
+    card_weights = [
+        float(entry.get("weight", -1.0)) for entry in described if isinstance(entry, dict)
+    ]
+    if card_weights != weights:
+        problems.append("member weights differ between card and run.json")
+    return problems
 
 
 def read_run_record(cid: str, root: Path = ROOT) -> dict[str, Any] | None:
@@ -292,8 +338,10 @@ def run(
             found, entry = decision_problems(git, cid, card, decisions_text, card_rel)
             problems += found + calibration_problems(card) + weight_problems(card, root)
             if cid_number(cid) >= FIRST_AFTER_PC1:
-                problems += shrink_problems(card, read_run_record(cid, root), git, root)
+                run_record = read_run_record(cid, root)
+                problems += shrink_problems(card, run_record, git, root)
                 problems += citation_problems(decisions_text, entry)
+                problems += ensemble_problems(card, run_record)
             if not problems:
                 passed, summary = reproduce(cid, candidates=candidates)
                 if not passed:
