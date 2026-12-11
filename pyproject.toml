@@ -23,7 +23,7 @@ build-backend = "uv_build"
 # Point pyright (the LSP plugin) at this project's .venv so imports resolve.
 venvPath = "."
 venv = ".venv"
-extraPaths = ["src"]
+extraPaths = ["src", "writeup/code", "writeup/tex", "writeup/checks", "writeup/final"]
 pythonVersion = "3.13"
 
 [tool.ruff]

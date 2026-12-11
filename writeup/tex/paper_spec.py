@@ -161,8 +161,6 @@ NUMBERS: dict[str, Source] = {
     "s.pairs.same": T("9", 1, "same order", {"validation column": "v8-mix-relchan"}),
     "s.pairs.all": T("9", 1, "pairs", {"validation column": "v8-mix-relchan"}),
     # Explanations of the gap
-    "e.shuffle.lo": X("9", TWIN_AUC + r"([\d.]+) to [\d.]+" + PROBE + r"minute_shuffle\)"),
-    "e.shuffle.hi": X("9", TWIN_AUC + r"[\d.]+ to ([\d.]+)" + PROBE + r"minute_shuffle\)"),
     "e.jit.tree.lo": X("9", r"tree models to an AUC of ([\d.]+) to [\d.]+,"),
     "e.jit.tree.hi": X("9", r"tree models to an AUC of [\d.]+ to ([\d.]+),"),
     "e.jit.nn.lo": X("9", r"network models keep an AUC of ([\d.]+) to [\d.]+,"),
@@ -275,8 +273,8 @@ def table_timeline(sections: Mapping[str, Section]) -> TableText:
     table = sections["10"].tables[0]
     index = {name: table.headers.index(name) for name in table.headers}
     lines = [
-        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}"
-        r">{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{25mm}L@{}}",
+        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{24mm}"
+        r">{\raggedright\arraybackslash}p{43mm}>{\raggedright\arraybackslash}p{24mm}L@{}}",
         _rule("toprule"),
         r"Time (UTC) and its source & What happened & Commit and its time (UTC) & Detail\\",
         _rule("midrule"),
@@ -299,8 +297,32 @@ def table_timeline(sections: Mapping[str, Section]) -> TableText:
     return TableText(" | ".join(raw), "\n".join(lines) + "\n")
 
 
+def table_explanations(sections: Mapping[str, Section]) -> TableText:
+    """Table A2: the explanations of the gap that were checked (section 9, third table)."""
+    table = sections["9"].tables[2]
+    index = {name: table.headers.index(name) for name in table.headers}
+    lines = [
+        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{36mm}"
+        r">{\raggedright\arraybackslash}p{24mm}L@{}}",
+        _rule("toprule"),
+        r"Explanation & Status & Evidence\\",
+        _rule("midrule"),
+    ]
+    raw = []
+    for row in table.rows:
+        cells = [row[index[name]] for name in ("explanation", "status", "evidence", "values")]
+        raw.extend(cells)
+        evidence = tex(cells[2]) + (". " + tex(cells[3]) + "." if cells[3] else ".")
+        lines.append(" & ".join([tex(cells[0]), tex(cells[1]), evidence]) + r"\\")
+        lines.append(r"\addlinespace[1pt]")
+    lines[-1] = _rule("bottomrule")
+    lines.append(r"\end{tabularx}")
+    return TableText(" | ".join(raw), "\n".join(lines) + "\n")
+
+
 TABLES: dict[str, Callable[[Mapping[str, Section]], TableText]] = {
     "tab_design.tex": table_design,
     "tab_public.tex": table_public,
     "tab_timeline.tex": table_timeline,
+    "tab_explanations.tex": table_explanations,
 }

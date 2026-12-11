@@ -36,6 +36,8 @@ class Number:
     decimals: int
     percent: bool
     context: str  # the characters around it, for messages
+    start: int = -1  # offsets in the normalised text, when known
+    end: int = -1
 
 
 def normalise(text: str) -> str:
@@ -50,6 +52,11 @@ def _blank_whens(text: str) -> str:
 def whens(text: str) -> list[str]:
     """Date and time strings of a text, in order."""
     return WHEN.findall(normalise(text))
+
+
+def when_spans(text: str) -> list[tuple[int, int, str]]:
+    """``(start, end, string)`` of every date or time in the normalised text."""
+    return [(m.start(), m.end(), m.group(0)) for m in WHEN.finditer(normalise(text))]
 
 
 def _sign(text: str, start: int) -> int:
@@ -85,6 +92,8 @@ def numbers(text: str) -> list[Number]:
                 decimals=max(len(fraction) - 1, 0),
                 percent=bool(percent),
                 context=" ".join(cleaned[low:high].split()),
+                start=found.start(),
+                end=found.end(),
             )
         )
     return found_numbers
