@@ -1,0 +1,31 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{25mm}L@{}}
+\toprule
+Time (UTC) and its source & What happened & Commit and its time (UTC) & Detail\\
+\midrule
+\mbox{2026-12-08 15:39}\newline{\itshape log entry of the upload} & First public scores of uploaded candidates are known & \texttt{c92f298}\newline \mbox{2026-12-08T15:39:34Z} & c01-nn-v6mix public 0.650029874 (\mbox{15:39} UTC in the log); c02-nn-v4prior public 0.653424844 (no time in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-09 04:20}\newline{\itshape log entry of the upload} & Further public scores before the plan change & \texttt{04525fe}\newline \mbox{2026-12-09T08:58:14Z} & c03-nnrel-v6mix public 0.664866347 (\mbox{04:20} UTC in the log); c04-gbdt-v6mix public 0.686611885 (\mbox{04:20} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-09}\newline{\itshape date of the ledger line; the time of day was not recorded} & The user approves plan change PC1: one second set of simulator variants for one declared hypothesis (D-101, D-102) & \texttt{147bfa9}\newline \mbox{2026-12-09T16:20:45Z} & the commit holds the approved plan-change files\\
+\addlinespace[1pt]
+\mbox{2026-12-09 13:00}\newline{\itshape ledger line} & Question to the organisers about adding pre-declared variants after seeing public scores is posted on the discussion board & none & no answer was recorded in the ledger at the time of this snapshot\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:20:45Z}\newline{\itshape commit time} & Hypothesis of set B (a background-relative channel, D-102) committed with the plan-change files & \texttt{147bfa9}\newline \mbox{2026-12-09T16:20:45Z} & chain/DECISIONS.md gains D-101 to D-104\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:42:37Z}\newline{\itshape commit time} & Set-B variants v7-relchan and v8-mix-relchan declared (D-026 to D-029) & \texttt{33c5c78}\newline \mbox{2026-12-09T16:42:37Z} & chain/DECISIONS.md gains D-026 to D-029\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:43:00Z}\newline{\itshape commit time} & Variant files of set B added & \texttt{daa3684}\newline \mbox{2026-12-09T16:43:00Z} & configs/variants-b/v7-relchan.yaml, configs/variants-b/v8-mix-relchan.yaml\\
+\addlinespace[1pt]
+\mbox{2026-12-09T17:09:02Z}\newline{\itshape commit time} & Validation sets of set B built and frozen & \texttt{61bb33c}\newline \mbox{2026-12-09T17:09:02Z} & data/processed/val-b/MANIFEST.sha256\\
+\addlinespace[1pt]
+\mbox{2026-12-10}\newline{\itshape date of the ledger line} & Independent reviewer of stage S1b records PASS; all variants are frozen for good & \texttt{985cc31}\newline \mbox{2026-12-10T09:17:00Z} & the commit holds the review file and its ledger line\\
+\addlinespace[1pt]
+\mbox{2026-12-10T10:27:09Z}\newline{\itshape trained\_utc of the candidate card} & First candidate models trained on set-B variants & \texttt{a1b0b30}\newline \mbox{2026-12-10T10:27:06Z} & c05-gbdt-v7relchan trained \mbox{2026-12-10T10:27:09Z}; c06-gbdt-v8mixrel trained \mbox{2026-12-10T10:29:59Z}\\
+\addlinespace[1pt]
+\mbox{2026-12-10 11:05}\newline{\itshape log entry of the upload} & First uploads of candidates trained on set B & \texttt{e8bb2b1}\newline \mbox{2026-12-10T11:16:24Z} & c05-gbdt-v7relchan public 0.670460021 (\mbox{11:05} UTC in the log); c06-gbdt-v8mixrel public 0.672549878 (\mbox{11:05} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-11 08:56}\newline{\itshape log entry of the upload} & Uploads after the first set-B uploads & \texttt{aa0328d}\newline \mbox{2026-12-11T12:04:04Z} & c00-constant public 0.788895253 (\mbox{08:56} UTC in the log); c07-ens-nnrel-gbdt-v6mix public 0.679822677 (\mbox{08:56} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-11T10:12:21Z}\newline{\itshape commit time} & Held-out design of the write-up evidence declared and committed (D-036), before its model was trained & \texttt{c6b234a}\newline \mbox{2026-12-11T10:12:21Z} & chain/DECISIONS.md gains D-036\\
+\bottomrule
+\end{tabularx}

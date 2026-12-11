@@ -1,0 +1,22 @@
+{
+  "pdf": "writeup/final/paper.pdf",
+  "pdf_sha256": "d5f58c9aff0778a2214187faaa8a6a2d3305b5335eddf2e3a47fd0282df20e5b",
+  "pages": 9,
+  "tectonic": "Tectonic 0.17.0",
+  "source_date_epoch": "1796947200",
+  "results_md_sha256": "85fee46cf981d6002bfdde26e7f62971db08e9359cac2a31959e7383264e7121",
+  "sources": {
+    "writeup/tex/main.tex": "62cee60466c3b1fe2f53e9366cbb79955562cb85e2f4927c6a379f6fe59ed78c",
+    "writeup/tex/references.bib": "5dd05c982da11d05387662413c54db9d03deb70e7dbfbdc75c2ccc8a33609c8e",
+    "writeup/tex/literals_allowed.txt": "8d535f1d9fdd49aff1c1916852ad10f209fb4330ef487a31641c51352bbac8a6",
+    "writeup/tex/generated/numbers.tex": "4f28cb2badc046b194da903dfaf4ea367e30b938a35e9bbf6a8466ab1fdf4a60",
+    "writeup/tex/generated/tab_design.tex": "e497b1a3f824d32e89f3b94b5166e04a14ab90808c6869a4202e35a62ff373f0",
+    "writeup/tex/generated/tab_public.tex": "2621a00e4bfece5c0694744f31be839a1c6763413148b527d895613c7a793e94",
+    "writeup/tex/generated/tab_timeline.tex": "3a0175ed7377c40851fda94086e4dbb62156055a7dbad890258374061d6a2a73",
+    "writeup/tex/figures/fig_case_studies.pdf": "7dfaba755bebf8fc13f88c97c5599eb160200bffb3a03844365cafbed2322632",
+    "writeup/tex/figures/fig_controlled.pdf": "72f605880540b317a33b3140dc0b5994668fc98ba132ec854b4eb4e591944c27",
+    "writeup/tex/figures/fig_controls.pdf": "dd61e168aec08021bf17aee12136ab18523e9b2177ba5566bb25ab0777936d01",
+    "writeup/tex/figures/fig_interpretability.pdf": "d104f5e33cbf5aa5941a3db6c0a801ecd0e84cc79fbffb7761079473a07d0718",
+    "writeup/tex/figures/fig_site_map.pdf": "9468bc8b53874d7d6fbb94747809bec286ee3884941349e1575d2c24227bed1c"
+  }
+}
