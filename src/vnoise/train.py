@@ -5,6 +5,8 @@ Command line (``./run python -m vnoise.train <command>``)::
     fit --config configs/models/gbdt-hgb.yaml --variant v6-mix --split train --seed 1 --out DIR
     fit --config ... --variant v1-base v2-trajectory ... --out DIR   # equal-part mixture
     fit --config ... --split all --cid <cid> [--lovo-table CSV]     # final version of a candidate
+    fit --config ... --split all --member-of <cid> --out DIR        # member of a declared ensemble
+    ensemble --members DIR DIR ... (--out DIR | --cid <cid> [--lovo-table CSV])
     evaluate DIR [DIR ...]                         # frozen validation sets -> DIR/scores.csv
     select --runs DIR [DIR ...]                    # candidate-pair rule of DECISIONS D-020
     card <cid> --twin DIR [--twin-eval DIR]        # submission + candidates/<cid>/card.yaml
@@ -35,6 +37,14 @@ decision file have no uncommitted change (SPEC AC5); the commit is recorded. Wit
 ``--lovo-table`` (candidates built after the plan change), the committed
 leave-one-variant-out table fixes lambda and the run records the shrink in ``run.json``,
 which ``vnoise.predict`` applies.
+
+An ensemble (round 4, DECISIONS D-033) is a run folder that holds copies of its members'
+weights and records under ``members/`` and a ``run.json`` of family ``ensemble`` with
+fixed weights (equal unless given); ``vnoise.predict`` averages the members' raw shares.
+Its training mean share is the weighted mean of the members' values. The final version of
+an ensemble candidate (``ensemble --cid``) takes only members trained on split ``all``
+under a declaration: final versions of earlier candidates, or runs made with
+``fit --member-of <cid>``, which checks the candidate's declaration like ``--cid`` does.
 """
 
 from __future__ import annotations
@@ -46,6 +56,7 @@ import math
 import os
 import platform
 import resource
+import shutil
 import subprocess
 import sys
 import time
@@ -72,13 +83,23 @@ from vnoise.features import (
 )
 from vnoise.io.checksums import file_digest, write_manifest
 from vnoise.io.paths import CANDIDATES, ROOT
-from vnoise.predict import ARTIFACTS, RUN_RECORD, load_predictor, predict_candidate, read_record
+from vnoise.predict import (
+    ARTIFACTS,
+    ENSEMBLE,
+    RUN_RECORD,
+    WEIGHT_TOLERANCE,
+    load_predictor,
+    predict_candidate,
+    read_record,
+)
 from vnoise.sim import Batch, make_batch
 from vnoise.sim import variants as registry
 
 TRAIN_SPLITS = ("train", "all")
 DECISIONS = ROOT / "chain" / "DECISIONS.md"
 MANIFEST = "MANIFEST.sha256"
+MEMBERS_DIR = "members"  # sub-folder of an ensemble run that holds its members
+MEMBER_FAMILIES = ("gbdt", "nn")
 CALIBRATION_SPLIT = (
     "data/processed/val (frozen validation sets of vnoise.eval; used only to score and "
     "choose between declared models; no calibration parameter is fitted)"
@@ -656,8 +677,16 @@ def fit(
     steps: int | None = None,
     device: str = "cpu",
     lovo_table: str | Path | None = None,
+    member_of: str | None = None,
 ) -> Path:
-    """Train one model and write its directory: weights, ``run.json``, log and manifest."""
+    """Train one model and write its directory: weights, ``run.json``, log and manifest.
+
+    ``member_of`` names the declared ensemble candidate this run will be a member of: the
+    candidate's declaration is checked as for ``cid`` and recorded, and the run is written
+    to ``out``.
+    """
+    if member_of is not None and cid is not None:
+        raise ValueError("--member-of and --cid exclude each other")
     config = load_config(config_path)
     variants = variant_tuple(variant)
     unknown = [v for v in variants if v not in known_variants()]
@@ -686,6 +715,8 @@ def fit(
     elif out is None:
         raise ValueError("give --out for a run that is not a declared candidate")
     else:
+        if member_of is not None:
+            decision, head = require_declared(member_of)
         out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
     log = _Log(out_dir / "train.log")
@@ -706,6 +737,7 @@ def fit(
         "split": split,
         "seed": int(seed),
         "cid": cid,
+        "member_of": member_of,
         "decision": decision,
         "git_commit": head,
         "git_dirty": bool(git_dirty()),
@@ -752,6 +784,221 @@ def fit(
     write_manifest([model_path, out_dir / RUN_RECORD], out_dir, out_dir / MANIFEST)
     log(f"done in {record['seconds']} s; peak memory {record['peak_rss_mb']} MB")
     return out_dir
+
+
+# --- ensembles ---------------------------------------------------------------------------------
+
+
+def member_mean_share(
+    record: dict[str, Any], *, make: Callable[..., Any] = make_batch
+) -> tuple[float, str]:
+    """Mean share of the windows a member was trained on, and where the value comes from.
+
+    Read from the member's record; a network run written before that value was recorded
+    gets it rebuilt from its seeds (``nn_training_mean_share``).
+    """
+    for key in ("train_mean_share", "train_mean_target"):
+        value = record.get(key)
+        if value is not None:
+            return float(value), RUN_RECORD
+    if record.get("family") == "nn":
+        mean = float(nn_training_mean_share(record, make=make))
+        return mean, "replayed from the run's seeds (vnoise.train.nn_training_mean_share)"
+    raise ValueError(f"run {record.get('run_id')!r} records no training mean share")
+
+
+def ensemble_name(config_names: Sequence[str]) -> str:
+    """``ensemble(a + b)``, or ``ensemble(5 x a)`` for several members of one recipe."""
+    counts: dict[str, int] = {}
+    for name in config_names:
+        counts[name] = counts.get(name, 0) + 1
+    parts = [name if number == 1 else f"{number} x {name}" for name, number in counts.items()]
+    return "ensemble(" + " + ".join(parts) + ")"
+
+
+def _ensemble_variants(lists: Sequence[Sequence[str]]) -> list[str]:
+    """The members' common variant list, or the union of their lists in registry order."""
+    if len({tuple(variants) for variants in lists}) == 1:
+        return list(lists[0])
+    named = {variant for variants in lists for variant in variants}
+    order = known_variants()
+    return [v for v in order if v in named] + sorted(named - set(order))
+
+
+def assemble_ensemble(
+    members: Sequence[str | Path],
+    *,
+    out: str | Path | None = None,
+    cid: str | None = None,
+    weights: Sequence[float] | None = None,
+    lovo_table: str | Path | None = None,
+) -> Path:
+    """Write an ensemble run from trained member runs and return its folder.
+
+    The members' weights and records are copied under ``members/``, so the folder stands on
+    its own; ``run.json`` (family ``ensemble``) lists them with their weights (equal unless
+    given) and the weighted mean of their training mean shares. Members must be tree models
+    or networks trained on the same split.
+
+    With ``cid`` the folder is ``artifacts/<cid>`` and the run is the final version of a
+    declared candidate: the declaration is checked as in ``fit``, every member must have been
+    trained on split ``all`` under a declaration with no uncommitted change, and
+    ``lovo_table`` (a committed leave-one-variant-out table) fixes the lambda of the shrink.
+    """
+    sources = [Path(member) for member in members]
+    if len(sources) < 2:
+        raise ValueError("an ensemble needs at least two members")
+    records = [read_record(source) for source in sources]
+    for source, record in zip(sources, records, strict=True):
+        if record.get("family") not in MEMBER_FAMILIES:
+            raise ValueError(f"{source}: a member must be a tree model or a network")
+    splits = sorted({str(record.get("split")) for record in records})
+    if len(splits) != 1:
+        raise ValueError(f"the members were trained on different splits: {splits}")
+    split = splits[0]
+    shares = [1.0 / len(sources)] * len(sources) if weights is None else [float(w) for w in weights]
+    if len(shares) != len(sources):
+        raise ValueError("give one weight per member")
+    if any(not w > 0.0 for w in shares) or abs(sum(shares) - 1.0) > WEIGHT_TOLERANCE:
+        raise ValueError(f"member weights must be positive and sum to 1, got {shares}")
+    if lovo_table is not None and cid is None:
+        raise ValueError("--lovo-table applies to the final version of a declared candidate")
+    shrink_lambda, table, table_rel = None, None, None
+    if lovo_table is not None:
+        from vnoise.train_lovo import lambda_from_table
+
+        table, table_rel = committed_table(lovo_table)
+        shrink_lambda = lambda_from_table(table)
+    decision, head = None, git_head()
+    if cid is not None:
+        decision, head = require_declared(cid)
+        if split != "all":
+            raise RuntimeError("the final version of a candidate takes members of split all")
+        for source, record in zip(sources, records, strict=True):
+            if not record.get("decision"):
+                raise RuntimeError(f"{source}: not trained under a declared candidate")
+            if record.get("git_dirty"):
+                raise RuntimeError(f"{source}: trained with uncommitted changes")
+        out_dir = ARTIFACTS / cid
+    elif out is None:
+        raise ValueError("give --out for an ensemble that is not a declared candidate")
+    else:
+        out_dir = Path(out)
+    if (out_dir / RUN_RECORD).exists():
+        raise RuntimeError(f"{out_dir} already holds a run; it is never overwritten")
+    start, started = time.perf_counter(), _now()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log = _Log(out_dir / "train.log")
+    entries: list[dict[str, Any]] = []
+    files: list[Path] = []
+    for index, (source, record, weight) in enumerate(
+        zip(sources, records, shares, strict=True), start=1
+    ):
+        name = f"{index:02d}-{record.get('run_id') or source.name}"
+        target = out_dir / MEMBERS_DIR / name
+        target.mkdir(parents=True, exist_ok=True)
+        model_file = str(record["model_file"])
+        shutil.copyfile(source / model_file, target / model_file)
+        shutil.copyfile(source / RUN_RECORD, target / RUN_RECORD)
+        digest = file_digest(target / model_file)
+        if record.get("model_sha256") not in (None, digest):
+            raise RuntimeError(f"{source}: the weights differ from the SHA-256 of its record")
+        mean, mean_source = member_mean_share(record)
+        entries.append(
+            {
+                "name": name,
+                "dir": f"{MEMBERS_DIR}/{name}",
+                "weight": weight,
+                "family": record["family"],
+                "config_name": record.get("config_name"),
+                "config_path": record.get("config_path"),
+                "config_sha256": record.get("config_sha256"),
+                "variants": list(record.get("variants") or [record.get("variant")]),
+                "split": split,
+                "seed": record.get("seed"),
+                "model_file": model_file,
+                "model_sha256": digest,
+                "model_bytes": (target / model_file).stat().st_size,
+                "n_windows": record.get("n_windows"),
+                "train_mean_share": mean,
+                "train_mean_share_source": mean_source,
+                "seconds": record.get("seconds"),
+                "peak_rss_mb": record.get("peak_rss_mb"),
+                "source_run": _rel(source),
+                "source_cid": record.get("cid"),
+                "member_of": record.get("member_of"),
+                "decision": record.get("decision"),
+                "git_commit": record.get("git_commit"),
+            }
+        )
+        files += [target / model_file, target / RUN_RECORD]
+        log(f"member {name}: weight {weight:.6f}, training mean share {mean:.6f} ({mean_source})")
+    variants = _ensemble_variants([entry["variants"] for entry in entries])
+    record_out: dict[str, Any] = {
+        "run_id": out_dir.name,
+        "family": ENSEMBLE,
+        "config_name": ensemble_name([str(entry["config_name"]) for entry in entries]),
+        "config_path": [entry["config_path"] for entry in entries],
+        "config_sha256": [entry["config_sha256"] for entry in entries],
+        "variant": variant_label(variants),
+        "variants": variants,
+        "split": split,
+        "seed": [entry["seed"] for entry in entries],
+        "weights": shares,
+        "members": entries,
+        "cid": cid,
+        "decision": decision,
+        "git_commit": head,
+        "git_dirty": bool(git_dirty()),
+        "started_utc": started,
+        "device": "cpu",
+        "hardware": HARDWARE_NOTE,
+        "platform": platform.platform(),
+        "cpu_count": os.cpu_count(),
+        "versions": _versions(),
+        "n_windows": sum(int(entry["n_windows"] or 0) for entry in entries),
+        "train_mean_share": float(
+            sum(w * entry["train_mean_share"] for w, entry in zip(shares, entries, strict=True))
+        ),
+        "member_train_seconds": round(sum(float(e["seconds"] or 0.0) for e in entries), 1),
+        "member_peak_rss_mb": max(float(e["peak_rss_mb"] or 0.0) for e in entries),
+        "model_bytes": sum(int(entry["model_bytes"]) for entry in entries),
+    }
+    if table is not None and shrink_lambda is not None:
+        from vnoise.train_lovo import METHOD_DECISION
+
+        record_out["calibration"] = {
+            "lambda": float(shrink_lambda),
+            "prior_mean": float(record_out["train_mean_share"]),
+            "table_path": table_rel,
+            "table_sha256": file_digest(table),
+            "rule": METHOD_DECISION,
+        }
+        log(
+            f"shrink: lambda {shrink_lambda:.1f} from {table_rel}; prior mean "
+            f"{record_out['train_mean_share']:.6f}"
+        )
+    record_out.update({"seconds": round(time.perf_counter() - start, 1), "finished_utc": _now()})
+    (out_dir / RUN_RECORD).write_text(json.dumps(record_out, indent=2, default=str) + "\n")
+    write_manifest([*files, out_dir / RUN_RECORD], out_dir, out_dir / MANIFEST)
+    log(f"ensemble {record_out['config_name']} of {len(entries)} members -> {_rel(out_dir)}")
+    return out_dir
+
+
+def _member_recipes(record: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """What an ensemble and its twin must share, member by member (``None``: no ensemble)."""
+    if record.get("family") != ENSEMBLE:
+        return None
+    return [
+        {
+            "config_sha256": member.get("config_sha256"),
+            "variants": list(member.get("variants") or []),
+            "seed": member.get("seed"),
+            "family": member.get("family"),
+            "weight": float(member.get("weight", 0.0)),
+        }
+        for member in record.get("members", [])
+    ]
 
 
 # --- evaluation ------------------------------------------------------------------------------
@@ -891,6 +1138,68 @@ def _shrunk_twin_scores(
     return sets, means
 
 
+def _unique(values: Sequence[Any]) -> list[Any]:
+    """The values in their first-seen order, each once."""
+    seen: list[Any] = []
+    for value in values:
+        if value not in seen:
+            seen.append(value)
+    return seen
+
+
+def _ensemble_card_fields(
+    record: dict[str, Any], final_dir: Path, split_note: str
+) -> dict[str, Any]:
+    """The card entries of an ensemble candidate that come from its members."""
+    members = record["members"]
+    parts = [
+        f"{member['config_name']} seed {member['seed']} on {'+'.join(member['variants'])} "
+        f"({int(member.get('n_windows') or 0):,} windows, weight {float(member['weight']):.4f})"
+        for member in members
+    ]
+    return {
+        "weights": [
+            {
+                "path": _rel(final_dir / member["dir"] / member["model_file"]),
+                "sha256": member["model_sha256"],
+                "bytes": member["model_bytes"],
+            }
+            for member in members
+        ],
+        "seeds": sorted({int(member["seed"]) for member in members}),
+        "train_data": (
+            f"ensemble of {len(members)} models, exported share = weighted mean of the "
+            f"members' shares: {'; '.join(parts)}. Every member was trained on windows "
+            f"simulated by vnoise.sim.make_batch(split='{record['split']}', seeds from its "
+            "configuration): released South African backgrounds and VTUAD v1.3.2 vessel clips "
+            "of the split" + split_note
+        ),
+        "config": _unique([member["config_path"] for member in members]),
+        "config_sha256": _unique([member["config_sha256"] for member in members]),
+        "seconds": record["member_train_seconds"],
+        "peak_rss_mb": record["member_peak_rss_mb"],
+        "members": [
+            {
+                "name": member["name"],
+                "family": member["config_name"],
+                "variant_ids": list(member["variants"]),
+                "seed": member["seed"],
+                "weight": float(member["weight"]),
+                "weights": _rel(final_dir / member["dir"] / member["model_file"]),
+                "sha256": member["model_sha256"],
+                "train_mean_share": float(member["train_mean_share"]),
+                "train_mean_share_source": member["train_mean_share_source"],
+                "decision": member.get("decision"),
+                "trained_commit": member.get("git_commit"),
+                "source_run": member.get("source_run"),
+                "source_cid": member.get("source_cid"),
+                "member_of": member.get("member_of"),
+            }
+            for member in members
+        ],
+    }
+
+
 def write_card(
     cid: str,
     twin_dir: str | Path,
@@ -912,8 +1221,12 @@ def write_card(
     twin = read_record(twin_dir)
     if record.get("cid") != cid or not record.get("decision"):
         raise RuntimeError(f"{final_dir} is not the final version of declared candidate {cid}")
-    same = ("config_sha256", "variant", "seed", "family")
-    differs = [key for key in same if record[key] != twin[key]]
+    ensemble = record.get("family") == ENSEMBLE
+    if ensemble or twin.get("family") == ENSEMBLE:
+        differs = [] if _member_recipes(record) == _member_recipes(twin) else ["members"]
+    else:
+        same = ("config_sha256", "variant", "seed", "family")
+        differs = [key for key in same if record[key] != twin[key]]
     if differs or twin["split"] != "train":
         raise RuntimeError(f"the twin must be the same recipe on split train; differs in {differs}")
     calibration = record.get("calibration")
@@ -954,10 +1267,31 @@ def write_card(
             "mean_one_minus_rmse_set_b": round(means["set_b"], 4),
             "sets": sets,
         }
-    weights = [
-        {"path": _rel(final_dir / record["model_file"]), "sha256": record["model_sha256"],
-         "bytes": record["model_bytes"]}
-    ]  # fmt: skip
+    split_note = (
+        " (split all: every station and every hull; FACTS F-27, final model after validation)"
+        if record["split"] == "all"
+        else ""
+    )
+    if ensemble:
+        fields = _ensemble_card_fields(record, final_dir, split_note)
+    else:
+        fields = {
+            "weights": [
+                {"path": _rel(final_dir / record["model_file"]), "sha256": record["model_sha256"],
+                 "bytes": record["model_bytes"]}
+            ],
+            "seeds": [record["seed"]],
+            "train_data": (
+                f"{record['n_windows']:,} windows simulated during training by "
+                f"vnoise.sim.make_batch('{record['variant']}', split='{record['split']}', seeds "
+                f"from {record['config_path']}): released South African backgrounds and VTUAD "
+                "v1.3.2 vessel clips of the split" + split_note
+            ),
+            "config": record["config_path"],
+            "config_sha256": record["config_sha256"],
+            "seconds": record["seconds"],
+            "peak_rss_mb": record["peak_rss_mb"],
+        }  # fmt: skip
     variant_ids = list(record.get("variants") or [record["variant"]])
     card = {
         "cid": cid,
@@ -965,19 +1299,8 @@ def write_card(
         "git_commit": git_head(),
         "variant_ids": variant_ids,
         "family": record["config_name"],
-        "seeds": [record["seed"]],
-        "train_data": (
-            f"{record['n_windows']:,} windows simulated during training by "
-            f"vnoise.sim.make_batch('{record['variant']}', split='{record['split']}', seeds "
-            f"from {record['config_path']}): released South African backgrounds and VTUAD "
-            "v1.3.2 vessel clips of the split"
-            + (
-                " (split all: every station and every hull; FACTS F-27, final model after "
-                "validation)"
-                if record["split"] == "all"
-                else ""
-            )
-        ),
+        "seeds": fields["seeds"],
+        "train_data": fields["train_data"],
         "val_scores": val_scores,
         "calibration_split": CALIBRATION_SPLIT if calibration is None else CALIBRATION_SPLIT_SHRINK,
         "infer_cmd": f"./run python -m vnoise.predict {cid}",
@@ -985,15 +1308,15 @@ def write_card(
         "decision": record["decision"],
         "train_commit": record["git_commit"],
         "trained_utc": record["started_utc"],
-        "config": record["config_path"],
-        "config_sha256": record["config_sha256"],
-        "weights": weights,
+        "config": fields["config"],
+        "config_sha256": fields["config_sha256"],
+        "weights": fields["weights"],
         "training": {
             "device": record["device"],
             "hardware": record["hardware"],
-            "seconds": record["seconds"],
+            "seconds": fields["seconds"],
             "windows": record["n_windows"],
-            "peak_rss_mb": record["peak_rss_mb"],
+            "peak_rss_mb": fields["peak_rss_mb"],
             "nondeterminism": (
                 "seeded (torch, numpy, simulator); training is not guaranteed bit-exact "
                 "across machines or thread counts; inference is (CPU, fixed threads and batch)"
@@ -1007,6 +1330,8 @@ def write_card(
         },
         "versions": record["versions"],
     }
+    if ensemble:
+        card["members"] = fields["members"]
     if calibration is not None:
         card["calibration"] = {
             "lambda": float(calibration["lambda"]),
@@ -1039,6 +1364,24 @@ def main(argv: list[str] | None = None) -> int:
     fit_cmd.add_argument("--steps", type=int, default=None, help="network steps (pilot runs)")
     fit_cmd.add_argument("--device", default="cpu")
     fit_cmd.add_argument(
+        "--lovo-table",
+        type=Path,
+        default=None,
+        help="committed leave-one-variant-out table that fixes the shrink (with --cid)",
+    )
+    fit_cmd.add_argument(
+        "--member-of",
+        default=None,
+        help="declared ensemble candidate this run is a member of (checked like --cid)",
+    )
+    ensemble_cmd = sub.add_parser("ensemble", help="assemble an ensemble run from trained runs")
+    ensemble_cmd.add_argument("--members", nargs="+", type=Path, required=True)
+    ensemble_cmd.add_argument(
+        "--weights", nargs="+", type=float, default=None, help="default: equal weights"
+    )
+    ensemble_cmd.add_argument("--out", type=Path, default=None)
+    ensemble_cmd.add_argument("--cid", default=None, help="final version of a declared candidate")
+    ensemble_cmd.add_argument(
         "--lovo-table",
         type=Path,
         default=None,
@@ -1093,8 +1436,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "fit":
         variant = args.variant[0] if len(args.variant) == 1 else args.variant
         out_dir = fit(args.config, variant, args.split, args.seed, out=args.out, cid=args.cid,
-                      steps=args.steps, device=args.device, lovo_table=args.lovo_table)  # fmt: skip
+                      steps=args.steps, device=args.device, lovo_table=args.lovo_table,
+                      member_of=args.member_of)  # fmt: skip
         print(f"run written to {_rel(out_dir)}")
+        return 0
+    if args.command == "ensemble":
+        out_dir = assemble_ensemble(args.members, out=args.out, cid=args.cid,
+                                    weights=args.weights, lovo_table=args.lovo_table)  # fmt: skip
+        print(f"ensemble written to {_rel(out_dir)}")
         return 0
     if args.command == "evaluate":
         if args.out is not None and len(args.runs) != 1:
