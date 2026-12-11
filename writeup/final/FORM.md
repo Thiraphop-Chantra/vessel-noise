@@ -8,7 +8,7 @@
 | ไฟล์ | ขนาด | SHA-256 |
 |---|---|---|
 | `writeup/final/paper.pdf` | 0.24 MB | `d6b8b0c9f655caf84d714bbc1fef6fc3f1b223f57c4044bf844fc27ba8702f47` |
-| `writeup/final/code.zip` | 4.74 MB | `0a13096ac2bc3a133858d079c71028ab9072c808ad1def2d2df091294a029835` |
+| `writeup/final/code.zip` | 4.74 MB | `28cf1f4166f29742dde4e21515d670aa97daa0bf9fafd358d4c5ab07a56e8ff2` |
 
 ตรวจซ้ำก่อนส่ง: `shasum -a 256 writeup/final/paper.pdf writeup/final/code.zip`
 ถ้าไฟล์ถูกสร้างใหม่ ให้รัน `./run python writeup/final/make_form.py` เพื่อให้ตารางนี้ตรงกับไฟล์

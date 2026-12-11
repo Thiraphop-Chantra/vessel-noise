@@ -16,7 +16,7 @@ map of the paper, and the paper's source. It holds no raw data and no model weig
 | `writeup/RESULTS.md`, `writeup/results/`, `writeup/figures/` | The results document, its tables (CSV, JSON) and figures, as cited by the paper |
 | `writeup/MANIFEST.csv`, `writeup/MODEL.txt` | SHA-256 of every output of `run_all.py`; the model of the write-up and the rule that chose it |
 | `writeup/tex/` | LaTeX source of the paper; `make_macros.py` writes every number of the paper from `RESULTS.md` (keys in `paper_spec.py`), `build.py` compiles the PDF |
-| `writeup/checks/` | Checks of the PDF: format (`check_pdf.py`) and numbers against `RESULTS.md` (`check_pdf_numbers.py`), with their tests; `check_package.py` checks this archive and runs in the project repository |
+| `writeup/checks/` | Checks of the PDF: format (`check_pdf.py`) and numbers against `RESULTS.md` (`check_pdf_numbers.py`), with their tests; `show_pdf.py` prints the outline of a PDF with page numbers and writes its pages as images; `check_package.py` checks this archive and runs in the project repository |
 | `compliance/DECLARATION.md`, `compliance/sources.yaml` | Declaration of the one external dataset, as posted on the challenge discussion board |
 | `pyproject.toml`, `uv.lock`, `.python-version`, `run`, `DEPENDENCIES.txt` | The environment |
 
