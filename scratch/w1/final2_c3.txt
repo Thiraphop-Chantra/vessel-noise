@@ -1,0 +1,18 @@
+preamble: 3 numbers, 0 dates or times: ok
+0. Model of the write-up: 14 numbers, 0 dates or times: ok
+1. Held-out design: 259 numbers, 12 dates or times: ok
+2. Controlled evidence on held-out data: 856 numbers, 20 dates or times: ok
+3. Real unaugmented data: 391 numbers, 20 dates or times: ok
+4. Case studies: 89 numbers, 6 dates or times: ok
+5. Controls: baselines and ablations: 511 numbers, 0 dates or times: ok
+6. Site-level map of relative acoustic activity: 259 numbers, 68 dates or times: ok
+7. Uncertainty: 25 numbers, 0 dates or times: ok
+8. Interpretability: 364 numbers, 0 dates or times: ok
+9. Public score and our validation: 150 numbers, 4 dates or times: ok
+10. Timeline of plan change PC1: 75 numbers, 36 dates or times: ok
+11. Limitations: 20 numbers, 0 dates or times: ok
+12. Reproduction: 0 numbers, 0 dates or times: ok
+13. Figures: what each one shows: 41 numbers, 0 dates or times: ok
+checked 3223 numbers, dates and times against writeup/results/
+PASS
+exit 0
