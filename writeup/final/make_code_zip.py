@@ -27,9 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 FINAL = ROOT / "writeup" / "final"
 TARGET = FINAL / "code.zip"
 README = FINAL / "PACKAGE_README.md"
+SCRIPT = FINAL / "rebuild_cache.sh"  # in the archive as rebuild_cache.sh at the root
+DATA_SCRIPT = FINAL / "build_data.sh"  # in the archive as build_data.sh at the root
 SOFT_LIMIT = 9_000_000  # bytes; the form accepts 10 MB per file
 STAMP = (2026, 12, 11, 0, 0, 0)
-EXECUTABLE = {"run"}
+EXECUTABLE = {"run", "rebuild_cache.sh", "build_data.sh"}
 SKIP_NAMES = {".DS_Store"}
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 LARGE = (
@@ -88,7 +90,11 @@ def dependency_list(lock_text: str, python: str) -> str:
 
 def selection(root: Path = ROOT, with_large: bool = True) -> dict[str, bytes]:
     """Every file of the archive by its name in the archive."""
-    files: dict[str, bytes] = {"README.md": README.read_bytes()}
+    files: dict[str, bytes] = {
+        "README.md": README.read_bytes(),
+        "rebuild_cache.sh": SCRIPT.read_bytes(),
+        "build_data.sh": DATA_SCRIPT.read_bytes(),
+    }
     python = (root / ".python-version").read_text(encoding="utf-8").strip()
     lock = (root / "uv.lock").read_text(encoding="utf-8")
     files["DEPENDENCIES.txt"] = dependency_list(lock, python).encode("utf-8")

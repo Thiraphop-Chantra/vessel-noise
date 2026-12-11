@@ -47,6 +47,8 @@ REQUIRED = (
     "pyproject.toml",
     "uv.lock",
     "run",
+    "rebuild_cache.sh",
+    "build_data.sh",
     "src/vnoise/__init__.py",
     "writeup/code/run_all.py",
     "writeup/code/build_cache.py",
