@@ -1,0 +1,198 @@
+cid: c07-ens-nnrel-gbdt-v6mix
+created_utc: '2026-12-11T08:35:08Z'
+git_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+variant_ids:
+- v6-mix
+family: ensemble(nn-tfmixer-rel + gbdt-hgb)
+seeds:
+- 1
+train_data: 'ensemble of 2 models, exported share = weighted mean of the members''
+  shares: nn-tfmixer-rel seed 1 on v6-mix (2,560,000 windows, weight 0.5000); gbdt-hgb
+  seed 1 on v6-mix (300,000 windows, weight 0.5000). Every member was trained on windows
+  simulated by vnoise.sim.make_batch(split=''all'', seeds from its configuration):
+  released South African backgrounds and VTUAD v1.3.2 vessel clips of the split (split
+  all: every station and every hull; FACTS F-27, final model after validation)'
+val_scores:
+  source: 'twin: the same recipe and seed trained on split train; its share shrunk
+    with the candidate''s lambda towards the twin''s own prior mean (exported share
+    = prior_mean + lambda x (prediction - prior_mean)); AUC of the unshrunk score'
+  twin_run: ens-nnrel-gbdt-v6-mix-train
+  twin_prior_mean: 0.350567
+  lambda: 1.0
+  mean_one_minus_rmse_set_a: 0.9179
+  mean_one_minus_rmse_set_b: 0.879
+  sets:
+    v1-base/period:
+      one_minus_rmse: 0.932
+      ci95:
+      - 0.9214
+      - 0.9399
+      auc: 0.986
+    v1-base/station:
+      one_minus_rmse: 0.9188
+      ci95:
+      - 0.9055
+      - 0.9304
+      auc: 0.973
+    v2-trajectory/period:
+      one_minus_rmse: 0.9209
+      ci95:
+      - 0.9107
+      - 0.9301
+      auc: 0.983
+    v2-trajectory/station:
+      one_minus_rmse: 0.9075
+      ci95:
+      - 0.8941
+      - 0.9184
+      auc: 0.969
+    v3-channel/period:
+      one_minus_rmse: 0.9244
+      ci95:
+      - 0.9098
+      - 0.9372
+      auc: 0.984
+    v3-channel/station:
+      one_minus_rmse: 0.913
+      ci95:
+      - 0.8974
+      - 0.9273
+      auc: 0.97
+    v4-prior/period:
+      one_minus_rmse: 0.9379
+      ci95:
+      - 0.9216
+      - 0.95
+      auc: 0.935
+    v4-prior/station:
+      one_minus_rmse: 0.9198
+      ci95:
+      - 0.9063
+      - 0.9336
+      auc: 0.896
+    v5-data/period:
+      one_minus_rmse: 0.9216
+      ci95:
+      - 0.9053
+      - 0.9342
+      auc: 0.982
+    v5-data/station:
+      one_minus_rmse: 0.8993
+      ci95:
+      - 0.8867
+      - 0.9108
+      auc: 0.958
+    v6-mix/period:
+      one_minus_rmse: 0.9171
+      ci95:
+      - 0.9035
+      - 0.9291
+      auc: 0.946
+    v6-mix/station:
+      one_minus_rmse: 0.9024
+      ci95:
+      - 0.8857
+      - 0.9148
+      auc: 0.935
+    v7-relchan/period:
+      one_minus_rmse: 0.8737
+      ci95:
+      - 0.8545
+      - 0.8916
+      auc: 0.961
+    v7-relchan/station:
+      one_minus_rmse: 0.8659
+      ci95:
+      - 0.8467
+      - 0.8849
+      auc: 0.934
+    v8-mix-relchan/period:
+      one_minus_rmse: 0.89
+      ci95:
+      - 0.8725
+      - 0.9072
+      auc: 0.948
+    v8-mix-relchan/station:
+      one_minus_rmse: 0.8867
+      ci95:
+      - 0.8718
+      - 0.9009
+      auc: 0.934
+calibration_split: 'data/processed/val and data/processed/val-b (frozen validation
+  sets of vnoise.eval): lambda of the shrink comes from the leave-one-variant-out
+  table on these sets named in ''calibration''; prior_mean is the mean share of the
+  candidate''s own training windows (DECISIONS D-103, D-030)'
+infer_cmd: ./run python -m vnoise.predict c07-ens-nnrel-gbdt-v6mix
+submission_sha256: 88aa8c6e291822cf7c9a6b4a521e621dc8ee44a1b7fdf814ded7c15ce0c11f62
+decision: D-034
+train_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+trained_utc: '2026-12-11T08:25:29Z'
+config:
+- configs/models/nn-tfmixer-rel.yaml
+- configs/models/gbdt-hgb.yaml
+config_sha256:
+- 544d419586a7cd5f2d5c0d491aa9b598067bafe73b1a43d0a8826aacb0f7424a
+- 41f0d1040600c5530cf266059b57a832673109e247f0920821062d189a4e5a2e
+weights:
+- path: artifacts/c07-ens-nnrel-gbdt-v6mix/members/01-c03-nnrel-v6mix/model.pt
+  sha256: f32c1fe6ef576857ea41644ea22ac0a6653a23a4481b36a8a21c4d9b18a0e817
+  bytes: 172147
+- path: artifacts/c07-ens-nnrel-gbdt-v6mix/members/02-c04-gbdt-v6mix/model.joblib
+  sha256: cdf7fba59724dc0f824c5713c1f6d71485fd68ae83fe33c7285f2b1101d3e712
+  bytes: 7726494
+training:
+  device: cpu
+  hardware: MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)
+  seconds: 1926.4
+  windows: 2860000
+  peak_rss_mb: 5206.0
+  nondeterminism: seeded (torch, numpy, simulator); training is not guaranteed bit-exact
+    across machines or thread counts; inference is (CPU, fixed threads and batch)
+inference:
+  device: cpu
+  seconds: 2.46
+  peak_rss_mb: 602.1
+  model_bytes: 7898641
+versions:
+  python: 3.13.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0
+members:
+- name: 01-c03-nnrel-v6mix
+  family: nn-tfmixer-rel
+  variant_ids:
+  - v6-mix
+  seed: 1
+  weight: 0.5
+  weights: artifacts/c07-ens-nnrel-gbdt-v6mix/members/01-c03-nnrel-v6mix/model.pt
+  sha256: f32c1fe6ef576857ea41644ea22ac0a6653a23a4481b36a8a21c4d9b18a0e817
+  train_mean_share: 0.3500624264149404
+  train_mean_share_source: replayed from the run's seeds (vnoise.train.nn_training_mean_share)
+  decision: D-024
+  trained_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+  source_run: artifacts/c03-nnrel-v6mix
+  source_cid: c03-nnrel-v6mix
+  member_of: null
+- name: 02-c04-gbdt-v6mix
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 1
+  weight: 0.5
+  weights: artifacts/c07-ens-nnrel-gbdt-v6mix/members/02-c04-gbdt-v6mix/model.joblib
+  sha256: cdf7fba59724dc0f824c5713c1f6d71485fd68ae83fe33c7285f2b1101d3e712
+  train_mean_share: 0.34997535307596817
+  train_mean_share_source: run.json
+  decision: D-025
+  trained_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+  source_run: artifacts/c04-gbdt-v6mix
+  source_cid: c04-gbdt-v6mix
+  member_of: null
+calibration:
+  lambda: 1.0
+  prior_mean: 0.35001888974545425
+  table_path: scratch/s2r4/lovo-ens-nnrel-gbdt.csv
+  table_sha256: beb76bdffa47178660318562a511b3f03fbdc201a0937c97828adb6efc39190d
+  rule: D-030
