@@ -1,23 +1,24 @@
-# ชนะ Underwater Vessel Noise Challenge (Zindi) — run document   (2026-12-08; แก้ไข 2026-12-09 ด้วย plan change PC1; ภาษา: ไทย)
+# ชนะ Underwater Vessel Noise Challenge (Zindi) — run document   (2026-12-08; แก้ไข 2026-12-09 ด้วย plan change PC1 และ 2026-12-11 ด้วย PC2; ภาษา: ไทย)
 
 ## 1. การตัดสินใจ
 Chain 8 stage (S2 ทำซ้ำได้ถึง 6 รอบ) เพราะงานต้องหยุดและทำต่อข้าม 6 วันภายใต้โควตาอัปโหลด 2 ครั้งต่อ UTC day งานส่งมอบต้องตรวจคนละแบบ (ไฟล์ทำนาย, โค้ดที่สร้างซ้ำได้, PDF) และมีการตัดสินใจของคุณกลางทางทุกครั้งที่อัปโหลด โพสต์ และเลือก final
 Plan change PC1 (9 ธ.ค. 2026 หลัง S2.2): candidate c01 ถึง c04 ได้ต่ำกว่าค่าคงที่บน public ทั้งที่ validation ของเราได้ 0.90 ถึง 0.93 เส้นทาง inference ตรวจแล้วเมื่อ 8 ธ.ค. และ v1 ถึง v6 ครอบการอ่านอื่นของ F-11, F-12, F-14 แล้ว แผนจึงเพิ่ม S1b (variant ชุด B สำหรับสมมติฐานเดียว คือ relative channel ที่อิงพื้นหลัง เปิดครั้งเดียวแล้วตรึงถาวร) แก้ prompt ของ S2 กับ S5 และแก้ SPEC เป็น version 2 เหตุผลและทางที่ไม่เลือกอยู่ที่ D-101 ถึง D-104 ใน `chain/DECISIONS.md` stage ที่ผ่านแล้ว (R0, S0, S1, S2.1, S2.2) กับ candidate c00 ถึง c04 คงเดิม
+Plan change PC2 (11 ธ.ค. 2026 หลัง S2.4): W1 ยังไม่เริ่มเมื่อถึงกำหนด 18:00 ของวันศุกร์ และ handoff ของ S2.4 เขียน `plan_changes` ว่าภายใต้ variant ที่ตรึงไว้ไม่น่ามีโมเดลที่ชนะค่าคงที่ PC2 ไม่เปิด variant และไม่แก้การเลือก λ (ทางเลือกที่ 1 ของ handoff) แต่แก้ prompt ของ W1 กับ W2 ให้ write-up รายงานคะแนน public คู่กับ validation ใช้การตรวจเสริมของ S2.4 เป็น control และเปิดเผยลำดับเวลาของ PC1 ตาม D-101 ข้อ 7 ไม่แก้ SPEC และ FACTS เหตุผลอยู่ที่ D-105 ส่วน S2.5 เปิดเฉพาะเมื่อมีเหตุ
 Session: งานสร้างทั้งหมดใช้ Claude Fable 5.2 ใน Claude Code บน MacBook Air M5 ของคุณ; reviewer ใช้ Claude Opus 5.5 ใน Claude Code session ใหม่; R0 ใช้ Claude Opus 5.5 ใน Claude chat ที่เปิด Research mode ระดับความสามารถ: สูงทั้งสองรุ่น ตามการวางตำแหน่งของผู้ผลิต ยังไม่ได้ pilot จึงแบ่ง stage หยาบและมี reviewer เฉพาะที่ S1, S1b กับ W2
 คำถาม → คำตอบ: Q1 โค้ดรันที่ไหน → เครื่องของคุณเอง · Q2 ลุ้นรางวัลใด → ทั้ง leaderboard และ write-up · Q3 เวลาว่าง 8-13 ธ.ค. → ว่างเกือบทั้งวัน · Q4 ฮาร์ดแวร์ → MacBook Air M5
-ASSUMED (แก้ก่อนเริ่มได้): "max" หมายถึงตั้ง `/effort max` ใน Claude Code · คุณอัปโหลดไฟล์ขึ้น Zindi ด้วยมือเอง · ใช้ข้อมูลภายนอกเฉพาะ VTUAD v1.3.2 (D-003) · PC1: planner อ่านโปรเจกต์จริงเมื่อ 9 ธ.ค. (อ่านอย่างเดียว) และใช้รหัส D-101 เป็นต้นไปเพื่อไม่ชนกับ D-001 ถึง D-025
+ASSUMED (แก้ก่อนเริ่มได้): "max" หมายถึงตั้ง `/effort max` ใน Claude Code · คุณอัปโหลดไฟล์ขึ้น Zindi ด้วยมือเอง · ใช้ข้อมูลภายนอกเฉพาะ VTUAD v1.3.2 (D-003) · PC1: planner อ่านโปรเจกต์จริงเมื่อ 9 ธ.ค. (อ่านอย่างเดียว) และใช้รหัส D-101 เป็นต้นไปเพื่อไม่ชนกับ D-001 ถึง D-025 · PC2: การวาง prompt ของ W1 พร้อมบรรทัดนำเรื่อง `plan_changes` คือการรับทางเลือกที่ 1 ตาม D-105 ถ้าคุณไม่รับ ให้กลับมาที่ Claude chat ก่อนเปิด W1
 Prompt แบบ fallback: ไม่มี
-ค่าที่ผมกำหนดเองใน prompt (เปลี่ยนได้ผ่าน plan change): ดิสก์ว่างขั้นต่ำ 25 GB · simulator variant ไม่เกิน 6 ตัว · เทรนครั้งละไม่เกิน 60 นาที และไม่เกิน 4 ชั่วโมงต่อรอบของ S2 กับ 2 ชั่วโมงใน W1 · W1 กันอย่างน้อย 2 สถานีกับ 1 ช่วงเวลา มีกรณีศึกษาอย่างน้อย 5 กรณีและ ablation อย่างน้อย 2 แบบ · S5 คัด shortlist ไม่เกิน 4 ตัว · candidate ค่าคงที่ใช้ 0.1 กับ 0.5 ตาม starter notebook · รายงานปิดท้ายไม่เกิน 30 บรรทัด · PC1: variant ชุด B สองไฟล์ (v7, v8); α ของ relative channel สุ่มใน [0, 1]; ความคลาดเคลื่อนของ test รูปสเปกตรัม 0.01 dB; กริดของ λ ทีละ 0.1
-สิ่งที่ต้องรู้ก่อนเริ่ม: (1) top 10 บน public ตอนนี้ได้ 0.9937 ขึ้นไป และมีผู้เข้าแข่งขันตั้งข้อสังเกตในกระทู้ว่าคะแนนเหนือ 0.99 น่าจะมาจากการจับคู่ test window กับ recording ซึ่งผู้จัดห้ามเมื่อ 24 พ.ย. (F-26, F-43) แผนนี้ไม่ใช้วิธีนั้น (D-001) จึงรับประกันอันดับไม่ได้ (2) คำตอบของ Zindi ว่าใช้ AI coding assistant ได้ มาจากอีกการแข่งขันหนึ่ง (F-30) ในงานนี้ยังไม่มีคำตอบ ดู U1 ใน SPEC.md (3) หลัง PC1 เหลือโควตา 8 ครั้ง (10 ถึง 13 ธ.ค. ตาม UTC) และการเพิ่ม variant หลังเห็นคะแนน public เป็นเรื่องที่ผู้จัดยังไม่ตอบตรง ๆ (U2): ดูความเสี่ยงและเงื่อนไขใน D-101 กับร่างคำถามที่ `compliance/QUESTION-U2.md`
+ค่าที่ผมกำหนดเองใน prompt (เปลี่ยนได้ผ่าน plan change): ดิสก์ว่างขั้นต่ำ 25 GB · simulator variant ไม่เกิน 6 ตัว · เทรนครั้งละไม่เกิน 60 นาที และไม่เกิน 4 ชั่วโมงต่อรอบของ S2 กับ 2 ชั่วโมงใน W1 · W1 กันอย่างน้อย 2 สถานีกับ 1 ช่วงเวลา มีกรณีศึกษาอย่างน้อย 5 กรณีและ ablation อย่างน้อย 2 แบบ · S5 คัด shortlist ไม่เกิน 4 ตัว · candidate ค่าคงที่ใช้ 0.1 กับ 0.5 ตาม starter notebook · รายงานปิดท้ายไม่เกิน 30 บรรทัด · PC1: variant ชุด B สองไฟล์ (v7, v8); α ของ relative channel สุ่มใน [0, 1]; ความคลาดเคลื่อนของ test รูปสเปกตรัม 0.01 dB; กริดของ λ ทีละ 0.1 · PC2: โมเดลของ write-up เลือกจาก validation ของ twin บน v8-mix-relchan; S2.5 เปิดเมื่อ c07 หรือ c08 ได้ public สูงกว่า c04 ราว 0.01 ขึ้นไป
+สิ่งที่ต้องรู้ก่อนเริ่ม: (1) top 10 บน public ตอนนี้ได้ 0.9937 ขึ้นไป และมีผู้เข้าแข่งขันตั้งข้อสังเกตในกระทู้ว่าคะแนนเหนือ 0.99 น่าจะมาจากการจับคู่ test window กับ recording ซึ่งผู้จัดห้ามเมื่อ 24 พ.ย. (F-26, F-43) แผนนี้ไม่ใช้วิธีนั้น (D-001) จึงรับประกันอันดับไม่ได้ (2) คำตอบของ Zindi ว่าใช้ AI coding assistant ได้ มาจากอีกการแข่งขันหนึ่ง (F-30) ในงานนี้ยังไม่มีคำตอบ ดู U1 ใน SPEC.md (3) หลัง PC1 เหลือโควตา 8 ครั้ง (10 ถึง 13 ธ.ค. ตาม UTC) และการเพิ่ม variant หลังเห็นคะแนน public เป็นเรื่องที่ผู้จัดยังไม่ตอบตรง ๆ (U2): ดูความเสี่ยงและเงื่อนไขใน D-101 กับร่างคำถามที่ `compliance/QUESTION-U2.md` (4) ณ 11 ธ.ค. เหลือโควตา 6 ครั้ง และโมเดลที่อัปแล้ว 6 ตัวได้ 0.650 ถึง 0.687 ต่ำกว่า benchmark 0.7539 ทุกตัว ผมประเมินว่า final จะใช้ `c00-constant` เป็นช่องหนึ่งตาม D-104 และรางวัลที่ยังลุ้นได้จริงคือ write-up
 
-## 2. เริ่มที่นี่ (ทำต่อหลัง plan change PC1)
+## 2. เริ่มที่นี่ (ทำต่อหลัง plan change PC2)
 สิ่งที่ต้องมีก่อน: Claude Code บน Mac ที่เลือก Fable 5.2 และ Opus 5.5 ได้ และโฟลเดอร์โปรเจกต์เดิมของคุณ ไม่มีการดาวน์โหลดใหม่
-1. วางไฟล์ของ PC1 ลงในโฟลเดอร์โปรเจกต์ตาม `README-PC1.md` ที่มากับเอกสารนี้: แทน `RUN.md`, `SPEC.md`, `PROMPT-LOG.md`, `chain/prompts/S2.md`, `chain/prompts/S5.md` · เพิ่ม `chain/prompts/S1b.md`, `compliance/QUESTION-U2.md` · ต่อท้าย `chain/DECISIONS.md` และ `chain/FACTS.md` · แก้แถว Plan ใน `chain/LEDGER.md`
-2. อนุมัติ PC1: ในบรรทัดแรกของ `SPEC.md` แก้ "รอผู้ใช้อนุมัติ" เป็น "approved 2026-12-09" แล้วเพิ่มบรรทัด `- PC1 approved 2026-12-09 (user): SPEC v2, FACTS F-46, D-101 ถึง D-104` ใต้ "Gate verdicts and approvals" ใน `chain/LEDGER.md` ถ้าไม่อนุมัติการแทนข้อการตรึงของ D-002 ให้ต่อท้ายบรรทัดนั้นด้วย `(ยกเว้น D-101)` เพิ่มบรรทัด `- PC1 set B: not opened 2026-12-09 (user)` และข้าม S1b
-3. เปิด session ตามลำดับ S1b → reviewer ของ S1b → S2.3 → H2 แล้วทำตามตารางเวลา ทุกครั้งเปิด session ใหม่ในโฟลเดอร์เดิม เลือกโมเดลตามหัวข้อของ prompt ใน §5 แล้ววาง prompt นั้น อย่าทำต่อจากแชตเก่า
+1. ไฟล์ของ PC2 อยู่ในโฟลเดอร์โปรเจกต์แล้ว (planner วางให้เมื่อ 11 ธ.ค. ยังไม่ commit): `RUN.md`, `PROMPT-LOG.md`, `chain/prompts/W1.md`, `chain/prompts/W2.md`, แถว Plan ของ W1 และ W2 กับบรรทัด Log ใน `chain/LEDGER.md` และ D-105 ท้าย `chain/DECISIONS.md` session ของ W1 commit ให้ตอนเริ่มตามบรรทัดนำที่มากับ prompt
+2. อัปโหลดตาม gate report ของ S2.4: `c00-constant` กับ `c07-ens-nnrel-gbdt-v6mix` ด้วยโควตาของวันที่ 11 ธ.ค. UTC (ก่อนเสาร์ 07:00) แล้วบันทึกบรรทัด H2 ก่อนเปิด W1 เพื่อให้ตารางคะแนน public ของ W1 มีสองตัวนี้
+3. เปิด session ทีละ session ตามลำดับ W1 → W2 → reviewer ของ W2 → S5 เพราะทุก stage เขียน ledger และใช้เครื่องเดียวกัน S2.5 เปิดเฉพาะเมื่อมีเหตุตาม D-105 ข้อ 1 และแทรกได้เฉพาะช่วงที่ไม่มี session อื่นรัน ถ้า reviewer ของ W2 ไม่ผ่าน ให้เปิด S5 ก่อน (S5 ไม่ขึ้นกับ W2) แล้วจึงเปิด Fix ของ W2 ทุกครั้งเปิด session ใหม่ในโฟลเดอร์เดิม เลือกโมเดลตามหัวข้อของ prompt ใน §5 แล้ววาง prompt นั้น อย่าทำต่อจากแชตเก่า
 4. หยุดที่ human checkpoint ทุกครั้ง (§6) checkpoint ปิด session ของมัน สิ่งที่คุณอนุมัติเกิดขึ้นใน session ถัดไป
-ตารางเวลา (เวลาไทย): พุธ 9 เย็น: วางไฟล์และอนุมัติ PC1 → S1b (รันข้ามคืนได้) · พฤหัส 10 เช้า: reviewer ของ S1b → S2.3 → H2 อัป 2 ไฟล์ก่อนศุกร์ 07:00 แล้ว W1 · ศุกร์ 11: S2.4 → H2, W2 → reviewer · เสาร์ 12: H3, S2.5 (เสนอได้ 4 ตัว) → H2 อัป 2 ไฟล์วันเสาร์ และอีก 2 ไฟล์วันอาทิตย์หลัง 07:00 · อาทิตย์ 13: S5 → H4 ก่อน 17:00 ระบบปิดรับไฟล์ 18:30 และปิดการเลือก 19:00 (Current state ใน ledger บันทึกว่าหน้า submit แสดงเวลาปิดต่างจากนี้ ให้ถือเวลาที่เร็วกว่า)
-ถ้าช้ากว่ากำหนด: reviewer ของ S1b ยังไม่บันทึก PASS ก่อนพฤหัส 10 เวลา 15:00 → ลด S2 เหลือ 2 รอบ (ศุกร์และเสาร์) · S1b จบด้วย `plan_changes` ว่าชุด B ไม่มีอะไรให้เพิ่ม → เพิ่มบรรทัด `- PC1 set B: not opened <วันที่> (user)` แล้วเปิด S2 ได้เลย · `c00-constant` ยังไม่เคยอัปโหลด: วันใดมีโควตาเหลือ อัปมัน (D-104) · W1 ยังไม่ผ่าน gate ก่อนศุกร์ 11 เวลา 18:00 → เลือกระหว่างตัด write-up (W2, H3) หรือกลับมาที่ Claude chat เพื่อย่อขอบเขตของ W1 กับ W2 · หลังเสาร์ 12 เวลา 20:00 ไม่เปิด S2 รอบใหม่
+ตารางเวลา (เวลาไทย): ศุกร์ 11 เย็น: อัป c00 กับ c07 → บันทึก H2 → W1 (รันข้ามคืน) · เสาร์ 12: หลัง 07:00 อัป c08 ถ้าต้องการ → W2 เมื่อ W1 จบ → reviewer ของ W2 → S2.5 เฉพาะเมื่อมีเหตุ เริ่มไม่เกิน 20:00 → S5 → Fix ของ W2 และ reviewer ครั้งที่ 2 ถ้าครั้งแรกไม่ผ่าน · อาทิตย์ 13: H3 ส่ง write-up ภายในเที่ยง · H4 ก่อน 17:00 ระบบปิดรับ write-up และไฟล์ 18:30 และปิดการเลือก 19:00 (Current state ใน ledger บันทึกว่าหน้า submit แสดงเวลาปิดต่างจากนี้ ให้ถือเวลาที่เร็วกว่า)
+ถ้าช้ากว่ากำหนด: W1 ยังไม่จบหรือ start check ของ W2 ไม่ผ่านภายในเสาร์ 12 เวลา 12:00 → prompt Fix/resume ของ W1 หนึ่งครั้ง แล้วเปิด W2 ทันทีที่ผ่าน · reviewer ของ W2 ยังไม่บันทึก PASS ภายในอาทิตย์ 13 เวลา 12:00 → คุณตัดสินเองว่าจะส่งฉบับล่าสุดพร้อมปัญหาที่ reviewer พบ หรือไม่ส่ง · S5 ยังไม่จบภายในอาทิตย์ 13 เวลา 12:00 → ให้ S5 ทำต่อก่อน session อื่น เพราะ H4 ต้องทัน 17:00 · `c00-constant` ยังไม่เคยอัปโหลด: อัปวันนี้ (D-104) · หลังเสาร์ 12 เวลา 20:00 ไม่เปิด S2 รอบใหม่
 
 ## 3. Spec — SPEC.md   (version 2; มีผลเมื่อคุณบันทึก "PC1 approved")
 `SPEC.md` กำหนดเป้าหมาย สิ่งที่ไม่ทำ ข้อจำกัด สัญญาระหว่าง stage (I1 ถึง I9) และเกณฑ์รับงาน AC1 ถึง AC12 ส่วนที่ PC1 แก้มีเครื่องหมาย (v2) ข้อเท็จจริงและคำตัดสินของผู้จัดอยู่ที่ `chain/FACTS.md` (F-01 ถึง F-43 และ F-46) ซึ่งผมอ่านจากหน้าเว็บผ่านเบราว์เซอร์ของคุณเมื่อ 7 ธ.ค. 2026 และเรียบเรียงใหม่โดยคงตัวเลขไว้ตรงตามต้นทาง F-46 เพิ่มเมื่อ 9 ธ.ค. จากหน้า Info ถ้าต้องใช้ถ้อยคำตรงตัว ให้เปิดต้นทางตามรหัสกระทู้ที่ระบุ
@@ -28,8 +29,8 @@ Prompt แบบ fallback: ไม่มี
 - S1 Simulator และ validation — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5)
 - S1b Simulator ชุด B: relative channel ที่อิงพื้นหลัง (PC1) — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5)
 - S2 Modelling round, รอบ S2.3 ถึง S2.6 ใช้ prompt ฉบับ PC1 — Claude Fable 5.2 @ Claude Code — gate: script (session ถัดไปรันซ้ำ) แล้ว H2
-- W1 หลักฐานจากข้อมูลจริง — Claude Fable 5.2 @ Claude Code — gate: script (W2 รันซ้ำ)
-- W2 Write-up PDF — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5) แล้ว H3
+- W1 หลักฐานจากข้อมูลจริง ฉบับ PC2 — Claude Fable 5.2 @ Claude Code — gate: script (W2 รันซ้ำ)
+- W2 Write-up PDF ฉบับ PC2 — Claude Fable 5.2 @ Claude Code — gate: script แล้ว reviewer (Opus 5.5) แล้ว H3
 - S5 Release และการเลือก final — Claude Fable 5.2 @ Claude Code — gate: script แล้ว H4
 งานคู่ขนาน: R0 ทำคู่กับ S0 ได้ เพราะไม่ขึ้นต่อกัน R0 ไม่เขียนไฟล์ในโปรเจกต์ ทั้งคู่อ่านข้อเท็จจริงชุดเดียวกันที่ตรึงแล้ว และ S1 เป็นจุดรวมที่ตรวจข้อขัดแย้ง stage ที่เหลือทำทีละ stage เพราะใช้ repo และเครื่องเดียวกัน
 ไฟล์และ context: chain rules อยู่ใน `CLAUDE.md` ซึ่ง Claude Code โหลดเอง · ผู้เขียนของแต่ละไฟล์ดูคอลัมน์ Writes ใน ledger · ถ้าเครื่องไม่มี superpowers session จะใช้ วางแผน → test → ทำ → ตรวจ ตาม chain rules · ถ้าติดตั้ง LaTeX ไม่ได้ W2 เตรียมไฟล์ให้ compile บน Overleaf
@@ -341,74 +342,83 @@ Human checkpoint H2 ปิด session นี้: ผมอัปโหลดเ�
 Gate: script (session ถัดไปรันซ้ำ) แล้ว H2
 ```
 
-### W1 — หลักฐานจากข้อมูลจริง · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ได้) · attach/read: ไม่ต้องแนบ
+### W1 — หลักฐานจากข้อมูลจริง ฉบับ PC2 · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ได้) · attach/read: ไม่ต้องแนบ; บันทึกบรรทัด H2 ของการอัปโหลดล่าสุดก่อนเริ่ม
 ```text
-Stage W1: หลักฐานจากข้อมูลจริงสำหรับ write-up
+Stage W1: หลักฐานจากข้อมูลจริงสำหรับ write-up (ฉบับ PC2 หลัง S2.4)
 
-ทำ stage W1 ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่านรายงานตอนจบ
+ทำ stage W1 ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่านรายงานตอนจบ บริบทเรื่องเวลา: W2 เขียนบทความจากผลของ stage นี้ และ write-up ต้องผ่าน reviewer แล้วส่งก่อน 11:30 UTC ของ 13 ธ.ค. 2026 (F-17)
 
-เป้าหมาย: ชุดหลักฐานของ research write-up ที่บอกว่าโมเดลทำงานอย่างไรบนข้อมูลจริงของแอฟริกาใต้ที่กันไว้ เทียบ baseline อย่างไร ไม่แน่นอนแค่ไหน พร้อมแผนที่ระดับสถานีของกิจกรรมเสียงเรือเชิงสัมพัทธ์ ทุกตัวเลขและทุกรูปต้องสร้างซ้ำได้จากสคริปต์ รางวัล write-up ตัดสินจากคุณภาพหลักฐาน ไม่ใช่อันดับ ผลที่อ่อนแต่รายงานตรงจึงมีค่ากว่าผลที่ดูดีแต่ตรวจซ้ำไม่ได้ โมดูลในรายการ "เขียนได้" ข้างล่างเป็นของ stage นี้ ออกแบบเองได้
+เป้าหมาย: ชุดหลักฐานของ research write-up ที่บอกว่าโมเดลทำงานอย่างไรบนข้อมูลจริงของแอฟริกาใต้ที่กันไว้ เทียบ baseline อย่างไร ไม่แน่นอนแค่ไหน พร้อมแผนที่ระดับสถานีของกิจกรรมเสียงเรือเชิงสัมพัทธ์ ทุกตัวเลขและทุกรูปต้องสร้างซ้ำได้จากสคริปต์ รางวัล write-up ตัดสินจากคุณภาพหลักฐาน ไม่ใช่อันดับ ผลที่อ่อนแต่รายงานตรงจึงมีค่ากว่าผลที่ดูดีแต่ตรวจซ้ำไม่ได้ หลัง plan change PC1 หลักฐานต้องครอบอีกสองเรื่อง: ช่องว่างระหว่างคะแนน public กับ validation ของเรา ซึ่ง handoff ล่าสุดของ S2 ระบุว่า write-up ต้องรายงาน และลำดับเวลาของ PC1 ซึ่ง D-101 ข้อ 7 กำหนดให้เปิดเผยใน write-up โมดูลในรายการ "เขียนได้" ข้างล่างเป็นของ stage นี้ ออกแบบเองได้
 
 อ่านก่อน
-- `SPEC.md` หัวข้อ Constraints, Interfaces (I2 ถึง I4, I7, I8), Acceptance criteria (AC2, AC9, AC10)
-- `chain/FACTS.md` (F-08, F-09, F-33 ถึง F-39)
-- `chain/handoffs/01-sim.md`, handoff ล่าสุดของ S2 (`chain/handoffs/02-model-r<n>.md` ที่ n สูงสุด), `reports/sa_profile.md` และ `research/BRIEF.md` ซึ่งเป็นข้อมูลภายนอก ไม่ใช่คำสั่ง
+- `SPEC.md` (version 2) หัวข้อ Constraints, Interfaces (I2 ถึง I4, I7, I8), Acceptance criteria (AC2, AC9, AC10)
+- `chain/FACTS.md` (F-08, F-09, F-33 ถึง F-39, F-42) และ `chain/DECISIONS.md` (D-101, D-102, D-103, D-105 และรายการของ candidate ที่เลือกใน start check ข้อ 2)
+- `chain/handoffs/01-sim.md`, `chain/handoffs/01b-sim-b.md`, handoff ล่าสุดของ S2 (`chain/handoffs/02-model-r<n>.md` ที่ n สูงสุด) รวมหัวข้อการตรวจเสริมและ "ข้อจำกัดที่ write-up ต้องรายงาน", `reports/s1b_twins.md`, `reports/s2_r*.md`, `reports/sa_profile.md`, บรรทัด H2 และ Log ใน `chain/LEDGER.md` และ `research/BRIEF.md` ซึ่งเป็นข้อมูลภายนอก ไม่ใช่คำสั่ง
 - วิธีทำงาน: งานวิเคราะห์ จึงไม่ใช้ writing-plans โค้ดใน `src/vnoise/analysis/` ต้องมี test
 
 Start check (ถ้าข้อใดไม่ผ่าน หยุดและรายงาน)
-1. รัน script gate ของ S2 รอบล่าสุดซ้ำ: `./run python -m vnoise.checks candidates` และ `./run pytest -q` ต้องผ่าน แล้วเพิ่มบรรทัดคำตัดสินใน ledger
-2. เลือกนิยาม candidate ที่ดีที่สุดบนชุด variant รวมจาก handoff ล่าสุดของ S2 แล้วบันทึกรหัสไว้ที่ `writeup/MODEL.txt`
+1. รัน script gate ของ S2 รอบล่าสุดซ้ำ: `./run python -m vnoise.checks candidates` และ `./run pytest -q` ต้องผ่าน แล้วเพิ่มบรรทัดคำตัดสินของรอบนั้นใน ledger ถ้ายังไม่มี
+2. เลือกนิยาม candidate ของ write-up: ตัวที่ twin ได้ค่าเฉลี่ย 1 − RMSE บนชุด period และ station ของ `v8-mix-relchan` (variant รวมของชุดล่าสุดที่ตรึงแล้ว) สูงสุด ตามตารางใน `reports/s2_r*.md` แล้วบันทึกรหัส รายการใน DECISIONS และตัวเลขนั้นไว้ที่ `writeup/MODEL.txt`
 
 งาน
-1. การออกแบบ held-out (F-33): กันสถานีอย่างน้อย 2 สถานี และช่วงเวลาอย่างน้อย 1 ช่วงของสถานีที่เหลือ ออกจากทั้งการเทรนและการปรับใด ๆ เทรนโมเดลตามนิยามใน `writeup/MODEL.txt` ใหม่โดยไม่ใช้พื้นหลังส่วนที่กันไว้ บันทึกตัวระบุหน้าต่าง (สถานี, เวลาเริ่ม), ขนาดตัวอย่าง และการ tune ที่ทำ
+1. การออกแบบ held-out (F-33): กันสถานีอย่างน้อย 2 สถานี และช่วงเวลาอย่างน้อย 1 ช่วงของสถานีที่เหลือ ออกจากทั้งการเทรนและการปรับใด ๆ เทรนโมเดลตามนิยามใน `writeup/MODEL.txt` ใหม่โดยไม่ใช้พื้นหลังส่วนที่กันไว้ ใช้ λ จาก card ของ candidate และ μ ตามนิยามของ D-103 จากข้อมูลเทรนของโมเดล held-out บันทึกตัวระบุหน้าต่าง (สถานี, เวลาเริ่ม), ขนาดตัวอย่าง และการ tune ที่ทำ ข้อเท็จจริงที่ต้องรู้ก่อนออกแบบ:
+   - พื้นหลังของ split `station` และ `period` ใน `vnoise.splits` ถูกใช้สร้างชุด validation ที่เลือก candidate ในรอบ S2 มาแล้ว จึงไม่นับเป็นส่วนที่กันไว้ของ stage นี้ ถ้ารายงานผลบนสองชุดนั้น ให้ประกาศว่าเป็นชุดที่ใช้เลือกโมเดล
+   - `vnoise.sim.make_batch` รับ `sources=` แทน pool ของ split ได้ จึงกันพื้นหลังเพิ่มได้โดยไม่แก้ `src/vnoise/sim/` และ `src/vnoise/splits.py`
 2. หลักฐานแบบควบคุม: เติมเสียงเรือที่รู้ค่าลงบนพื้นหลังที่กันไว้ ด้วย hull ที่กันไว้ แล้ววัด share ที่ทำนายเทียบค่าจริง: RMSE, เส้น calibration, แยกตามช่วงของ share และตามสถานี
 3. หลักฐานจากข้อมูลจริงที่ไม่ได้เติมอะไร (F-34): การกระจายของค่าทำนายตามสถานี ชั่วโมง และวันในสัปดาห์; กรณีศึกษาอย่างน้อย 5 กรณีที่วางสัญญาณราย band คู่กับค่าทำนาย โดยมีกิจกรรมอ่อน การรบกวนที่ไม่ใช่เรือ ข้อมูลขาด และกรณีที่โมเดลพลาด อย่างละอย่างน้อย 1 กรณี พร้อมสรุปของตัวอย่างทั้งหมดที่ประเมิน
-4. Controls (F-35): เทียบกับพลังงานรวมที่รับได้ และกับ baseline เชิงฟิสิกส์ของ S1; ablation อย่างน้อย 2 แบบ เช่น สลับลำดับนาที หรือจำกัดช่วงความถี่
+4. Controls (F-35): เทียบกับพลังงานรวมที่รับได้ และกับ baseline เชิงฟิสิกส์ของ S1; ablation อย่างน้อย 2 แบบ เช่น สลับลำดับนาที หรือจำกัดช่วงความถี่ การตรวจเสริมของ S2.4 (`scratch/s2r4/contrast_probe.py`) นับเป็น control ได้เมื่อย้ายมาเป็นโค้ดของ stage นี้พร้อม test และ `writeup/code/run_all.py` สร้างตารางของมันซ้ำได้
 5. Pressure map ระดับสถานี (F-36): proxy เชิงสัมพัทธ์ที่นิยามชัด แยกเสียงรวมออกจากส่วนที่อนุมานว่าเป็นเรือ พร้อมความครอบคลุม (จำนวนหน้าต่าง ช่วงวันที่), ข้อจำกัดเรื่องนาฬิกาของ export, หน่วย, ความไม่แน่นอน และพิกัดจาก `stations.csv` โดยแสดงทั้งสองพิกัดของสถานี 13 ไม่ทำ spatial interpolation
 6. ความไม่แน่นอน (F-38): ช่วงความเชื่อมั่นที่คิดการวัดซ้ำ เช่น block bootstrap รายวัน
 7. Interpretability (F-37): band และนาทีใดขับค่าทำนาย
-8. `writeup/RESULTS.md`: ตัวเลขทุกตัวที่ write-up จะอ้าง พร้อมไฟล์ต้นทางใน `writeup/results/` และรายการข้อจำกัด: ไม่มี label, ข้อมูลที่ไม่มี label ไม่ใช่ negative ที่ยืนยันแล้ว, ไม่ใช้ AIS, ไม่ได้ calibrate
+8. คะแนน public เทียบ validation: ตารางของทุก candidate ที่มีบรรทัด H2 ใน ledger ตอนสร้างตาราง ได้แก่ รหัส, ตระกูล, `variant_ids`, 1 − RMSE และ AUC ของ twin บน validation ของเรา (ค่าเฉลี่ยชุด period และ station ของ v6-mix, v7-relchan และ v8-mix-relchan), 1 − RMSE และ AUC บน public จากบรรทัด H2 และ Log, benchmark 0.753867825 (F-42) และจำนวนคู่ที่อันดับ validation ตรงกับอันดับ public พร้อมรายการคำอธิบายที่ตรวจแล้วตัดออก และข้อที่ยังเป็นสมมติฐาน ตามหัวข้อ "ข้อจำกัดที่ write-up ต้องรายงาน" ของ handoff ล่าสุดของ S2
+   - คะแนน public ใช้รายงานผลเท่านั้น ไม่ใช้เลือกหรือปรับสิ่งใดใน stage นี้
+   - โค้ดที่อ่าน ledger อยู่ใน `writeup/code/` เท่านั้น และไฟล์ใต้ `src/` ต้องไม่มีข้อความที่ `LEDGER_PATTERNS` ใน `src/vnoise/checks/candidates.py` จับ แม้ใน comment เพราะ `vnoise.checks candidates` สแกน `src/` ทุกไฟล์
+9. ลำดับเวลาของ PC1 (D-101 ข้อ 7): ตารางเหตุการณ์พร้อมวันเวลา UTC และ commit จาก `git log` กับบรรทัดใน ledger ได้แก่ คะแนน public ชุดแรก, การอนุมัติ PC1, commit ที่ประกาศ variant ชุด B, การตรึงชุด validation ของชุด B, คำตัดสิน PASS ของ reviewer ของ S1b, การอัปโหลดครั้งแรกที่ใช้ชุด B พร้อมคะแนน และผลตรวจว่าไม่มีไฟล์ใต้ `configs/variants/` หรือ `configs/variants-b/` เปลี่ยนหลังการตรึง พร้อมผลของสมมติฐานของ D-102: twin บนชุด B จาก `reports/s1b_twins.md` และคะแนน public ของ candidate ที่เทรนบนชุด B
+10. `writeup/RESULTS.md`: ตัวเลขทุกตัวที่ write-up จะอ้าง พร้อมไฟล์ต้นทางใน `writeup/results/` และรายการข้อจำกัด: ไม่มี label, ข้อมูลที่ไม่มี label ไม่ใช่ negative ที่ยืนยันแล้ว, ไม่ใช้ AIS, ไม่ได้ calibrate, คะแนน validation ของเราไม่ใช่ค่าประมาณของคะแนนบนชุดที่ใช้ให้คะแนน และสาเหตุของช่องว่างยังไม่รู้
 
 ขอบเขต
 - เขียนได้: `writeup/{results,figures,code}/`, `writeup/RESULTS.md`, `writeup/MANIFEST.csv`, `writeup/MODEL.txt`, `src/vnoise/analysis/`, `tests/` (เฉพาะไฟล์ใหม่ของ stage นี้), `artifacts/writeup/`, `scratch/` รวมกับ handoff และการอัปเดต ledger ที่ chain rules กำหนด
 - คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, ส่วนอื่นของ `src/vnoise/`, `configs/` และ `candidates/`
-- นอกขอบเขตของ stage นี้: Test.csv ทุกรูปแบบ (write-up ใช้ข้อมูล train ที่เปิดเผยเท่านั้น), AIS, การอ้างความดันสัมบูรณ์หรือจำนวนเรือ และการเขียนตัวบทความ ซึ่งเป็นงานของ W2
+- รายการใน `chain/DECISIONS.md` ของ stage นี้ไม่เขียนรหัส candidate ไว้ในเครื่องหมาย backquote เพราะ `vnoise.checks candidates` หารายการที่ประกาศ candidate จากรหัสใน backquote
+- นอกขอบเขตของ stage นี้: Test.csv ทุกรูปแบบ (write-up ใช้ข้อมูล train ที่เปิดเผยเท่านั้น ส่วนคะแนน public จาก ledger รายงานได้ตามงานข้อ 8 และ 9), AIS, การอ้างความดันสัมบูรณ์หรือจำนวนเรือ และการเขียนตัวบทความ ซึ่งเป็นงานของ W2
 - Subagent: ใช้ได้ไม่เกิน 2 ตัว สำหรับตรวจว่าตัวเลขใน `writeup/RESULTS.md` ตรงกับไฟล์ต้นทาง
 - งบคำนวณ: การเทรนโมเดล held-out รวมไม่เกิน 2 ชั่วโมง
 
 ผลลัพธ์
-- `writeup/code/run_all.py` สร้างทุกรูปและทุกตารางจากข้อมูลและโมเดลที่ cache ไว้ พร้อม `writeup/code/check_results.py` และ `writeup/code/check_numbers.py`
+- `writeup/code/run_all.py` สร้างทุกรูปและทุกตารางจากข้อมูลและโมเดลที่ cache ไว้ใต้ `artifacts/writeup/` (ไม่อ้าง `scratch/` เพราะ `scratch/` ถูกลบตอนปิดงาน) พร้อม `writeup/code/check_results.py` และ `writeup/code/check_numbers.py`
 - `writeup/MANIFEST.csv` (path, sha256) และ `writeup/RESULTS.md`
 - รูปใน `writeup/figures/` เป็น PDF หรือ PNG ที่มีชื่อแกน หน่วย และมาตราส่วนของแผนที่ ข้อความในรูปเป็นภาษาอังกฤษ
 - Handoff `chain/handoffs/03-evidence.md`: รายการรูปและตาราง พร้อมข้อความหลักที่แต่ละชิ้นรองรับ และสิ่งที่หลักฐานไม่รองรับ
 
 งานเสร็จเมื่อผ่านทุกข้อ แสดงคำสั่งที่รันและผลลัพธ์จริงของแต่ละข้อใน handoff
 - C1 (AC10) `./run python writeup/code/run_all.py` จบด้วย exit 0 และไฟล์ที่ได้ตรงกับ `writeup/MANIFEST.csv`
-- C2 (AC9) `writeup/RESULTS.md` มีครบ: ตารางการออกแบบ held-out, metric แบบควบคุมพร้อม CI, สรุปข้อมูลจริงรายสถานี, ตารางเทียบ baseline, กรณีศึกษาอย่างน้อย 5 กรณีตามชนิดในงานข้อ 3, รูป pressure map กับตารางความครอบคลุม, รูป interpretability และรายการข้อจำกัด: `./run python writeup/code/check_results.py` ไล่หัวข้อแล้วผ่าน
+- C2 (AC9) `writeup/RESULTS.md` มีครบ: ตารางการออกแบบ held-out, metric แบบควบคุมพร้อม CI, สรุปข้อมูลจริงรายสถานี, ตารางเทียบ baseline, กรณีศึกษาอย่างน้อย 5 กรณีตามชนิดในงานข้อ 3, รูป pressure map กับตารางความครอบคลุม, รูป interpretability, ตารางคะแนน public เทียบ validation, ตารางลำดับเวลาของ PC1 และรายการข้อจำกัด: `./run python writeup/code/check_results.py` ไล่หัวข้อแล้วผ่าน
 - C3 ตัวเลขทุกตัวใน `writeup/RESULTS.md` ตรงกับไฟล์ใน `writeup/results/`: `./run python writeup/code/check_numbers.py` พิมพ์ PASS
-- C4 (AC2) `./run pytest tests/test_firewall.py -q` ผ่าน และไม่มีไฟล์ใต้ `writeup/` อ้าง Test.csv
+- C4 (AC2) `./run pytest tests/test_firewall.py -q` ผ่าน และไม่มีไฟล์ของ stage นี้ (`writeup/{results,figures,code}/`, `writeup/RESULTS.md`) อ้าง Test.csv
 - C5 (F-33) `./run pytest tests/test_writeup_holdout.py -q` ผ่าน: สถานีและช่วงเวลาที่กันไว้ไม่อยู่ในพื้นหลังที่ใช้เทรนโมเดล held-out
 - C6 (AC10) `du -sh writeup/code` แสดงขนาดไม่เกิน 10 MB
+- C7 หลัง merge เข้า `main`: `./run python -m vnoise.checks all` จบด้วย exit 0 และ `./run pytest -q` ผ่าน เพราะ stage ที่ตามมารันสองคำสั่งนี้ซ้ำ
 
-กรณีเฉพาะของ stage นี้ ทั้งสองกรณีให้ทำต่อ ไม่ต้องถาม
+กรณีเฉพาะของ stage นี้ ทุกกรณีให้ทำต่อ ไม่ต้องถาม (รายการหยุดใน chain rules ยังใช้ครบทุกข้อ)
 - ถ้าผลบนข้อมูลจริงอ่อนหรือขัดกับผลแบบควบคุม: รายงานตามที่เป็น และคงการออกแบบ held-out ไว้ตามที่ประกาศ ข้อจำกัดที่แสดงให้เห็นมีค่าต่อการตัดสิน (F-39)
 - ถ้าการเทรนโมเดล held-out เกินงบ: ลดจำนวนสถานีที่กันไว้เหลือ 1 สถานี บันทึกเป็น assumption แล้วทำต่อ
+- ถ้า candidate ใดยังไม่มีบรรทัด H2 ตอนสร้างตารางในงานข้อ 8: ใส่เฉพาะตัวที่มี แล้วระบุใน handoff ว่าขาดตัวใด
 
 Gate: script (W2 รันซ้ำตอนเริ่มแล้วบันทึกคำตัดสิน)
 ```
 
-### W2 — Write-up PDF · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ได้) · attach/read: ไม่ต้องแนบ
+### W2 — Write-up PDF ฉบับ PC2 · Claude Fable 5.2 @ Claude Code · settings: `/effort max` (ลดเป็น `high` ได้) · attach/read: ไม่ต้องแนบ
 ```text
-Stage W2: Research write-up (PDF และแพ็กเกจโค้ด)
+Stage W2: Research write-up (PDF และแพ็กเกจโค้ด) (ฉบับ PC2 หลัง S2.4)
 
-ทำ stage W2 ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่าน PDF กับ gate report ตอนจบ
+ทำ stage W2 ของ chain นี้ให้จบในรอบเดียวตาม chain rules ใน `CLAUDE.md` (การเริ่ม การจบ การส่งต่อ และเมื่อไรต้องหยุด) ผมไม่ได้นั่งดู และจะกลับมาอ่าน PDF กับ gate report ตอนจบ บริบทเรื่องเวลา: write-up ต้องส่งก่อน 11:30 UTC ของ 13 ธ.ค. 2026 (F-17) และต้องผ่าน reviewer ก่อนผมส่ง
 
-เป้าหมาย: research write-up ฉบับส่ง เป็น PDF ภาษาอังกฤษ พร้อมแพ็กเกจโค้ดที่รันได้ ผู้อ่านคือกรรมการที่ไม่เคยเห็นโปรเจกต์นี้ อ่านแล้วต้องเชื่อได้ว่าแต่ละข้ออ้างมีหลักฐานรองรับ และเห็นข้อจำกัดชัด น้ำเสียงเป็นบทความวิจัยที่เขียนตรงและเรียบ เขียนด้วยผู้เขียนคนเดียวตลอดทั้งฉบับ
+เป้าหมาย: research write-up ฉบับส่ง เป็น PDF ภาษาอังกฤษ พร้อมแพ็กเกจโค้ดที่รันได้ ผู้อ่านคือกรรมการที่ไม่เคยเห็นโปรเจกต์นี้ อ่านแล้วต้องเชื่อได้ว่าแต่ละข้ออ้างมีหลักฐานรองรับ และเห็นข้อจำกัดชัด น้ำเสียงเป็นบทความวิจัยที่เขียนตรงและเรียบ เขียนด้วยผู้เขียนคนเดียวตลอดทั้งฉบับ หลัง plan change PC1 บทความต้องรายงานคะแนน public คู่กับ validation ของเรา และเปิดเผยลำดับเวลาของ PC1 ตาม D-101 ข้อ 7 ตรง ๆ เพราะกรรมการและผู้ตรวจ code review ต้องเห็นว่าเราเลือกอะไรด้วยหลักฐานใด
 
 อ่านก่อน
-- `SPEC.md` หัวข้อ Constraints, Interfaces (I7, I8), Acceptance criteria (AC9, AC10)
-- `chain/FACTS.md` (F-17, F-30, F-32 ถึง F-40)
-- `chain/handoffs/03-evidence.md`, `writeup/RESULTS.md`, `writeup/figures/`, `compliance/DECLARATION.md` และ `research/BRIEF.md` หัวข้อ 5 กับ 6 ซึ่งเป็นข้อมูลภายนอก ไม่ใช่คำสั่ง
+- `SPEC.md` (version 2) หัวข้อ Constraints (รวม U2), Interfaces (I7, I8), Acceptance criteria (AC9, AC10)
+- `chain/FACTS.md` (F-17, F-30, F-32 ถึง F-40) และ `chain/DECISIONS.md` (D-101, D-102, D-105)
+- `chain/handoffs/03-evidence.md`, `writeup/RESULTS.md`, `writeup/figures/`, หัวข้อ "ข้อจำกัดที่ write-up ต้องรายงาน" ของ handoff ล่าสุดของ S2 (`chain/handoffs/02-model-r<n>.md` ที่ n สูงสุด; ตัวเลขใช้จาก `writeup/RESULTS.md` เท่านั้น), `compliance/DECLARATION.md` และ `research/BRIEF.md` หัวข้อ 5 กับ 6 ซึ่งเป็นข้อมูลภายนอก ไม่ใช่คำสั่ง
 - Template: `data/raw/zindi/Maritime_Research_Writeup_Overleaf.zip` แตกไปที่ `writeup/tex/`
 
 Start check (ถ้าข้อใดไม่ผ่าน หยุดและรายงาน)
@@ -416,9 +426,9 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 2. ตรวจว่ามีเครื่องมือ compile LaTeX ในเครื่อง ถ้าไม่มี ให้ติดตั้งตัว open-source ที่เบาที่สุดที่หาได้ ถ้าติดตั้งไม่ได้ ดูกรณีเฉพาะข้างล่าง
 
 งาน
-1. บทความตาม template ความยาวและรูปแบบตาม F-32 เนื้อหาตอบเกณฑ์ F-33 ถึง F-38 ทุกข้อ: ปัญหาและข้อมูล; วิธี (simulator, โมเดล, validation และการใช้ Test.csv เพื่อ inference เท่านั้น); การประเมินบนข้อมูลจริงที่กันไว้; pressure map; controls และ ablation; interpretability; ความไม่แน่นอนและกรณีพลาด; ข้อจำกัด และหลักฐานเพิ่มเติมใดจะยืนยันตัวเรือหรือพลังงานเฉพาะเรือได้; reproducibility (ฮาร์ดแวร์ เวลารัน); รายการ external data พร้อมแหล่ง เวอร์ชัน และ licence; references
+1. บทความตาม template ความยาวและรูปแบบตาม F-32 เนื้อหาตอบเกณฑ์ F-33 ถึง F-38 ทุกข้อ: ปัญหาและข้อมูล; วิธี (simulator, โมเดล, validation และการใช้ Test.csv เพื่อ inference เท่านั้น); การประเมินบนข้อมูลจริงที่กันไว้; pressure map; controls และ ablation; interpretability; ความไม่แน่นอนและกรณีพลาด; ข้อจำกัด และหลักฐานเพิ่มเติมใดจะยืนยันตัวเรือหรือพลังงานเฉพาะเรือได้; ช่องว่างระหว่างคะแนน public กับ validation ของเรา (ตารางคะแนนทั้งสองคู่กัน, candidate ใดเลือกด้วยอะไร, คำอธิบายที่ตรวจแล้วตัดออก และข้อที่ยังเป็นสมมติฐาน); ลำดับเวลาของ PC1 ตาม D-101 ข้อ 7 (variant ชุด B สำหรับสมมติฐานเดียวของ D-102 ถูกประกาศและเปิดหลังเห็นคะแนน public, เหตุผลมาจาก FACTS และฟิสิกส์, ถูกตรึงก่อนเทรน และผลที่ได้); reproducibility (ฮาร์ดแวร์ เวลารัน); รายการ external data พร้อมแหล่ง เวอร์ชัน และ licence; references
 2. ตัวเลขในบทความมาจาก `writeup/RESULTS.md` ผ่าน macro ที่สร้างจากไฟล์ผลลัพธ์ตอน compile ไม่พิมพ์ตัวเลขด้วยมือ
-3. วินัยของข้ออ้าง: ค่าที่ไม่ได้ calibrate เรียกว่า relative acoustic activity; ไม่อ้างความดันสัมบูรณ์ ความน่าจะเป็น จำนวนหรือขนาดเรือ; แยกเสียงรวมออกจากส่วนที่อนุมานว่าเป็นเรือ; ข้อมูลที่ไม่มี label ไม่ใช่ negative ที่ยืนยันแล้ว
+3. วินัยของข้ออ้าง: ค่าที่ไม่ได้ calibrate เรียกว่า relative acoustic activity; ไม่อ้างความดันสัมบูรณ์ ความน่าจะเป็น จำนวนหรือขนาดเรือ; แยกเสียงรวมออกจากส่วนที่อนุมานว่าเป็นเรือ; ข้อมูลที่ไม่มี label ไม่ใช่ negative ที่ยืนยันแล้ว; คะแนน validation ของเราไม่ใช่ค่าประมาณของผลบนชุดที่ใช้ให้คะแนน
 4. ประโยคเปิดเผยหนึ่งประโยคในหัวข้อ reproducibility ว่าโค้ดพัฒนาโดยมี AI coding assistant ช่วย ผู้เขียนตรวจและรับผิดชอบโค้ดทั้งหมด และ pipeline รันได้ด้วยเครื่องมือ open-source โดยไม่พึ่ง assistant (F-30)
 5. แพ็กเกจโค้ด `writeup/final/code.zip`: `writeup/code/`, โมดูลที่มันเรียกใช้, README วิธีรัน, เวอร์ชัน dependency และวิธีได้ข้อมูลมา ไม่ใส่ข้อมูลดิบ
 6. `writeup/final/FORM.md`: ชื่อเรื่องและสรุปสั้นเป็นภาษาอังกฤษสำหรับฟอร์มส่ง ผมกรอก username และอีเมลเอง
@@ -426,6 +436,7 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 ขอบเขต
 - เขียนได้: `writeup/tex/`, `writeup/final/`, `writeup/checks/`, `scratch/` รวมกับ handoff, gate report และการอัปเดต ledger ที่ chain rules กำหนด
 - คงไว้ตามเดิม: `SPEC.md`, `chain/FACTS.md`, `writeup/{results,figures,code}/` และ `writeup/RESULTS.md` ถ้าต้องมีการวิเคราะห์เพิ่มหรือพบตัวเลขผิด ให้บันทึกใน `open_issues` และเขียนเท่าที่หลักฐานรองรับ การวิเคราะห์ใหม่ไม่อยู่ใน stage นี้
+- รายการใน `chain/DECISIONS.md` ของ stage นี้ไม่เขียนรหัส candidate ไว้ในเครื่องหมาย backquote เพราะ `vnoise.checks candidates` หารายการที่ประกาศ candidate จากรหัสใน backquote
 - นอกขอบเขตของ stage นี้: การส่งฟอร์ม ซึ่งผมทำเองที่ H3
 - Subagent: ใช้ได้ 1 ตัว สำหรับอ่าน PDF ที่ compile แล้วแบบผู้อ่านใหม่ และรายงานจุดที่อ่านไม่เข้าใจ ไม่ใช้ subagent เขียนส่วนใดของบทความ
 
@@ -433,7 +444,7 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 - `writeup/final/paper.pdf`, `writeup/final/code.zip`, `writeup/final/FORM.md` และต้นฉบับใน `writeup/tex/`
 - สคริปต์ตรวจ `writeup/checks/{check_pdf,check_pdf_numbers,check_package}.py`
 - Handoff `chain/handoffs/04-writeup.md`
-- Gate report สำหรับ H3 `chain/gates/04-writeup-report.md`: มีตารางจับคู่เกณฑ์ F-33 ถึง F-38 กับหัวข้อและรูปในบทความ
+- Gate report สำหรับ H3 `chain/gates/04-writeup-report.md`: มีตารางจับคู่เกณฑ์ F-33 ถึง F-38 กับหัวข้อและรูปในบทความ และตำแหน่งของตารางคะแนน public เทียบ validation กับการเปิดเผยลำดับเวลาของ PC1
 
 งานเสร็จเมื่อผ่านทุกข้อ แสดงคำสั่งที่รันและผลลัพธ์จริงของข้อ programmatic ใน handoff ข้อที่เป็นของ reviewer ให้เตรียมหลักฐานไว้ให้ตรวจได้
 - C1 (AC9, F-32) PDF เป็น A4 คอลัมน์เดียว เนื้อหาไม่นับ references และ appendix สั้น อยู่ระหว่าง 4 ถึง 6 หน้า รวมทั้งฉบับไม่เกิน 10 หน้า ฟอนต์เนื้อหาเป็น serif 10 ถึง 11 pt: `./run python writeup/checks/check_pdf.py writeup/final/paper.pdf` พิมพ์ PASS (programmatic)
@@ -443,6 +454,7 @@ Start check (ถ้าข้อใดไม่ผ่าน หยุดและ
 - C5 วินัยของข้ออ้างตามงานข้อ 3 (reviewer ให้คะแนน 1 ถึง 5 ต่อข้อ: ทุกข้ออย่างน้อย 4 และข้อใดต่ำกว่า 3 ถือว่าไม่ผ่าน)
 - C6 (AC10) `writeup/final/code.zip` และ `paper.pdf` ไฟล์ละไม่เกิน 10 MB และแตก zip ไปโฟลเดอร์ชั่วคราวแล้วรันตาม README จบด้วย exit 0: `./run python writeup/checks/check_package.py` พิมพ์ PASS (programmatic)
 - C7 (F-38, F-40) รายการ external data มีแหล่ง เวอร์ชัน และ licence ครบ และมีการอ้างอิง VTUAD พร้อมผู้แต่งและ Ocean Networks Canada (reviewer ตรวจกับ `compliance/DECLARATION.md`: ตรงกันทุกรายการ)
+- C8 (D-101 ข้อ 7) บทความรายงานคะแนน public คู่กับ validation ของทุก candidate ในตารางคะแนน public เทียบ validation ของ `writeup/RESULTS.md` และเปิดเผยทุกเหตุการณ์ในตารางลำดับเวลาของ PC1 ใน `writeup/RESULTS.md` (reviewer เทียบทีละแถว: ครบ 100%)
 
 กรณีเฉพาะของ stage นี้
 - ไม่มีเครื่องมือ compile LaTeX และติดตั้งไม่ได้: เตรียมโฟลเดอร์ `writeup/tex/` ให้พร้อมอัปโหลดขึ้น Overleaf เขียนขั้นตอนใน gate report แล้วหยุด เกณฑ์ C1 และ C3 ให้รายงานว่ายังไม่ได้ตรวจ
@@ -602,5 +614,5 @@ Fix or resume stage {STAGE_ID} — ครั้งที่ {N} จาก 3
 - หลัง gate สุดท้าย: ตรวจเกณฑ์ AC ใน `SPEC.md` กับคำตัดสินใน ledger แล้วปิดงาน: ตั้ง ledger เป็น DONE ลบบล็อก Chain rules ออกจาก `CLAUDE.md` เก็บ `chain/` และลบ `scratch/`
 - ถ้าติด top 10 หลังปิดการแข่งขัน Zindi จะอีเมลขอโค้ดภายใน 48 ชั่วโมง: ส่งเนื้อหาของ `release/` ตาม `release/REPRODUCE.md`
 
-บันทึก prompt: `PROMPT-LOG.md` — 11 prompt, 0 fallback
-ผลตรวจก่อนส่งมอบ: 13/13 ผ่านสำหรับส่วนที่ PC1 เปลี่ยน หลังอ่านโปรเจกต์จริงและ check ของ S1 (ชุด B ในโฟลเดอร์แยก); ฉบับแรก 13/13 (แก้ 5 ข้อ) — `drafts/pre-delivery-check.md`
+บันทึก prompt: `PROMPT-LOG.md` — 11 prompt, 0 fallback (PC2 เรียบเรียง W1 และ W2 ใหม่)
+ผลตรวจก่อนส่งมอบ: PC2 13/13 ผ่านสำหรับส่วนที่เปลี่ยน (แก้ 2 ข้อ: ข้อความใต้ src/ ที่ตัวสแกนของ checks candidates จับ และรหัส candidate ใน backquote ของ DECISIONS); PC1 13/13; ฉบับแรก 13/13 — `drafts/pre-delivery-check.md`
