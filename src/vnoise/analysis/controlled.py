@@ -232,3 +232,15 @@ def auc_scorer(y_added: Any, score_pred: Any) -> Callable[[Any], float]:
         return float(np.sum(positive * credit) / (total_positive * total_negative))
 
     return scorer
+
+
+def largest_errors(y_share: Any, share_pred: Any, n: int = 10) -> np.ndarray:
+    """Positions of the ``n`` largest absolute errors, largest first (ties: lowest position)."""
+    error = np.abs(np.asarray(share_pred, dtype=np.float64) - np.asarray(y_share, dtype=np.float64))
+    return np.argsort(-error, kind="stable")[: int(n)]
+
+
+def largest_miss(y_share: Any, share_pred: Any) -> int:
+    """Position of the largest under-estimate: the true share exceeds the prediction most."""
+    shortfall = np.asarray(y_share, dtype=np.float64) - np.asarray(share_pred, dtype=np.float64)
+    return int(np.argmax(shortfall))

@@ -113,3 +113,28 @@ def test_auc_scorer_gives_the_weighted_auc_of_the_validation_metric():
         weights = rng.integers(0, 4, 300).astype(float)
         assert scorer(weights) == pytest.approx(ev.roc_auc(added, score, weights))
     assert np.isnan(scorer(np.where(added, 0.0, 1.0)))  # no weight on windows with an addition
+
+
+def test_largest_errors_come_in_order_of_size_whatever_their_sign():
+    y_true = np.array([0.0, 0.5, 0.9, 0.2, 0.0])
+    y_pred = np.array([0.6, 0.5, 0.1, 0.3, 0.05])
+    assert controlled.largest_errors(y_true, y_pred, 3).tolist() == [2, 0, 3]
+    assert controlled.largest_errors(y_true, y_pred, 99).tolist() == [2, 0, 3, 4, 1]
+
+
+def test_largest_errors_break_ties_by_position():
+    y_true = np.array([0.0, 0.4, 0.0, 0.8])
+    y_pred = np.array([0.5, 0.9, 0.5, 0.3])
+    assert controlled.largest_errors(y_true, y_pred, 4).tolist() == [0, 1, 2, 3]
+
+
+def test_largest_miss_is_the_strongest_addition_the_prediction_left_out():
+    y_true = np.array([0.0, 0.9, 0.7, 0.3])
+    y_pred = np.array([0.95, 0.3, 0.05, 0.9])
+    assert controlled.largest_miss(y_true, y_pred) == 2
+
+
+def test_largest_miss_ignores_overestimates_however_large():
+    y_true = np.array([0.0, 0.2, 0.5])
+    y_pred = np.array([1.0, 0.1, 0.45])
+    assert controlled.largest_miss(y_true, y_pred) == 1

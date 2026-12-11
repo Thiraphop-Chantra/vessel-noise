@@ -98,6 +98,20 @@ def test_no_variant_file_changed_after_the_freeze():
     assert check["freeze_commit"].startswith("61bb33c")
     assert check["commits_after_freeze"] == 0 and check["files_changed_after_freeze"] == []
     assert check["set_a_commits_after_its_freeze"] == 0
+    assert check["review_pass_commit"].startswith("985cc31")
+    assert check["commits_after_review_pass"] == 0
+
+
+def test_review_verdict_commit_is_the_one_that_recorded_the_verdict_line():
+    """The plan table quotes the verdict text earlier, in the row that waits for it."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("needs the git history")
+    commit = sources.review_pass_commit()
+    assert commit.startswith("985cc31")
+    assert sources.commit_time_utc(commit) == "2026-12-10T09:17:00Z"
+    before = sources.git("show", f"{commit}~1:chain/LEDGER.md")
+    assert "- S1b review: PASS 2026" not in before
+    assert "- S1b review: PASS 2026" in sources.git("show", f"{commit}:chain/LEDGER.md")
 
 
 def test_timeline_orders_the_events_of_the_plan_change():

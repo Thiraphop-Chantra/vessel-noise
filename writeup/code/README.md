@@ -62,8 +62,9 @@ The scored windows of the competition are never read by any script in this folde
 ## Design in one paragraph
 
 The write-up evaluates one declared recipe (see `writeup/MODEL.txt`). It is trained again
-without two whole stations, without held-out weeks of four other stations and without a
-quarter of the vessel hulls (`vnoise.analysis.holdout`, decision D-036). Known additions on
+without two whole stations, without held-out weeks of four other stations and without the
+vessel hulls held out label by label, at least a quarter of each label's clips
+(`vnoise.analysis.holdout`, decision D-036). Known additions on
 those held-out backgrounds give the controlled evidence; the same model's predictions on
 real, unaugmented held-out windows give the real-data summaries, the case studies and the
 site-level map. Intervals resample whole clusters of repeated observations: background days

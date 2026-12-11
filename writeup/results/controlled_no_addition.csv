@@ -1,0 +1,4 @@
+tier,n_windows,n_without_addition,mean_predicted_share,rmse,predicted_at_least_10,predicted_at_least_30,predicted_at_least_50,largest_predicted_share,largest_errors_listed,largest_errors_without_addition
+held-out weeks,2000,599,0.0324453645,0.0619667533,0.0884808013,0.00667779633,0,0.442376828,10,2
+held-out stations,2000,572,0.0537939298,0.110326144,0.145104895,0.027972028,0.0122377622,0.91928612,10,7
+both,4000,1171,0.0428735279,0.088937125,0.116140051,0.0170794193,0.00597779675,0.91928612,10,6

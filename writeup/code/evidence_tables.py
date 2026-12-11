@@ -193,6 +193,7 @@ def metric_rows(
                 "one_minus_rmse": point["one_minus_rmse"],
                 "ci_low": low,
                 "ci_high": high,
+                "ci_width": high - low,
                 "rmse": point["rmse"],
                 "rmse_low": 1.0 - high,
                 "rmse_high": 1.0 - low,
@@ -251,6 +252,7 @@ def _mean_of_tiers(per_tier: list[tuple[list[dict[str, Any]], dict[str, Any]]]):
                 "one_minus_rmse": float(np.mean([r["one_minus_rmse"] for r in tier_rows])),
                 "ci_low": low,
                 "ci_high": high,
+                "ci_width": high - low,
                 "rmse": float(np.mean([r["rmse"] for r in tier_rows])),
                 "rmse_low": 1.0 - high,
                 "rmse_high": 1.0 - low,
@@ -330,11 +332,12 @@ def design_tables() -> None:
     ]
     rows = []
     for site_id in sorted(set(windows["site_id"])):
-        part = windows[windows["site_id"] == site_id].set_index("design_role")
+        part = windows[windows["site_id"] == site_id]
+        by_role = {str(r["design_role"]): r for r in part.to_dict("records")}
         row: dict[str, Any] = {"site_id": int(site_id), "station": station_name(site_id)}
         if site_id in design["held_out_stations"]:
             row["status"] = "held out as a whole station"
-        elif "selection_station" in part.index:
+        elif "selection_station" in by_role:
             row["status"] = "selection station (first split)"
         elif design["period_blocks"].get(str(site_id)):
             row["status"] = "training station with held-out weeks"
@@ -342,11 +345,11 @@ def design_tables() -> None:
             row["status"] = "training station, no week held out"
         row["held_out_weeks"] = len(design["period_blocks"].get(str(site_id), []))
         for role in roles:
-            row[f"{role}_windows"] = int(part["anchors"].get(role, 0))
-            row[f"{role}_days"] = int(part["days"].get(role, 0))
-        held = [r for r in ("heldout_station", "heldout_period") if r in part.index]
-        row["held_out_first_day"] = min((str(part["first_day"][r]) for r in held), default="")
-        row["held_out_last_day"] = max((str(part["last_day"][r]) for r in held), default="")
+            row[f"{role}_windows"] = int(by_role[role]["anchors"]) if role in by_role else 0
+            row[f"{role}_days"] = int(by_role[role]["days"]) if role in by_role else 0
+        held = [r for r in ("heldout_station", "heldout_period") if r in by_role]
+        row["held_out_first_day"] = min((str(by_role[r]["first_day"]) for r in held), default="")
+        row["held_out_last_day"] = max((str(by_role[r]["last_day"]) for r in held), default="")
         rows.append(row)
     write_csv("holdout_design.csv", pd.DataFrame(rows))
     write_csv("holdout_days.csv", pd.read_csv(HOLDOUT / "day_table.csv"))
@@ -547,7 +550,8 @@ def controlled_tables() -> None:
     )
     twin = cast(pd.DataFrame, twin[["variant", "tier", "twin_one_minus_rmse", "twin_auc"]])
     means = twin.groupby("variant", sort=False)[["twin_one_minus_rmse", "twin_auc"]].mean()
-    twin = pd.concat([twin, means.reset_index().assign(tier="mean")], ignore_index=True)
+    mean_rows = cast(pd.DataFrame, means).reset_index().assign(tier="mean")
+    twin = pd.concat([twin, mean_rows], ignore_index=True)
     write_csv("selection_sets_metrics.csv", long.merge(twin, on=["variant", "tier"], how="left"))
     write_csv("selection_sets_comparison.csv", wide.merge(twin, on=["variant", "tier"], how="left"))
 
@@ -718,50 +722,51 @@ def case_tables() -> None:
                 "level_percentile_in_station": _percentile(
                     same["level_db"].to_numpy(), row["level_db"]
                 ),
+                "vessel_label": "",
+                "trajectory": "",
+                "cpa_offset_min": float("nan"),
+                "cpa_outside_window_min": float("nan"),
             }
         )
         cells.append(
             _case_cells(case["case"], X[int(case["row"])], contributions[int(case["row"])])
         )
 
-    data = fresh_set(MODEL_VARIANT, "station")
-    source = arrays("controlled")
-    key = f"{MODEL_VARIANT}__station"
-    error = np.abs(source[f"{key}__ens"] - data.y_share)
-    worst = int(np.argmax(error))
-    meta = data.meta.iloc[worst]
+    windows = controlled_frame(MODEL_VARIANT)
+    position = controlled.largest_miss(windows["true_share"], windows["share"])
+    miss = windows.iloc[position]
+    tier, worst = str(miss["tier"]), int(miss["row"])
+    data = fresh_set(MODEL_VARIANT, tier)
+    features = realdata.window_features(data.X[worst : worst + 1])
     rows.append(
         {
             "case": "controlled_miss",
             "kind": "failure",
-            "source": f"controlled set {MODEL_VARIANT}/station (known addition)",
-            "rule": "window of the controlled set of the held-out stations with the largest "
-            "absolute error of the predicted share",
-            "tier": TIER_LABELS["heldout_station"],
-            "site_id": int(meta["site_id"]),
-            "station": station_name(int(meta["site_id"])),
-            "recorder": str(meta["recorder"]),
-            "start_export_clock": pd.Timestamp(int(meta["t0_ms"]), unit="ms").strftime(
-                "%Y-%m-%dT%H:%M:%S"
-            ),
+            "source": f"controlled set {MODEL_VARIANT}/{tier} (known addition)",
+            "rule": CONTROLLED_CASE_RULE,
+            "tier": TIER_LABELS[f"heldout_{tier}"],
+            "site_id": int(miss["site_id"]),
+            "station": station_name(int(miss["site_id"])),
+            "recorder": str(miss["recorder"]),
+            "start_export_clock": str(miss["start_export_clock"]),
             "valid_minutes": int(np.isfinite(data.X[worst]).any(axis=1).sum()),
-            "share": float(source[f"{key}__ens"][worst]),
-            "share_nn": float(source[f"{key}__nn"][worst]),
-            "share_gbdt": float(source[f"{key}__gbdt"][worst]),
-            "excess_energy": float(source[f"{key}__physics"][worst]),
-            "true_share": float(data.y_share[worst]),
+            "share": float(miss["share"]),
+            "share_nn": float(miss["share_nn"]),
+            "share_gbdt": float(miss["share_gbdt"]),
+            "excess_energy": float(miss["excess_energy"]),
+            "true_share": float(miss["true_share"]),
             "level_db": float(realdata.window_level_db(data.X[worst : worst + 1])[0]),
-            "peak_prominence_db": float(
-                realdata.window_features(data.X[worst : worst + 1])["peak_prominence_db"][0]
-            ),
-            "hf_burst_db": float(
-                realdata.window_features(data.X[worst : worst + 1])["hf_burst_db"][0]
-            ),
+            "peak_prominence_db": float(features["peak_prominence_db"][0]),
+            "hf_burst_db": float(features["hf_burst_db"][0]),
             "share_percentile_in_station": float("nan"),
             "level_percentile_in_station": float("nan"),
+            "vessel_label": str(miss["vessel_label"]),
+            "trajectory": str(miss["trajectory"]),
+            "cpa_offset_min": float(miss["cpa_offset_min"]),
+            "cpa_outside_window_min": _outside_window(float(miss["cpa_offset_min"])),
         }
     )
-    predicted = arrays("interpret")["nn_contrib__station"][worst]
+    predicted = arrays("interpret")[f"nn_contrib__{tier}"][worst]
     cells.append(
         _case_cells(
             "controlled_miss",
@@ -774,6 +779,94 @@ def case_tables() -> None:
     table.insert(0, "number", np.arange(1, len(table) + 1))
     write_csv("case_studies.csv", table)
     write_csv("case_windows.csv", pd.concat(cells, ignore_index=True))
+
+    largest = []
+    for name in TIERS:
+        part = cast(pd.DataFrame, windows[windows["tier"] == name]).reset_index(drop=True)
+        chosen = controlled.largest_errors(part["true_share"], part["share"], LARGEST_ERRORS)
+        top = part.iloc[chosen].copy()
+        top.insert(1, "rank", np.arange(1, len(top) + 1))
+        largest.append(top)
+    errors = pd.concat(largest, ignore_index=True).drop(columns=["row"])
+    errors["tier"] = errors["tier"].map(lambda name: TIER_LABELS[f"heldout_{name}"])
+    errors.insert(3, "station", [station_name(int(site)) for site in errors["site_id"]])
+    write_csv("controlled_largest_errors.csv", errors)
+
+    summary = []
+    for name in (*TIERS, "both"):
+        part = windows if name == "both" else windows[windows["tier"] == name]
+        quiet = part[~part["added"]]
+        share = quiet["share"].to_numpy(np.float64)
+        top = part.iloc[
+            controlled.largest_errors(part["true_share"], part["share"], LARGEST_ERRORS)
+        ]
+        summary.append(
+            {
+                "tier": "both" if name == "both" else TIER_LABELS[f"heldout_{name}"],
+                "n_windows": int(len(part)),
+                "n_without_addition": int(len(quiet)),
+                "mean_predicted_share": float(share.mean()),
+                "rmse": float(np.sqrt(np.mean(share**2))),
+                **{
+                    f"predicted_at_least_{int(round(100 * level))}": float((share >= level).mean())
+                    for level in NO_ADDITION_LEVELS
+                },
+                "largest_predicted_share": float(share.max()),
+                "largest_errors_listed": int(len(top)),
+                "largest_errors_without_addition": int((~top["added"]).sum()),
+            }
+        )
+    write_csv("controlled_no_addition.csv", pd.DataFrame(summary))
+
+
+def _outside_window(cpa_offset_min: float) -> float:
+    """Minutes between a closest point of approach and the window (0 inside it, NaN unknown)."""
+    if not np.isfinite(cpa_offset_min):
+        return float("nan")
+    return float(max(-cpa_offset_min, cpa_offset_min - realdata.FULL_WINDOW, 0.0))
+
+
+CONTROLLED_CASE_RULE = (
+    "window of the two controlled sets of the model's own variant whose true share exceeds "
+    "the predicted share most (a missed addition)"
+)
+LARGEST_ERRORS = 10  # windows listed per controlled set
+NO_ADDITION_LEVELS = (0.1, 0.3, 0.5)
+
+
+def controlled_frame(variant: str) -> pd.DataFrame:
+    """The windows of the two fresh controlled sets of a variant with truth and predictions."""
+    source = arrays("controlled")
+    parts = []
+    for tier in TIERS:
+        data = fresh_set(variant, tier)
+        key = f"{variant}__{tier}"
+        meta = data.meta
+        start = pd.to_datetime(meta["t0_ms"].to_numpy(np.int64), unit="ms")
+        parts.append(
+            pd.DataFrame(
+                {
+                    "tier": tier,
+                    "row": np.arange(len(meta)),
+                    "site_id": meta["site_id"].to_numpy(np.int64),
+                    "recorder": meta["recorder"].astype(str).to_numpy(),
+                    "start_export_clock": start.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "added": np.asarray(data.y_added).astype(bool),
+                    "vessel_label": meta["label"].fillna("").astype(str).to_numpy(),
+                    "hull_id": meta["hull_id"].fillna("").astype(str).to_numpy(),
+                    "trajectory": meta["trajectory"].fillna("").astype(str).to_numpy(),
+                    "cpa_offset_min": meta["cpa_offset_min"].to_numpy(np.float64),
+                    "true_share": np.asarray(data.y_share, dtype=np.float64),
+                    "share": np.asarray(source[f"{key}__ens"], dtype=np.float64),
+                    "share_nn": np.asarray(source[f"{key}__nn"], dtype=np.float64),
+                    "share_gbdt": np.asarray(source[f"{key}__gbdt"], dtype=np.float64),
+                    "excess_energy": np.asarray(source[f"{key}__physics"], dtype=np.float64),
+                }
+            )
+        )
+    frame = pd.concat(parts, ignore_index=True)
+    frame["error"] = frame["share"] - frame["true_share"]
+    return frame
 
 
 def _one(data: controlled.ControlledSet, row: int) -> Any:
@@ -1405,6 +1498,7 @@ def constants() -> None:
             },
             "min_valid_minutes": {"value": 8, "source": "D-036 item 8"},
             "window_gap_minutes": {"value": realdata.WINDOW_GAP_MINUTES, "source": "D-036 item 8"},
+            "min_days_for_time_profiles": {"value": 14, "source": "section 3 and its figure"},
             "min_days_for_interval": {
                 "value": realdata.MIN_DAYS_FOR_INTERVAL,
                 "source": "vnoise.analysis.realdata",

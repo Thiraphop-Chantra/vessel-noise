@@ -247,6 +247,7 @@ def section_design() -> str:
             ),
             f"Real windows without any addition: {n(total_real)} non-overlapping windows that "
             "the held-out model was never trained on (section 3).",
+            _held_out_station_note(design),
             f"Tuning: {summary['tuning']}.",
             "Window identifiers of every evaluated window are in "
             "`writeup/results/heldout_windows_controlled.csv` and "
@@ -262,6 +263,105 @@ def section_design() -> str:
             ),
         ]
     )
+
+
+def _held_out_station_note(design: pd.DataFrame) -> str:
+    """What the selection-side days of the whole held-out stations are used for."""
+    whole = design[design["status"] == "held out as a whole station"]
+    counts = " and ".join(n(value) for value in whole["selection_period_windows"])
+    names = " and ".join(str(int(site)) for site in whole["site_id"])
+    return (
+        f"At the held-out stations {names}, the days that the first split had put on its "
+        f"selection side ({counts} windows) were backgrounds of the frozen selection sets. "
+        "The held-out model was trained on no window of these stations, so all their windows "
+        "count as held out in the real-data evidence of section 3, while only their former "
+        "training-role windows (the held-out windows of the table) are backgrounds of the "
+        "controlled sets."
+    )
+
+
+def _largest_error_parts() -> list[str]:
+    """Largest errors of the two controlled sets of the model's variant, and the windows
+    without an addition."""
+    errors = csv("controlled_largest_errors.csv")
+    quiet = csv("controlled_no_addition.csv")
+    rows = []
+    for row in errors.to_dict("records"):
+        label, path = row["vessel_label"], row["trajectory"]
+        addition = f"{label} hull, {path} trajectory" if bool(row["added"]) else "none"
+        rows.append(
+            [
+                row["tier"],
+                row["rank"],
+                f"{row['site_id']} {row['station']}",
+                row["start_export_clock"],
+                addition,
+                f(row["true_share"], 3),
+                f(row["share"], 3),
+                f(row["share_nn"], 3),
+                f(row["share_gbdt"], 3),
+                f(row["error"], 3),
+            ]
+        )
+    counts = "; ".join(
+        f"{row['tier']}: {row['largest_errors_without_addition']} of {row['largest_errors_listed']}"
+        for row in quiet.to_dict("records")
+        if row["tier"] != "both"
+    )
+    quiet_rows = [
+        [
+            "both sets" if row["tier"] == "both" else row["tier"],
+            n(row["n_windows"]),
+            n(row["n_without_addition"]),
+            f(row["mean_predicted_share"], 3),
+            f(row["rmse"], 4),
+            f(row["predicted_at_least_10"], 3),
+            f(row["predicted_at_least_30"], 3),
+            f(row["predicted_at_least_50"], 3),
+            f(row["largest_predicted_share"], 3),
+        ]
+        for row in quiet.to_dict("records")
+    ]
+    return [
+        "Largest errors: the windows with the largest absolute error in each of the two "
+        "`v6-mix` sets (error = predicted share minus true share). The background start "
+        "identifies the real recording under the window. Windows without an addition among "
+        f"them: {counts}. In such a window the simulator added nothing and the target is 0, "
+        "so a high prediction means that the model takes the real background itself for a "
+        "vessel passage.",
+        table(
+            [
+                "set",
+                "rank",
+                "station",
+                "background start (export clock)",
+                "addition",
+                "true share",
+                "predicted share",
+                "network member",
+                "tree member",
+                "error",
+            ],
+            rows,
+        ),
+        "Windows without an addition are scored against a share of 0, although their "
+        "background is a real recording that may hold vessel sound (section 11). Predictions "
+        "of the held-out model on these windows of the two `v6-mix` sets:",
+        table(
+            [
+                "set",
+                "windows",
+                "without addition",
+                "mean predicted share",
+                "RMSE",
+                "fraction ≥ 0.1",
+                "fraction ≥ 0.3",
+                "fraction ≥ 0.5",
+                "largest predicted share",
+            ],
+            quiet_rows,
+        ),
+    ]
 
 
 def _metric_cells(row: dict[str, Any]) -> list[str]:
@@ -441,6 +541,7 @@ def section_controlled() -> str:
                 ],
                 line_rows,
             ),
+            *_largest_error_parts(),
             "For comparison, the same held-out model on the 16 frozen validation sets of stages "
             "S1 and S1b, next to the candidate's twin. These sets took part in choosing between "
             "candidates, so they are not held-out data of this study (mean of the period and "
@@ -464,10 +565,37 @@ def section_controlled() -> str:
                 "controlled_by_label.csv",
                 "calibration_line.csv",
                 "calibration_curve.csv",
+                "controlled_largest_errors.csv",
+                "controlled_no_addition.csv",
                 "selection_sets_comparison.csv",
                 "selection_sets_metrics.csv",
             ),
         ]
+    )
+
+
+def _weekday_gaps(stations: pd.DataFrame, weekdays: pd.DataFrame) -> str:
+    """Which weekdays of the profiled stations hold no evaluated window, and why."""
+    names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    overall = stations[stations["tier"] == "all"]
+    profiled = overall[
+        overall["n_days"] >= js("constants.json")["min_days_for_time_profiles"]["value"]
+    ]
+    gaps = []
+    for row in profiled.sort_values("site_id").to_dict("records"):
+        present = set(_rows(weekdays, site_id=row["site_id"])["weekday"])
+        absent = [name for name in names if name not in present]
+        if absent:
+            gaps.append(f"{row['site_id']} {row['station']}: {', '.join(absent)}")
+    if not gaps:
+        return "Every weekday of these stations has evaluated windows."
+    return (
+        f"Weekdays without any evaluated window: {'; '.join(gaps)}. At a training station "
+        "the evaluated windows are its held-out and selection weeks, and the first and the "
+        "last day of each of those 7-day blocks are guard days that are not evaluated, so the "
+        "same two weekdays are missing from every block; at the other stations no day with a "
+        "usable window falls on the missing weekday. A weekday pattern at these stations is "
+        "therefore incomplete."
     )
 
 
@@ -622,6 +750,7 @@ def section_real() -> str:
             "an hour is not a local solar hour), for stations with at least 14 evaluated days: "
             "the hour and the weekday with the lowest and the highest mean predicted share. "
             "All hours and weekdays with their intervals are in the two source files.",
+            _weekday_gaps(stations, weekdays),
             table(
                 [
                     "station",
@@ -676,16 +805,18 @@ def section_cases() -> str:
         notes.append(
             f"- Case {row['number']} (`{row['case']}`): {row['rule']}. Loudest minute "
             f"{f(row['peak_prominence_db'], 1)} dB above the median minute; high-frequency burst "
-            f"measure {f(row['hf_burst_db'], 1)} dB.{where}"
+            f"measure {f(row['hf_burst_db'], 1)} dB.{where}{_addition_note(row)}"
         )
     return "\n\n".join(
         [
             "## 4. Case studies",
             "Each case sets the band signals of one window next to the prediction "
-            "(`writeup/figures/fig_case_studies.png`). The cases were chosen by the fixed rules "
-            "of `vnoise.analysis.realdata.select_cases`, declared in `D-036` before any "
-            "prediction existed, not by hand; the summary of the whole evaluated sample is in "
-            "section 3. Cases without a true share are real windows with nothing added.",
+            "(`writeup/figures/fig_case_studies.png`). The cases were chosen by fixed rules in "
+            "code, not by hand: the five real windows by "
+            "`vnoise.analysis.realdata.select_cases`, whose rules `D-036` declared before any "
+            "prediction existed, and the controlled failure by the rule of its row. The summary "
+            "of the whole evaluated sample is in section 3. Cases without a true share are real "
+            "windows with nothing added.",
             table(
                 [
                     "case",
@@ -704,12 +835,44 @@ def section_cases() -> str:
                 rows,
             ),
             "\n".join(notes),
+            "One rule was changed after the first figures were drawn (`D-036` item 11 asks for "
+            "such a change to be recorded). The declared rule for the controlled failure was the "
+            "largest absolute error on the controlled set of the held-out stations. The window "
+            "it picks has no addition and its background is the recording of case 1, so the "
+            "picture would have shown case 1 a second time; that window heads the table of "
+            "largest errors in section 2. The rule now takes the largest under-estimate of a "
+            "known addition over the two controlled sets of the model's own variant, a failure "
+            "of a different kind. The rules of the five real windows are unchanged.",
+            "What the cases show, read from the figure and the table: in case 1 the level rises "
+            "towards the end of the window and the network member places its share in the last "
+            "minutes; in case 3 short broadband bursts recur and the model still predicts a high "
+            "share, so the rule that flags the window does not make the model treat it as "
+            "non-vessel sound; in case 4 a loud first minute gives the excess-energy baseline a "
+            "share near 1 while the model stays low; in case 5 the two members disagree on a "
+            "quiet window and the ensemble's value is their mean; in case 6 the addition fades "
+            "slowly without a peak inside the window and both members miss it.",
             "The band levels and the network member's cell contributions of every case are in "
             "`writeup/results/case_windows.csv`.",
             fig("fig_case_studies"),
             src("case_studies.csv", "case_windows.csv"),
         ]
     )
+
+
+def _addition_note(row: dict[str, Any]) -> str:
+    """What was added in a controlled case ('' for a real window)."""
+    label = row.get("vessel_label")
+    if not isinstance(label, str) or not label:
+        return ""
+    text = f" The added clip is of a {label} hull with the `{row['trajectory']}` trajectory."
+    outside, offset = row["cpa_outside_window_min"], row["cpa_offset_min"]
+    if np.isfinite(outside) and outside > 0.0:
+        side = "before the window starts" if offset < 0.0 else "after the window ends"
+        text += (
+            f" Its simulated closest point of approach lies {f(outside, 1)} minutes {side}, so "
+            "inside the window the addition changes slowly and has no peak."
+        )
+    return text
 
 
 def _condition_rows(frame: pd.DataFrame, conditions: list[str]) -> list[list[str]]:
@@ -845,11 +1008,11 @@ def section_controls() -> str:
             "named bands and its target is the share over those cells:",
             table(headers, ablation_rows),
             "Perturbed backgrounds and additions on the same held-out sets (the conditions of "
-            "the supplementary probe of stage S2 round 4):",
+            "the supplementary probe of stage `S2.4`):",
             table(headers, probe_rows),
             "The same probe on the twins of the uploaded candidates, on the frozen validation "
             "sets `v6-mix/period` and `v6-mix/station`: 1 − RMSE (AUC), mean of the two sets. "
-            "The rows of the round-4 report are reproduced by this table.",
+            "The rows that the report of stage `S2.4` showed are reproduced by this table.",
             table(["model", *[CONDITIONS[condition] for condition in shown]], twin_rows),
             fig("fig_controls"),
             src(
@@ -919,7 +1082,7 @@ def section_map() -> str:
             "absolute pressure. The inferred vessel-like part is the mean predicted share of "
             "the held-out model (a number between 0 and 1), also given as the fraction of "
             "windows with a share of 0.1 or more and as a level above the inferred background, "
-            "−10 log10(1 − share) in dB (capped at 30 dB). All three are relative acoustic "
+            "`-10 log10(1 - share)` in dB (capped at 30 dB). All three are relative acoustic "
             "activity, not a count or size of vessels and not a probability.",
             table(
                 [
@@ -941,7 +1104,10 @@ def section_map() -> str:
                 rows,
             ),
             f"Coordinates are those of `stations.csv` in the released archive ({status}). "
-            "Station 13 has two candidate positions and both are drawn. Times are on the export "
+            "Station 13 has two candidate positions and both are drawn (in an inset, because "
+            "they lie closer together than a marker is wide). The figure maps the mean predicted "
+            "share only: the total level is given per station next to the map and not as a "
+            "colour on it, because it is not comparable between recorders. Times are on the export "
             "clock, whose time zone is unverified, and the stations were recorded in different "
             "years, so the map is not a simultaneous picture. The coastline in the figure is a "
             "schematic line through hand-typed landmark positions, for orientation only.",
@@ -983,7 +1149,7 @@ def section_uncertainty() -> str:
                     TIER_NAMES[tier],
                     f(row["one_minus_rmse"]),
                     ci(row["ci_low"], row["ci_high"]),
-                    f(row["ci_high"] - row["ci_low"]),
+                    f(row["ci_width"]),
                 ]
             )
     return "\n\n".join(
@@ -1327,6 +1493,37 @@ def section_timeline() -> str:
     )
 
 
+def _baseline_limit() -> str:
+    """Where the excess-energy baseline saturates on real windows."""
+    stations = csv("real_by_station.csv")
+    overall = stations[stations["tier"] == "all"]
+    high = overall[overall["physics"] >= 0.9].sort_values("site_id")
+    if high.empty:
+        return (
+            "The excess-energy baseline reads any loud minute of a window as added energy, so "
+            "on real windows it is a reference for contrast only."
+        )
+    names = " and ".join(str(int(site)) for site in high["site_id"])
+    values = " and ".join(f(value, 2) for value in high["physics"])
+    return (
+        "The excess-energy baseline reads any loud minute of a window as added energy. Its "
+        f"mean share on the real windows of stations {names} is {values}. Every window of "
+        "these duty-cycled recordings has missing minutes; case 4 is one of them, and there a "
+        "loud first minute is read as added energy. On real windows the baseline is therefore "
+        "not a usable reference at these stations."
+    )
+
+
+def _hull_limit() -> str:
+    clips = js("holdout_summary.json")["clip_counts"]
+    return (
+        f"The held-out model was trained on {n(clips['fit']['clips'])} clips of "
+        f"{n(clips['fit']['hulls'])} hulls, because {n(clips['heldout']['clips'])} clips of "
+        f"{n(clips['heldout']['hulls'])} hulls are held out. That is more than the 25% the "
+        "design aimed at, because two labels are dominated by one hull with many clips."
+    )
+
+
 def section_limitations() -> str:
     items = [
         "No labels: no released window has a ground-truth vessel label, so on real windows "
@@ -1334,7 +1531,10 @@ def section_limitations() -> str:
         "controlled additions can be shown.",
         "Unlabelled observations are not confirmed negatives: backgrounds used as 'nothing "
         "added' can hold natural vessel sound, and the model is trained to predict a share of "
-        "zero for them.",
+        "zero for them. In the controlled set of the held-out stations most of the largest "
+        "errors are such windows, on which the model predicts a high share (section 2); they "
+        "count as errors although the recording may hold a real passage, so the rate of false "
+        "alarms on vessel-free sound cannot be measured with these data.",
         "AIS is not used anywhere, so no prediction is tied to a known vessel, distance or "
         "vessel type.",
         "Levels are not calibrated: the export's dB convention is unverified and differs "
@@ -1357,7 +1557,11 @@ def section_limitations() -> str:
         "rule, not a confirmed non-vessel source.",
         "Coverage is uneven: stations were recorded in different years and some for a few days "
         "only; station 10 has fewer than 5 evaluated days. Hours and weekdays are those of the "
-        "export clock, whose time zone is unverified.",
+        "export clock, whose time zone is unverified. Weekday patterns are incomplete at the "
+        "training stations, where guard days remove the same two weekdays from every "
+        "evaluated block (section 3).",
+        _baseline_limit(),
+        _hull_limit(),
         "The held-out model is a retrained copy of the recipe with fewer training clips and "
         "backgrounds than the uploaded candidate; it stands for the recipe, not for the exact "
         "uploaded weights. Each member was trained once (one seed).",
@@ -1374,7 +1578,7 @@ def section_limitations() -> str:
         [
             "## 11. Limitations",
             "\n".join(f"- {item}" for item in items),
-            src("public_vs_validation.csv", "real_by_station.csv"),
+            src("public_vs_validation.csv", "real_by_station.csv", "holdout_summary.json"),
         ]
     )
 
@@ -1404,25 +1608,147 @@ def section_reproduction() -> str:
     )
 
 
+def _range(values: Any, digits: int = 2) -> str:
+    values = np.asarray(values, dtype=np.float64)
+    return f"{f(np.nanmin(values), digits)} to {f(np.nanmax(values), digits)}"
+
+
 def section_index() -> str:
+    """What every figure shows, in words: the text alternative of the figures."""
+    constants = js("constants.json")
+    days = constants["min_days_for_time_profiles"]["value"]
+    few = constants["min_days_for_interval"]["value"]
+    wide = _rows(csv("baseline_comparison.csv"), tier="mean")
+    bins = _rows(csv("controlled_by_bin.csv"), variant="v6-mix", model="held-out model")
+    worst_baseline = wide[
+        ["physics_one_minus_rmse", "level_one_minus_rmse", "constant_one_minus_rmse"]
+    ].to_numpy()
+    sites = csv("site_map.csv")
+    scores = csv("public_vs_validation.csv")
+    cases = csv("case_studies.csv")
+    occlusion = csv("interpret_occlusion.csv")
+    bands = occlusion[occlusion["occlusion"].str.startswith("bands ")]
+    top_band = bands.loc[bands["held_out_model_rmse_increase"].idxmax()]
+    groups = csv("interpret_gbdt_groups.csv")
+    top_group = groups.loc[groups["rmse_increase"].idxmax()]
     entries = [
-        ("fig_holdout_design", "which days of each station are training, held out or selection"),
-        ("fig_controlled", "calibration, error by true share, scores on all variants"),
-        ("fig_real_station", "predicted share, activity fraction and total level by station"),
-        ("fig_real_time", "predicted share by hour and by weekday of the export clock"),
-        ("fig_case_studies", "band signals of the cases next to the prediction"),
-        ("fig_controls", "held-out model and twins under ablations and perturbations"),
-        ("fig_site_map", "site-level map of total level and inferred vessel-like share"),
-        ("fig_interpretability", "contributions by band and minute, occlusion, feature groups"),
-        ("fig_public_vs_validation", "public score against our validation"),
+        (
+            "fig_holdout_design",
+            "Timeline with one lane per station and the date on the export clock along the "
+            "horizontal axis. Every recording day with a usable window is a vertical mark: grey "
+            "over the full lane for a training day of the held-out model, blue in the upper "
+            "half of the lane for a day held out in this study, orange in the lower half for a "
+            "day used to select the model. The two held-out stations have no grey mark, the "
+            "three selection stations only orange marks, and at the training stations blue and "
+            "orange weeks are scattered through the grey record.",
+        ),
+        (
+            "fig_controlled",
+            "Three panels. (a) Calibration on `v6-mix`: mean true share against mean predicted "
+            "share for tenths of the windows, one curve for the held-out stations and one for "
+            "the held-out weeks; both lie close to the diagonal. (b) RMSE of the share by class "
+            "of the true share for the held-out model, the excess-energy baseline, the "
+            "received-level baseline and the constant, with 95% intervals; the model's RMSE is "
+            f"{_range(bins['rmse'], 3)} in every class while each baseline is far higher in "
+            "at least one class. (c) 1 − RMSE on every frozen simulator variant, mean of the "
+            f"two held-out sets: the model lies at {_range(wide['ens_one_minus_rmse'])}, "
+            f"the baselines at {_range(worst_baseline)}.",
+        ),
+        (
+            "fig_real_station",
+            "Three panels with one row per station: mean predicted share, fraction of windows "
+            "with a share of 0.1 or more, and median total level in dB of the export convention, "
+            "each with a 95% interval. Blue circles are windows held out in this study, orange "
+            "squares windows used to select the model; a hollow mark has fewer than "
+            f"{few} days. Mean shares lie at {_range(sites['share'], 3)} across stations.",
+        ),
+        (
+            "fig_real_time",
+            f"Small panels for the stations with at least {days} evaluated days. (a) Mean "
+            "predicted share by hour of the export clock, a line with a 95% band. (b) Mean "
+            "predicted share by day of the week, points with 95% intervals; a weekday without "
+            "a point has no evaluated window and a hollow point has fewer than "
+            f"{few} days. Differences between hours and between weekdays are small next to "
+            "the intervals at most stations.",
+        ),
+        (
+            "fig_case_studies",
+            f"A grid of {len(cases)} cases. Each case has two maps of the window with the "
+            "minute on the horizontal and the band on the vertical axis: the level minus the "
+            "band's median over the window in dB (blue below, red above the median) and the "
+            "part of the predicted share that the network member assigns to each cell (darker "
+            "blue for more). The text above gives the station, the start time, the predicted "
+            "share, the two members and the excess-energy baseline or the true share. Hatched "
+            "columns are minutes without data.",
+        ),
+        (
+            "fig_controls",
+            "Two panels with one row per condition: the unchanged sets, four changes of the "
+            "input at inference and five changes of the simulated mix. (a) 1 − RMSE of the "
+            "share, (b) ROC AUC of the score. Blue circles with 95% intervals are the held-out "
+            "model on held-out backgrounds and hulls, hollow diamonds the retrained copies of "
+            "the candidate models on the selection sets, the tick the best constant and the "
+            "vertical line an AUC of one half. The model falls close to the best constant "
+            "when bands are averaged over time or the addition is constant over time, and "
+            "when the constant addition is shaped like the background the AUC of every model "
+            "is near or below one half.",
+        ),
+        (
+            "fig_site_map",
+            "(a) Three map panels (west coast and Cape Peninsula, St Francis Bay and Algoa Bay, "
+            "KwaZulu-Natal coast) with longitude and latitude axes, a scale bar in km and a "
+            "dashed schematic coastline. Each station is one marker filled by its mean "
+            "predicted share; the shape tells a station held out whole in this study (circle) "
+            "from a station used to select the model (diamond) and a training station "
+            "(square). An inset keeps the two candidate positions of station "
+            f"{int(sites.loc[sites['longitude_alternative'].notna(), 'site_id'].iloc[0])} "
+            "apart. (b, c) One row per station from west to east: the mean predicted share and "
+            "the median total level in dB of the export convention, each with a 95% interval, "
+            "and the number of windows, days and the years covered.",
+        ),
+        (
+            "fig_interpretability",
+            "Four panels on the held-out `v6-mix` sets. (a, b) Mean part of the window share "
+            "by band and by minute: the network member's attribution (blue circles) follows "
+            "the true added energy (grey squares) closely. (c) Rise of the RMSE of the whole "
+            "model when one group of five bands or one minute is blanked, with 95% intervals; "
+            f"the largest rise is for the bands {top_band['occlusion'].replace('bands ', '')} "
+            f"({f(top_band['held_out_model_rmse_increase'], 3)}). (d) Rise of the RMSE of the "
+            "tree member when one group of features is shuffled, as bars with a tick for each "
+            f"of the two held-out sets; the largest is {top_group['group']} "
+            f"({f(top_group['rmse_increase'], 3)}).",
+        ),
+        (
+            "fig_public_vs_validation",
+            "Two panels with one row per uploaded candidate. In each row a blue circle is the "
+            "public score, a hollow diamond our validation of the retrained copy on "
+            "`v8-mix-relchan` and a grey bar the range of our validation over three variants. "
+            "(a) 1 − RMSE of the share with the constant benchmark as a vertical line: every "
+            f"public score ({_range(scores['public_one_minus_rmse'])}) lies below the "
+            f"benchmark and every validation score "
+            f"({_range(scores['validation_v8-mix-relchan_one_minus_rmse'])}) above it. (b) ROC "
+            f"AUC with a line at one half: public {_range(scores['public_auc'])}, validation "
+            f"{_range(scores['validation_v8-mix-relchan_auc'])}.",
+        ),
     ]
     lines = [f"- `writeup/figures/{stem}.png`: {text}" for stem, text in entries]
     return "\n\n".join(
         [
-            "## 13. Index of figures",
+            "## 13. Figures: what each one shows",
+            "The description of a figure is its text alternative; the numbers in it come from "
+            "the figure's tables.",
             "\n".join(lines),
             "Every table of this document is a file in `writeup/results/`, named on the "
             "`Sources:` line of its section.",
+            src(
+                "baseline_comparison.csv",
+                "controlled_by_bin.csv",
+                "site_map.csv",
+                "case_studies.csv",
+                "interpret_occlusion.csv",
+                "interpret_gbdt_groups.csv",
+                "public_vs_validation.csv",
+            ),
         ]
     )
 

@@ -53,6 +53,7 @@ _CLOCK = re.compile(r"(\d{2}:\d{2}) UTC")
 _DETAIL_SPAN = 160  # characters after "public <score>" that may hold the two details
 _SUM_TOLERANCE = 5e-9
 GATE_HEADING = "## Gate verdicts and approvals"
+REVIEW_VERDICT_LINE = "- S1b review: PASS 2"  # the verdict line up to the first digit of its date
 LOG_HEADING = "## Log"
 
 
@@ -159,6 +160,16 @@ def first_commit_with(text: str, path: str) -> str:
     return found[0] if found else ""
 
 
+def review_pass_commit() -> str:
+    """The commit that recorded the verdict line of the S1b reviewer in the ledger.
+
+    The plan table quotes the verdict text from an earlier commit on (the row of the stage
+    that waits for it), so the search is for the verdict line itself, which starts a list
+    item and is followed by its date.
+    """
+    return first_commit_with(REVIEW_VERDICT_LINE, "chain/LEDGER.md")
+
+
 def first_commit_adding(path: str) -> str:
     """The commit that added the file ``path`` ('' when it was never added)."""
     found = git("log", "--reverse", "--diff-filter=A", "--format=%H", "--", path).splitlines()
@@ -172,7 +183,7 @@ def variants_frozen_check() -> dict[str, Any]:
     after_b = git("log", "--format=%H", f"{freeze_b}..HEAD", "--", *VARIANT_DIRS).splitlines()
     changed_b = git("diff", "--name-only", freeze_b, "HEAD", "--", *VARIANT_DIRS).splitlines()
     after_a = git("log", "--format=%H", f"{freeze_a}..HEAD", "--", VARIANT_DIRS[0]).splitlines()
-    review = first_commit_with("S1b review: PASS", "chain/LEDGER.md")
+    review = review_pass_commit()
     after_review = git("log", "--format=%H", f"{review}..HEAD", "--", *VARIANT_DIRS).splitlines()
     return {
         "freeze_commit": freeze_b,
@@ -261,7 +272,7 @@ def timeline(uploads: pd.DataFrame, gate_events: dict[str, str]) -> pd.DataFrame
     declared = first_commit_with("### D-027", "chain/DECISIONS.md")
     files = first_commit_adding(SET_B_VARIANT_FILE)
     freeze = first_commit_adding(SET_B_MANIFEST)
-    review = first_commit_with("S1b review: PASS", "chain/LEDGER.md")
+    review = review_pass_commit()
     trained = sorted((str(cards[cid].get("trained_utc")), cid) for cid in on_b)
     train_commits = sorted({str(cards[cid].get("train_commit"))[:7] for cid in on_b})
 

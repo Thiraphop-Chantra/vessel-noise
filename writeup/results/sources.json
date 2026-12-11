@@ -1,0 +1,25 @@
+{
+  "ledger": "chain/LEDGER.md",
+  "ledger_sha256": "509c9fc8883a91eaacdccd1d9fbf047ea35f9ffebb2aabb0cdeb7a7c0abb3b13",
+  "ledger_last_commit": "40703b6f9f173208746d4aa158492bce42e7e8e3",
+  "ledger_uncommitted_changes": false,
+  "log_archive_sha256": "6e07946fb30baef83be12d4f1e961aa4e5ff57204207cc320860ad85efde4181",
+  "gate_events": {
+    "pc1_approved": "2026-12-09",
+    "u2_posted": "2026-12-09 13:00",
+    "s1b_review_pass": "2026-12-10"
+  },
+  "uploads": [
+    "c01-nn-v6mix",
+    "c02-nn-v4prior",
+    "c03-nnrel-v6mix",
+    "c04-gbdt-v6mix",
+    "c05-gbdt-v7relchan",
+    "c06-gbdt-v8mixrel"
+  ],
+  "candidates_without_upload_line": [
+    "c00-constant",
+    "c07-ens-nnrel-gbdt-v6mix",
+    "c08-ens-gbdt-v6mix-s5"
+  ]
+}

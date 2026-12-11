@@ -1,0 +1,51 @@
+site_id,station,band_group,n_windows,mean_part_of_network_share
+1,Richards Bay,31.6-79.4 Hz,586,0.226458082
+1,Richards Bay,100-251 Hz,586,0.271591452
+1,Richards Bay,316-794 Hz,586,0.255628849
+1,Richards Bay,1.0-2.5 kHz,586,0.16643058
+1,Richards Bay,3.2-7.9 kHz,586,0.0798910364
+2,Durban,31.6-79.4 Hz,200,0.242615186
+2,Durban,100-251 Hz,200,0.315554142
+2,Durban,316-794 Hz,200,0.2958888
+2,Durban,1.0-2.5 kHz,200,0.121007546
+2,Durban,3.2-7.9 kHz,200,0.0249343263
+3,Cape Recife,31.6-79.4 Hz,0,
+3,Cape Recife,100-251 Hz,0,
+3,Cape Recife,316-794 Hz,0,
+3,Cape Recife,1.0-2.5 kHz,0,
+3,Cape Recife,3.2-7.9 kHz,0,
+4,Bird Island,31.6-79.4 Hz,14,0.588317046
+4,Bird Island,100-251 Hz,14,0.234328354
+4,Bird Island,316-794 Hz,14,0.0995542603
+4,Bird Island,1.0-2.5 kHz,14,0.00715143461
+4,Bird Island,3.2-7.9 kHz,14,0.070648905
+5,St Croix,31.6-79.4 Hz,188,0.194817011
+5,St Croix,100-251 Hz,188,0.396222398
+5,St Croix,316-794 Hz,188,0.303200881
+5,St Croix,1.0-2.5 kHz,188,0.0877064736
+5,St Croix,3.2-7.9 kHz,188,0.018053237
+6,Riy Banks,31.6-79.4 Hz,0,
+6,Riy Banks,100-251 Hz,0,
+6,Riy Banks,316-794 Hz,0,
+6,Riy Banks,1.0-2.5 kHz,0,
+6,Riy Banks,3.2-7.9 kHz,0,
+7,St Francis,31.6-79.4 Hz,31,0.173140519
+7,St Francis,100-251 Hz,31,0.260204355
+7,St Francis,316-794 Hz,31,0.481353353
+7,St Francis,1.0-2.5 kHz,31,0.0722006584
+7,St Francis,3.2-7.9 kHz,31,0.0131011148
+9,Fish Hoek,31.6-79.4 Hz,476,0.26352212
+9,Fish Hoek,100-251 Hz,476,0.422956461
+9,Fish Hoek,316-794 Hz,476,0.177129807
+9,Fish Hoek,1.0-2.5 kHz,476,0.0843718956
+9,Fish Hoek,3.2-7.9 kHz,476,0.0520197165
+10,Sea Point,31.6-79.4 Hz,13,0.726647651
+10,Sea Point,100-251 Hz,13,0.122596638
+10,Sea Point,316-794 Hz,13,0.0885114317
+10,Sea Point,1.0-2.5 kHz,13,0.0516164712
+10,Sea Point,3.2-7.9 kHz,13,0.0106278081
+13,Saldanha Bay,31.6-79.4 Hz,1395,0.229922593
+13,Saldanha Bay,100-251 Hz,1395,0.422506389
+13,Saldanha Bay,316-794 Hz,1395,0.249011331
+13,Saldanha Bay,1.0-2.5 kHz,1395,0.0875726978
+13,Saldanha Bay,3.2-7.9 kHz,1395,0.0109869897

@@ -1,0 +1,5 @@
+validation_column,candidates,pairs,concordant,discordant,ties
+v6-mix,6,15,6,9,0
+v7-relchan,6,15,10,5,0
+v8-mix-relchan,6,15,8,7,0
+mean of set A (12 sets),6,15,5,10,0
