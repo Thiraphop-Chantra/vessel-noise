@@ -1,0 +1,22 @@
+{
+  "freeze_commit": "61bb33c4d9c1ba1838ee3f65805bedc113f2c59f",
+  "freeze_utc": "2026-12-09T17:09:02Z",
+  "commits_after_freeze": 0,
+  "files_changed_after_freeze": [],
+  "review_pass_commit": "985cc31e9de91682d71a6747d9e71da3adb77b06",
+  "commits_after_review_pass": 0,
+  "set_a_freeze_commit": "1a405c4e15ed00216962a2dfdf147e7441fbfe9f",
+  "set_a_freeze_utc": "2026-12-08T11:21:02Z",
+  "set_a_commits_after_its_freeze": 0,
+  "variant_files": [
+    "configs/variants-b/v7-relchan.yaml",
+    "configs/variants-b/v8-mix-relchan.yaml",
+    "configs/variants/v1-base.yaml",
+    "configs/variants/v2-trajectory.yaml",
+    "configs/variants/v3-channel.yaml",
+    "configs/variants/v4-prior.yaml",
+    "configs/variants/v5-data.yaml",
+    "configs/variants/v6-mix.yaml"
+  ],
+  "checked_at_commit": "900cd0bbbfe8f0af58b1218c608df53e2918e6a7"
+}

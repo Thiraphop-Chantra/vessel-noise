@@ -1,0 +1,9 @@
+cid,family,trained_on,uses_set_b,declared_after_pc1,twin_v6-mix_one_minus_rmse,twin_v7-relchan_one_minus_rmse,twin_v8-mix-relchan_one_minus_rmse,twin_v6-mix_auc,twin_v7-relchan_auc,twin_v8-mix-relchan_auc,public_one_minus_rmse,public_auc
+c01-nn-v6mix,nn-tfmixer,v6-mix,False,False,0.92267687,0.824564597,0.874501544,0.982979311,0.938446289,0.968437551,0.650029874,0.506188888
+c02-nn-v4prior,nn-tfmixer,v4-prior,False,False,0.872227562,0.767430042,0.816882564,0.972983112,0.935910693,0.959708516,0.653424844,0.515488888
+c03-nnrel-v6mix,nn-tfmixer-rel,v6-mix,False,False,0.898498915,0.86979718,0.885221938,0.964054878,0.962538743,0.963906727,0.664866347,0.543266666
+c04-gbdt-v6mix,gbdt-hgb,v6-mix,False,False,0.893459897,0.844041173,0.863335319,0.929253804,0.923100367,0.923968247,0.686611885,0.500533333
+c05-gbdt-v7relchan,gbdt-hgb,v7-relchan,True,True,0.825304932,0.889846919,0.819834557,0.903661785,0.947019002,0.91315404,0.670460021,0.4948
+c06-gbdt-v8mixrel,gbdt-hgb,v8-mix-relchan,True,True,0.884454655,0.875155313,0.878342429,0.916219395,0.938622364,0.92326004,0.672549878,0.5026
+c07-ens-nnrel-gbdt-v6mix,ensemble(nn-tfmixer-rel + gbdt-hgb),v6-mix,False,True,0.909750294,0.869789198,0.888306808,0.94057491,0.94759445,0.940840467,,
+c08-ens-gbdt-v6mix-s5,ensemble(5 x gbdt-hgb),v6-mix,False,True,0.894764854,0.846549073,0.86473718,0.931938444,0.928681187,0.928309431,,

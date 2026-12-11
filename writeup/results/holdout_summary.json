@@ -1,0 +1,141 @@
+{
+  "decision": "D-036",
+  "design_sha256": "7759434024236cbc0801740040f0c59704ef6496d358bd9d01f6b465acc609df",
+  "seed": 20261211,
+  "held_out_stations": [
+    2,
+    6
+  ],
+  "held_out_weeks": {
+    "1": 22,
+    "4": 2,
+    "5": 8,
+    "7": 4
+  },
+  "window_counts": {
+    "fit": {
+      "1": 618307,
+      "3": 1728,
+      "4": 34027,
+      "5": 171260,
+      "7": 16608
+    },
+    "heldout_guard": {
+      "1": 42982,
+      "4": 1101,
+      "5": 8669,
+      "7": 1152
+    },
+    "heldout_period": {
+      "1": 128303,
+      "4": 6436,
+      "5": 26830,
+      "7": 2712
+    },
+    "selection_guard": {
+      "1": 47817,
+      "2": 1440,
+      "3": 288,
+      "4": 381,
+      "5": 10409,
+      "6": 126,
+      "7": 1728
+    },
+    "selection_period": {
+      "1": 148921,
+      "2": 5753,
+      "3": 720,
+      "4": 5355,
+      "5": 32572,
+      "6": 534,
+      "7": 4773
+    },
+    "heldout_station": {
+      "2": 37433,
+      "6": 1242
+    },
+    "selection_station": {
+      "9": 33123,
+      "10": 3646,
+      "13": 133411
+    }
+  },
+  "clip_counts": {
+    "fit": {
+      "clips": 216,
+      "hulls": 80
+    },
+    "heldout": {
+      "clips": 144,
+      "hulls": 37
+    },
+    "selection": {
+      "clips": 149,
+      "hulls": 61
+    },
+    "unused": {
+      "clips": 16,
+      "hulls": 0
+    }
+  },
+  "held_out_hulls_per_label": {
+    "background": 2,
+    "cargo": 14,
+    "fishing": 3,
+    "other": 1,
+    "passengership": 1,
+    "pleasurecraft": 4,
+    "rescue": 1,
+    "sailing": 1,
+    "tanker": 1,
+    "tug": 9
+  },
+  "model": {
+    "candidate": "c07-ens-nnrel-gbdt-v6mix",
+    "decision": "D-034",
+    "selection_value": 0.8883,
+    "lambda": 1.0,
+    "prior_mean": 0.35061260286776336,
+    "members": [
+      {
+        "configuration": "nn-tfmixer-rel",
+        "family": "nn",
+        "weight": 0.5,
+        "seed": 1,
+        "variant": "v6-mix",
+        "training_windows": 2560000,
+        "train_mean_share": 0.35028805345659847,
+        "train_seconds": 2386.8,
+        "git_commit": "cb24b2b",
+        "git_dirty": false,
+        "model_sha256": "12d12ff35e3152c7f33504037aa9ccd02548f29ee7fda8660ff8b6bfa34d0c53",
+        "pool_anchors": 841930,
+        "pool_clips": 216,
+        "pool_hulls": 80,
+        "final_monitor": {
+          "step": 5000,
+          "period": 0.9136956012363913,
+          "station": 0.8793174382811697
+        }
+      },
+      {
+        "configuration": "gbdt-hgb",
+        "family": "gbdt",
+        "weight": 0.5,
+        "seed": 1,
+        "variant": "v6-mix",
+        "training_windows": 300000,
+        "train_mean_share": 0.35093715227892824,
+        "train_seconds": 88.7,
+        "git_commit": "cb24b2b",
+        "git_dirty": false,
+        "model_sha256": "e404231c093d13558c147e8740b65d48e89c7576aabe877be5db7bfaadc7d571",
+        "pool_anchors": 841930,
+        "pool_clips": 216,
+        "pool_hulls": 80
+      }
+    ],
+    "total_train_seconds": 2475.5
+  },
+  "tuning": "none: recipe, hyperparameters and lambda are those of the candidate; baseline values are fitted on the fit pools only"
+}

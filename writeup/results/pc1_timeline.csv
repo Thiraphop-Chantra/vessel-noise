@@ -1,0 +1,12 @@
+event,what,utc,time_source,commit,commit_utc,detail
+first_public_score,First public scores of uploaded candidates are known,2026-12-08 15:39,log entry of the upload,c92f298,2026-12-08T15:39:34Z,c01-nn-v6mix public 0.650029874; c02-nn-v4prior public 0.653424844
+public_scores_before_pc1,Further public scores before the plan change,2026-12-09 04:20,log entry of the upload,04525fe,2026-12-09T08:58:14Z,c03-nnrel-v6mix public 0.664866347; c04-gbdt-v6mix public 0.686611885
+pc1_approved,"The user approves plan change PC1: one second set of simulator variants for one declared hypothesis (D-101, D-102)",2026-12-09,date of the ledger line; the time of day was not recorded,147bfa9,2026-12-09T16:20:45Z,the commit holds the approved plan-change files
+u2_question_posted,Question to the organisers about adding pre-declared variants after seeing public scores is posted on the discussion board,2026-12-09 13:00,ledger line,,,no answer was recorded in the ledger at the time of this snapshot
+set_b_hypothesis_declared,"Hypothesis of set B (a background-relative channel, D-102) committed with the plan-change files",2026-12-09T16:20:45Z,commit time,147bfa9,2026-12-09T16:20:45Z,chain/DECISIONS.md gains D-101 to D-104
+set_b_variants_declared,Set-B variants v7-relchan and v8-mix-relchan declared (D-026 to D-029),2026-12-09T16:42:37Z,commit time,33c5c78,2026-12-09T16:42:37Z,chain/DECISIONS.md gains D-026 to D-029
+set_b_variant_files_added,Variant files of set B added,2026-12-09T16:43:00Z,commit time,daa3684,2026-12-09T16:43:00Z,"configs/variants-b/v7-relchan.yaml, configs/variants-b/v8-mix-relchan.yaml"
+set_b_validation_frozen,Validation sets of set B built and frozen,2026-12-09T17:09:02Z,commit time,61bb33c,2026-12-09T17:09:02Z,data/processed/val-b/MANIFEST.sha256
+s1b_review_pass,Independent reviewer of stage S1b records PASS; all variants are frozen for good,2026-12-10,date of the ledger line,985cc31,2026-12-10T09:17:00Z,the commit holds the review file and its ledger line
+first_set_b_model_trained,First candidate models trained on set-B variants,2026-12-10T10:27:09Z,trained_utc of the candidate card,a1b0b30,2026-12-10T10:27:06Z,c05-gbdt-v7relchan trained 2026-12-10T10:27:09Z; c06-gbdt-v8mixrel trained 2026-12-10T10:29:59Z
+first_set_b_upload,First uploads of candidates trained on set B,2026-12-10 11:05,log entry of the upload,e8bb2b1,2026-12-10T11:16:24Z,c05-gbdt-v7relchan public 0.670460021; c06-gbdt-v8mixrel public 0.672549878

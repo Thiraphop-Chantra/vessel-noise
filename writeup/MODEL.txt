@@ -1,0 +1,39 @@
+# Model definition of the research write-up (stage W1, start check item 2; DECISIONS D-036 item 1).
+# Plain "key: value" lines (YAML). Written before the held-out model was trained.
+candidate: c07-ens-nnrel-gbdt-v6mix
+decision: D-034
+selection_rule: >-
+  The candidate whose twin (the same recipe trained on split train) has the highest mean
+  1 - RMSE over the period and station sets of v8-mix-relchan, the combined variant of the
+  latest frozen simulator set. Scores of uploads play no part in this rule (D-105 item 3).
+selection_table: reports/s2_r4.md, table "Per variant (mean of the period and station sets), unshrunk share" (line 183)
+selection_value: 0.8883
+selection_value_period: 0.8900
+selection_value_station: 0.8867
+selection_value_full_precision: 0.8883068077367532
+selection_value_source: scratch/s2r4/eval/ens-nnrel-gbdt-v6-mix-train/scores16.csv (copied to artifacts/writeup/twins_eval/c07/scores16.csv)
+other_candidates_same_table:
+  c03-nnrel-v6mix: 0.8852
+  c06-gbdt-v8mixrel: 0.8783
+  c01-nn-v6mix: 0.8745
+  c08-ens-gbdt-v6mix-s5: 0.8647
+  c04-gbdt-v6mix: 0.8633
+  c05-gbdt-v7relchan: 0.8198
+  c02-nn-v4prior: 0.8169
+recipe:
+  family: ensemble(nn-tfmixer-rel + gbdt-hgb)
+  weights: [0.5, 0.5]
+  variant: v6-mix
+  seed: 1
+  members:
+    - config: configs/models/nn-tfmixer-rel.yaml
+      config_sha256: 544d419586a7cd5f2d5c0d491aa9b598067bafe73b1a43d0a8826aacb0f7424a
+    - config: configs/models/gbdt-hgb.yaml
+      config_sha256: 41f0d1040600c5530cf266059b57a832673109e247f0920821062d189a4e5a2e
+calibration:
+  lambda: 1.0
+  lambda_source: candidates/c07-ens-nnrel-gbdt-v6mix/card.yaml (calibration.lambda; DECISIONS D-103, D-030)
+  prior_mean: mean share of the training windows of the model that is evaluated (D-103)
+held_out_model: >-
+  The same recipe retrained without the held-out stations, weeks and hulls of DECISIONS D-036
+  (vnoise.analysis.holdout); saved under artifacts/writeup/holdout/model.

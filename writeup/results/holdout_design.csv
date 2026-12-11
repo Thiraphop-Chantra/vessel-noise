@@ -1,0 +1,11 @@
+site_id,station,status,held_out_weeks,fit_windows,fit_days,heldout_station_windows,heldout_station_days,heldout_period_windows,heldout_period_days,heldout_guard_windows,heldout_guard_days,selection_station_windows,selection_station_days,selection_period_windows,selection_period_days,selection_guard_windows,selection_guard_days,held_out_first_day,held_out_last_day
+1,Richards Bay,training station with held-out weeks,22,618307,465,0,0,128303,94,42982,48,0,0,148921,113,47817,64,2017-06-01,2024-05-19
+2,Durban,held out as a whole station,0,0,0,37433,26,0,0,0,0,0,0,5753,4,1440,1,2025-11-11,2025-12-06
+3,Cape Recife,"training station, no week held out",0,1728,12,0,0,0,0,0,0,0,0,720,5,288,2,,
+4,Bird Island,training station with held-out weeks,2,34027,47,0,0,6436,8,1101,6,0,0,5355,7,381,4,2022-04-21,2022-07-02
+5,St Croix,training station with held-out weeks,8,171260,184,0,0,26830,37,8669,16,0,0,32572,42,10409,24,2022-06-22,2025-08-02
+6,Riy Banks,held out as a whole station,0,0,0,1242,9,0,0,0,0,0,0,534,4,126,1,2024-03-19,2024-04-05
+7,St Francis,training station with held-out weeks,4,16608,87,0,0,2712,15,1152,6,0,0,4773,25,1728,9,2015-05-13,2016-01-10
+9,Fish Hoek,selection station (first split),0,0,0,0,0,0,0,0,0,33123,73,0,0,0,0,,
+10,Sea Point,selection station (first split),0,0,0,0,0,0,0,0,0,3646,3,0,0,0,0,,
+13,Saldanha Bay,selection station (first split),0,0,0,0,0,0,0,0,0,133411,104,0,0,0,0,,

@@ -1,0 +1,25 @@
+site_id,station,recorder,tier,n_windows,n_days,first_day,last_day,complete_windows
+1,Richards Bay,201383949_Richards_Bay_201383949.1.24000,held-out weeks,3920,42,2017-06-01,2019-09-22,3258
+1,Richards Bay,201383949_Richards_Bay_201383949.1.24000,selection weeks,4956,55,2017-05-17,2019-09-01,4382
+1,Richards Bay,5708_Richards_Bay_5708.1.24000,held-out weeks,1248,14,2021-01-20,2021-11-28,939
+1,Richards Bay,5708_Richards_Bay_5708.1.24000,selection weeks,1929,25,2020-10-02,2021-11-13,1499
+1,Richards Bay,7005_Richards_Bay_7005.1.24000,held-out weeks,3429,38,2023-07-05,2024-05-19,2492
+1,Richards Bay,7005_Richards_Bay_7005.1.24000,selection weeks,3094,33,2022-11-18,2024-02-04,2321
+2,Durban,8230_ST600_8230.1.48000,held-out stations,2976,31,2025-10-28,2025-12-06,2976
+3,Cape Recife,8210_ST600_8210.1.48000,selection weeks,120,5,2024-03-06,2024-03-10,0
+4,Bird Island,URN.BirdIsland.2022_6509.1.24000,held-out weeks,432,8,2022-04-21,2022-07-02,432
+4,Bird Island,URN.BirdIsland.2022_6509.1.24000,selection weeks,360,7,2022-05-03,2022-09-06,360
+5,St Croix,URN.BirdIsland.2022_6509.1.24000,held-out weeks,528,10,2023-05-03,2024-07-14,528
+5,St Croix,URN.BirdIsland.2022_6509.1.24000,selection weeks,657,14,2023-05-24,2024-07-28,655
+5,St Croix,URN.StCroix.2022_6509.1.24000,held-out weeks,600,13,2022-06-22,2024-08-31,600
+5,St Croix,URN.StCroix.2022_6509.1.24000,selection weeks,791,15,2022-05-11,2023-07-02,789
+5,St Croix,URN_8321_8321.1.12000,held-out weeks,671,14,2025-06-11,2025-08-02,665
+5,St Croix,URN_8321_8321.1.12000,selection weeks,735,13,2024-04-19,2025-07-13,731
+6,Riy Banks,8230_ST600_8230.1.48000,held-out stations,317,14,2024-03-05,2024-04-05,0
+7,St Francis,SM2M_Cape_StFrancis_SM2M.1.48000,held-out weeks,339,15,2015-05-13,2016-01-10,339
+7,St Francis,SM2M_Cape_StFrancis_SM2M.1.48000,selection weeks,597,25,2015-05-06,2016-02-04,596
+9,Fish Hoek,ST300_201650217_ST201650217.1.96000,selection stations,4868,69,2016-09-13,2017-11-23,0
+9,Fish Hoek,ST300_5344_ST5344.1.96000,selection stations,300,4,2021-09-09,2021-09-28,290
+10,Sea Point,ST300_201650217_ST201650217.1.96000,selection stations,244,3,2018-10-11,2018-10-13,243
+13,Saldanha Bay,ST300_5344_ST5344.1.96000,selection stations,4064,50,2022-03-22,2022-05-28,4007
+13,Saldanha Bay,ST500_5350_ST500_5350.1.48000,selection stations,4922,54,2023-03-07,2023-05-29,4843
