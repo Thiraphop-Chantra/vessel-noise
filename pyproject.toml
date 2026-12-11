@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Pipeline for the Zindi Underwater Vessel Noise Challenge: data stores, test firewall, submission checks"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
