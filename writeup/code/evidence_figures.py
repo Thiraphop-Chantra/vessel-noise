@@ -13,6 +13,7 @@ marker shape, fill or position, and every figure has its table.
 
 from __future__ import annotations
 
+import json
 import warnings
 from typing import Any
 
@@ -172,6 +173,10 @@ def save(fig: Any, name: str) -> None:
 
 def table(name: str) -> pd.DataFrame:
     return pd.read_csv(RESULTS / name)
+
+
+def table_json(name: str) -> Any:
+    return json.loads((RESULTS / name).read_text(encoding="utf-8"))
 
 
 def _inch_axes(fig: Any, x: float, y_top: float, width: float, height: float) -> Any:
@@ -1151,12 +1156,19 @@ def fig_interpret() -> None:
 def fig_public() -> None:
     scores = table("public_vs_validation.csv")
     models = scores[scores["family"] != "constant"].reset_index(drop=True)
+    constants = scores[scores["family"] == "constant"]
     y = np.arange(len(models))
     labels = [
         f"{str(row['cid']).split('-')[0]}  {row['family']}, {row['variant_ids']}"
         for row in models.to_dict("records")
     ]
-    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.9), sharey=True, layout="constrained")
+    labels = [
+        label.replace("ensemble(nn-tfmixer-rel + gbdt-hgb)", "network + trees") for label in labels
+    ]
+    dashed = (0, (4, 2))
+    fig, axes = plt.subplots(
+        1, 2, figsize=(WIDTH, 0.34 * len(models) + 1.25), sharey=True, layout="constrained"
+    )
     panels = (
         ("one_minus_rmse", "1 − RMSE of the share", float(scores["benchmark"].iloc[0]), "a  Share"),
         ("auc", "ROC AUC of the score", 0.5, "b  Detection"),
@@ -1167,6 +1179,9 @@ def fig_public() -> None:
         chosen = models[f"validation_v8-mix-relchan_{metric}"]
         public = models[f"public_{metric}"]
         ax.axvline(reference, color=INK, linewidth=0.8, zorder=1)
+        if metric == "one_minus_rmse":
+            for value in constants["public_one_minus_rmse"]:
+                ax.axvline(value, color=INK, linewidth=0.9, linestyle=dashed, zorder=1)
         ax.hlines(y, public, chosen, color=AXIS, linewidth=0.8, zorder=1)
         ax.hlines(y, ours.min(axis=1), ours.max(axis=1), color=GREY, linewidth=2.2, zorder=2)
         _marks(ax, chosen, y, colour=GREY, marker="D", hollow=True, size=4.0)
@@ -1186,8 +1201,26 @@ def fig_public() -> None:
         Line2D(
             [], [], color=GREY, linewidth=2.2, label="range over v6-mix, v7-relchan, v8-mix-relchan"
         ),
-        Line2D([], [], color=INK, linewidth=0.8, label="constant benchmark (a); no separation (b)"),
+        Line2D(
+            [],
+            [],
+            color=INK,
+            linewidth=0.8,
+            label="benchmark row of the leaderboard (a); AUC of one half (b)",
+        ),
     ]
+    if len(constants):
+        share = float(table_json("public_summary.json")["constant_share"])
+        handles.append(
+            Line2D(
+                [],
+                [],
+                color=INK,
+                linewidth=0.9,
+                linestyle=dashed,
+                label=f"constant share of {share:g} as a candidate, public score (a)",
+            )
+        )
     fig.legend(handles=handles, loc="outside lower center", ncol=2)
     save(fig, "fig_public_vs_validation")
 

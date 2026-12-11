@@ -42,7 +42,7 @@ from vnoise.reference import BAND_CENTRES_HZ
 B = uncertainty.BOOTSTRAP_B
 SEED = uncertainty.BOOTSTRAP_SEED
 TIERS = controlled.TIERS
-BENCHMARK = 0.753867825  # public score of the starter notebook's constant (FACTS F-42)
+BENCHMARK = 0.753867825  # benchmark row of the public leaderboard (FACTS F-42)
 MODEL_VARIANT = "v6-mix"  # the variant the write-up's model is trained on
 SELECTION_VARIANT = "v8-mix-relchan"  # combined variant of the latest frozen set
 REPORT_VARIANTS = (MODEL_VARIANT, SELECTION_VARIANT)
@@ -1388,10 +1388,26 @@ def public_tables() -> None:
     sources = json.loads((RESULTS / "sources.json").read_text())
     selection = f"validation_{SELECTION_VARIANT}_one_minus_rmse"
     best = models.sort_values("public_one_minus_rmse").iloc[-1] if len(models) else None
+    constants = table[table["family"] == "constant"]
+    constant: dict[str, Any] = {}
+    if len(constants):
+        row = constants.iloc[0]
+        own = float(row["public_one_minus_rmse"])
+        constant = {
+            "constant_candidate": str(row["cid"]),
+            "constant_share": constant_share(_card(str(row["cid"]))),
+            "constant_public": own,
+            "constant_public_auc": float(row["public_auc"]),
+            "constant_validation": float(row[selection]),
+            "constant_minus_benchmark": own - BENCHMARK,
+            "models_above_constant": int((models["public_one_minus_rmse"] > own).sum()),
+            "best_model_minus_constant": float(models["public_one_minus_rmse"].max()) - own,
+        }
     write_json(
         "public_summary.json",
         {
             "benchmark": BENCHMARK,
+            **constant,
             "uploaded": int(len(table)),
             "uploaded_models": int(len(models)),
             "uploaded_constants": int(len(table) - len(models)),
