@@ -656,7 +656,7 @@ def _map_panel(
         x, y = site["longitude_candidate"], site["latitude_candidate"]
         if not (xlim[0] <= x <= xlim[1] and ylim[0] <= y <= ylim[1]):
             continue
-        whole = "station" in str(site["status"])
+        whole = not str(site["status"]).startswith("training station")
         marker = "o" if whole else "s"
         if not np.isnan(site["longitude_alternative"]):
             ax.plot(
