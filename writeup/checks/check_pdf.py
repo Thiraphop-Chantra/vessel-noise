@@ -89,8 +89,7 @@ def body_pages(document: Document) -> int:
         line.page == heading.page and line is not heading and line.y0 >= heading.y1 - 1.0
         for line in _content_lines(document)
     ) or any(
-        figure.page == heading.page and figure.y0 >= heading.y1 - 1.0
-        for figure in document.figures
+        figure.page == heading.page and figure.y0 >= heading.y1 - 1.0 for figure in document.figures
     )
     return heading.page if above else heading.page - 1
 
@@ -308,7 +307,9 @@ def check_fresh(path: Path, tex: Path = TEX) -> Check:
         problems.append("writeup/RESULTS.md changed after the last build")
     detail = f"{len(record['sources'])} source files and the PDF match writeup/tex/build.json"
     return Check(
-        "built from the current sources", not problems, detail if not problems else "; ".join(problems)
+        "built from the current sources",
+        not problems,
+        detail if not problems else "; ".join(problems),
     )
 
 
@@ -319,7 +320,11 @@ def source_counts(tex: Path = TEX) -> tuple[int, int, list[str]]:
         for line in (tex / "main.tex").read_text(encoding="utf-8").splitlines()
     )
     titles = re.findall(r"\\section\*\{([^}]*)\}", text) + ["References"]
-    return len(re.findall(r"\\includegraphics", text)), len(re.findall(r"\\begin\{table\}", text)), titles
+    return (
+        len(re.findall(r"\\includegraphics", text)),
+        len(re.findall(r"\\begin\{table\}", text)),
+        titles,
+    )
 
 
 def run(path: Path, tex: Path = TEX) -> list[Check]:

@@ -83,11 +83,15 @@ def _links(lines: list[Line]) -> list[str]:
     """DOIs and URLs typeset in monospace; a link broken over two lines is joined again."""
     pieces = []
     for line in lines:
-        mono = "".join(char if flag else " " for char, flag in zip(line.text, line.mono, strict=False))
+        mono = "".join(
+            char if flag else " " for char, flag in zip(line.text, line.mono, strict=False)
+        )
         pieces.append(mono.rstrip())
     joined = ""
     for piece in pieces:
-        joined += piece.lstrip() if joined and not joined.endswith(" ") and piece[:1] != " " else piece
+        joined += (
+            piece.lstrip() if joined and not joined.endswith(" ") and piece[:1] != " " else piece
+        )
         joined += "" if piece and len(piece) > 60 else " "
     return [found.group(0).rstrip(".") for found in _LINK.finditer(joined)]
 
@@ -192,9 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"checked   page {found.page}: {found.text}  ({found.context})")
         for kind, found in report.skipped:
             print(f"not read  page {found.page}: {found.text}  [{kind}]")
-    print(
-        f"typeset numbers, dates and times found in writeup/RESULTS.md: {len(report.checked)}"
-    )
+    print(f"typeset numbers, dates and times found in writeup/RESULTS.md: {len(report.checked)}")
     for kind in (LABELS, CITATIONS, PAGE_NUMBERS, REFERENCES, MONOSPACE, NAMES):
         print(f"not compared, {kind}: {report.excluded[kind]}")
     print(

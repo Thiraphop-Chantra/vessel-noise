@@ -48,7 +48,9 @@ def heading(page: int, text: str, y: float = 750.0) -> pt.Line:
     return line(page, text, y=y, width=90.0, size=11.96, font=BOLD_FONT)
 
 
-def document(lines: list[pt.Line], pages: int, figures: list[pt.Figure] | None = None) -> pt.Document:
+def document(
+    lines: list[pt.Line], pages: int, figures: list[pt.Figure] | None = None
+) -> pt.Document:
     return pt.Document([A4] * pages, lines, figures or [])
 
 
@@ -74,7 +76,9 @@ def test_font_classes() -> None:
 
 
 def test_body_pages_when_references_open_a_page() -> None:
-    doc = document([*body(6), heading(7, "References", y=750.0), line(7, "[1] A. Author", y=740)], 9)
+    doc = document(
+        [*body(6), heading(7, "References", y=750.0), line(7, "[1] A. Author", y=740)], 9
+    )
     assert cp.body_pages(doc) == 6
 
 
@@ -153,7 +157,9 @@ def test_headings_must_be_bold_and_black() -> None:
     good = document([heading(1, "Research question"), *body(1), heading(2, "References")], 2)
     assert cp.check_headings(good, titles).ok
     plain = line(1, "Research question", y=750, width=90, size=11.96)
-    assert not cp.check_headings(document([plain, *body(1), heading(2, "References")], 2), titles).ok
+    assert not cp.check_headings(
+        document([plain, *body(1), heading(2, "References")], 2), titles
+    ).ok
     grey = line(1, "Research question", y=750, width=90, size=11.96, font=BOLD_FONT, black=False)
     assert not cp.check_headings(document([grey, *body(1), heading(2, "References")], 2), titles).ok
     assert not cp.check_headings(document([*body(1), heading(2, "References")], 2), titles).ok
@@ -173,7 +179,11 @@ def test_every_figure_and_table_needs_a_caption() -> None:
 def test_template_leftovers_and_unresolved_references() -> None:
     clean = document([*body(1), heading(2, "References")], 2)
     assert cp.check_leftovers(clean).ok
-    for text in ("See Figure ?? for details", "Using this outline. Use this optional", "[Manuscript title]"):
+    for text in (
+        "See Figure ?? for details",
+        "Using this outline. Use this optional",
+        "[Manuscript title]",
+    ):
         assert not cp.check_leftovers(document([line(1, text)], 1)).ok
 
 
@@ -258,7 +268,16 @@ def test_identifiers_of_the_external_source_follow_the_declaration() -> None:
 
 
 def test_monospace_identifiers_are_not_results() -> None:
-    report = scan([line(1, "commit 61bb33c in configs/variants-b/v7-relchan.yaml 123", mono=True, font=MONO_FONT)])
+    report = scan(
+        [
+            line(
+                1,
+                "commit 61bb33c in configs/variants-b/v7-relchan.yaml 123",
+                mono=True,
+                font=MONO_FONT,
+            )
+        ]
+    )
     assert report.problems == []
     assert report.excluded["monospace identifiers"] == 1
 
@@ -288,6 +307,8 @@ def test_a_changed_number_in_the_built_paper_is_caught() -> None:
         row.page, row.text.replace("0.9062", "0.9162"), row.x0, row.y0, row.x1, row.y1,
         row.font, row.size, row.mono, row.black,
     )  # fmt: skip
-    broken = pt.Document(doc.pages, [*doc.lines[:target], changed, *doc.lines[target + 1 :]], doc.figures)
+    broken = pt.Document(
+        doc.pages, [*doc.lines[:target], changed, *doc.lines[target + 1 :]], doc.figures
+    )
     problems = cn.scan(broken, results, declaration).problems
     assert len(problems) == 1 and "0.9162" in problems[0]
