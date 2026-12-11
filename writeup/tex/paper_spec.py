@@ -10,9 +10,10 @@ and refuses any value that is not in the results document verbatim.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping
 
-from make_macros import Pct, Section, Source, T, TableText, X, tex
+from make_macros import Pct, Section, Source, SpecError, T, TableText, X, tex
 
 V6_MEAN = {"variant": "v6-mix", "tier": "mean of both"}
 ALL_REAL = {"windows from": "all evaluated windows"}
@@ -337,6 +338,24 @@ EVENTS = {
         "the decision log gains the design",
     ),
 }
+# Fingerprint of the wording that the results document gives a row and that the paper replaces:
+# "what happened", and the detail where EVENTS rewords it (first 12 hex digits of the SHA-256).
+# When the results document changes such a row, the build stops until EVENTS is reviewed.
+EVENT_SOURCE = {
+    "first_public_score": "44986537b1f7",
+    "public_scores_before_pc1": "5f662bf2dd64",
+    "pc1_approved": "f40cb97ad4c9",
+    "u2_question_posted": "2d145efb3a9c",
+    "set_b_hypothesis_declared": "935281e07617",
+    "set_b_variants_declared": "d356c5431d15",
+    "set_b_variant_files_added": "ca03095d0bd8",
+    "set_b_validation_frozen": "c7dde4171f03",
+    "s1b_review_pass": "778c2195daa1",
+    "first_set_b_model_trained": "d142fad37bcc",
+    "first_set_b_upload": "f287dc40fcfb",
+    "later_uploads_2026-12-11": "b3b73f569e00",
+    "evidence_design_declared": "c389aa1067d5",
+}
 TIME_SOURCES = {
     "log entry of the upload": "upload log",
     "date of the ledger line; the time of day was not recorded": "project log, date only",
@@ -364,8 +383,14 @@ def table_timeline(sections: Mapping[str, Section]) -> TableText:
         time, source = row[index["time (UTC)"]], row[index["source of the time"]]
         commit, commit_time = row[index["commit"]], row[index["commit time (UTC)"]]
         if event not in EVENTS or source not in TIME_SOURCES:
-            raise KeyError(f"timeline: no wording for the event {event!r} or source {source!r}")
+            raise SpecError(f"timeline: no wording for the event {event!r} or source {source!r}")
         what, detail = EVENTS[event]
+        own = row[index["what happened"]] + ("" if detail is None else " | " + row[index["detail"]])
+        if hashlib.sha256(own.encode("utf-8")).hexdigest()[:12] != EVENT_SOURCE.get(event):
+            raise SpecError(
+                f"timeline: the results document changed the wording of the event {event!r}; "
+                "review its entry in EVENTS and update EVENT_SOURCE"
+            )
         detail = row[index["detail"]] if detail is None else detail
         raw.extend([time, commit, commit_time, row[index["detail"]]])
         when = tex(time) + r"\newline{\itshape " + tex(TIME_SOURCES[source]) + "}"
