@@ -52,11 +52,15 @@ NUMBERS: dict[str, Source] = {
     "h.hulls.fit": T("1", 1, "hulls", role="fit (training of the held-out model)"),
     "h.clips.fit": T("1", 1, "clips", role="fit (training of the held-out model)"),
     "h.real.n": X("1", r"addition: ([\d,]+) non-overlapping"),
+    "h.sel.durban": T("1", 0, "selection windows (days)", part=0, station="2 Durban"),
+    "h.sel.riy": T("1", 0, "selection windows (days)", part=0, station="6 Riy Banks"),
+    "m.train.nn": T("0", 0, "training windows", member="nn-tfmixer-rel"),
+    "m.train.tree": T("0", 0, "training windows", member="gbdt-hgb"),
     "h.train.seconds": X("0", r"held-out model: ([\d.]+) s on CPU"),
     # Known additions on held-out data
     "c.v6.omr": T("2", 0, OMR, V6_MEAN),
     "c.v6.ci": T("2", 0, "95% CI", V6_MEAN),
-    "c.v6.auc": T("2", 0, "AUC", V6_MEAN),
+    "c.v6.n": T("2", 0, "windows", V6_MEAN),
     "c.v6.st.omr": T("2", 0, OMR, variant="v6-mix", tier="held-out stations"),
     "c.v6.wk.omr": T("2", 0, OMR, variant="v6-mix", tier="held-out weeks"),
     "c.min.omr": T("2", 0, OMR, variant="v7-relchan", tier="mean of both"),
@@ -85,8 +89,6 @@ NUMBERS: dict[str, Source] = {
     "r.rb.sel": T("3", 2, "mean share", {"station": RICHARDS_BAY, SIDE: SELECTION_WEEKS}),
     "r.sc.held": T("3", 2, "mean share", {"station": ST_CROIX, SIDE: HELD_WEEKS}),
     "r.sc.sel": T("3", 2, "mean share", {"station": ST_CROIX, SIDE: SELECTION_WEEKS}),
-    "r.hours.apart": X("3", r"lowest at (\d+) of the \d+ stations"),
-    "r.hours.of": X("3", r"lowest at \d+ of the (\d+) stations"),
     # Cases
     "k.id.strong": T("4", 0, "case", {"rule id": "clear_event"}),
     "k.id.weak": T("4", 0, "case", {"rule id": "weak_activity"}),
@@ -97,6 +99,9 @@ NUMBERS: dict[str, Source] = {
     "k1.share": T("4", 0, "predicted share", {"rule id": "clear_event"}),
     "k1.rise": X("4", r"Case 1 \(`clear_event`\): .*?Loudest minute ([\d.]+) dB"),
     "k2.share": T("4", 0, "predicted share", {"rule id": "weak_activity"}),
+    "k2.rule": X("4", r"predicted share is closest to ([\d.]+)\. "),
+    "k.pct.lo": X("4", r"Case 2 \(`weak_activity`\): .*?share is at percentile ([\d.]+) "),
+    "k.pct.hi": X("4", r"Case 1 \(`clear_event`\): .*?share is at percentile ([\d.]+) "),
     "k2.base": T("4", 0, "excess-energy baseline", {"rule id": "weak_activity"}),
     "k3.share": T("4", 0, "predicted share", {"rule id": "interference_like"}),
     "k3.khz": X("4", r"confined to the bands above (\d+) kHz"),
@@ -119,6 +124,8 @@ NUMBERS: dict[str, Source] = {
     "a.shuffle": T("5", 2, OMR, condition="minutes shuffled"),
     "a.timeavg": T("5", 2, OMR, condition="every band averaged over time"),
     "a.bestconst": T("5", 2, "best constant", condition="every band averaged over time"),
+    "a.timeavg.nn": T("5", 2, OMR + ", network", condition="every band averaged over time"),
+    "a.timeavg.tree": T("5", 2, OMR + ", trees", condition="every band averaged over time"),
     "a.low": T("5", 2, OMR, condition="bands up to 1 kHz only"),
     "a.high": T("5", 2, OMR, condition="bands above 1 kHz only"),
     "p.jitdb": X("5", r"\| background jitter (6) dB per minute"),
@@ -130,6 +137,8 @@ NUMBERS: dict[str, Source] = {
     # What drives the predictions
     "i.n": X("8", r"Over the ([\d,]+) windows with an addition"),
     "i.corr": X("8", r"cell map of a window is ([\d.]+),"),
+    "i.above": X("8", r"and ([\d.]+) of the windows have a correlation above"),
+    "i.half": X("8", r"have a correlation above ([\d.]+)\."),
     "i.band.lowhi": X("8", r"\| bands 31\.6-(79\.4) Hz"),
     "i.occ.low": T("8", 2, "rise", blanked="bands 31.6-79.4 Hz"),
     "i.occ.low.ci": T("8", 2, "95% CI", blanked="bands 31.6-79.4 Hz"),
@@ -138,9 +147,6 @@ NUMBERS: dict[str, Source] = {
     "i.tree.contrast": T(
         "8", 3, "rise of the RMSE", {"feature group": "time contrast, 3.2-7.9 kHz"}
     ),
-    "i.real.sba": T("8", 4, "31.6-79.4 Hz", station="13 Saldanha Bay"),
-    "i.real.sbb": T("8", 4, "100-251 Hz", station="13 Saldanha Bay"),
-    "i.real.sbc": T("8", 4, "316-794 Hz", station="13 Saldanha Bay"),
     # Public score and validation
     "s.nmodels": X("9", r"Uploaded model candidates: (\d+);"),
     "s.pub.min": X("9", r"runs from ([\d.]+) to [\d.]+ and their public AUC"),
@@ -153,14 +159,16 @@ NUMBERS: dict[str, Source] = {
     "s.vauc.max": X("9", r"with an AUC of [\d.]+ to ([\d.]+) on `v8"),
     "s.const.share": X("9", r"submits a share of ([\d.]+) for every window"),
     "s.const.pub": X("9", r"On the public board it scores ([\d.]+):"),
-    "s.const.pub9": T("9", 0, PUBLIC, candidate="c00-constant"),
     "s.const.val": X("9", r"the constant scores ([\d.]+) on"),
     "s.bench": X("9", r"\(FACTS F-42\): ([\d.]+);"),
-    "s.c07.pub": T("9", 0, PUBLIC, candidate=C07),
     "s.c07.val": X("0", r"validation sets of `v8-mix-relchan` \(([\d.]+)\)"),
     "s.pairs.same": T("9", 1, "same order", {"validation column": "v8-mix-relchan"}),
     "s.pairs.all": T("9", 1, "pairs", {"validation column": "v8-mix-relchan"}),
     # Explanations of the gap
+    "e.shuffle.lo": X("9", TWIN_AUC + r"([\d.]+) to [\d.]+" + PROBE + r"minute_shuffle\)"),
+    "e.shuffle.hi": X("9", TWIN_AUC + r"[\d.]+ to ([\d.]+)" + PROBE + r"minute_shuffle\)"),
+    "e.setb.lo": X("9", r"best earlier candidate [\d.]+\): ([\d.]+) to [\d.]+ \|"),
+    "e.setb.hi": X("9", r"best earlier candidate [\d.]+\): [\d.]+ to ([\d.]+) \|"),
     "e.jit.tree.lo": X("9", r"tree models to an AUC of ([\d.]+) to [\d.]+,"),
     "e.jit.tree.hi": X("9", r"tree models to an AUC of [\d.]+ to ([\d.]+),"),
     "e.jit.nn.lo": X("9", r"network models keep an AUC of ([\d.]+) to [\d.]+,"),
@@ -173,10 +181,6 @@ NUMBERS: dict[str, Source] = {
     "e.flat.omr.hi": X("9", r"1 - RMSE between [\d.]+ and ([\d.]+),"),
     "e.flat.const": X("9", r"best constant of the perturbed sets \(([\d.]+)\)"),
     # Order of events
-    "t.first.lo": T("9", 0, PUBLIC, candidate="c01-nn-v6mix"),
-    "t.first.hi": T("9", 0, PUBLIC, candidate="c04-gbdt-v6mix"),
-    "t.c05": T("9", 0, PUBLIC, candidate="c05-gbdt-v7relchan"),
-    "t.c06": T("9", 0, PUBLIC, candidate="c06-gbdt-v8mixrel"),
     "t.pc1.date": T("10", 0, "time (UTC)", event="pc1_approved"),
     "t.variants": T("10", 0, "time (UTC)", event="set_b_variants_declared"),
     "t.freeze": T("10", 0, "time (UTC)", event="set_b_validation_frozen"),
@@ -185,7 +189,6 @@ NUMBERS: dict[str, Source] = {
     "t.u2": T("10", 0, "time (UTC)", event="u2_question_posted"),
     "t.up.late": T("10", 0, "time (UTC)", event="later_uploads_2026-12-11"),
     "t.design": T("10", 0, "time (UTC)", event="evidence_design_declared"),
-    "t.after": X("10", r"2026-12-09T17:09:02Z\): (\d+);"),
 }  # fmt: skip
 
 
@@ -268,6 +271,82 @@ def table_public(sections: Mapping[str, Section]) -> TableText:
     return TableText(" | ".join(raw), "\n".join(lines) + "\n")
 
 
+def table_results(sections: Mapping[str, Section]) -> TableText:
+    """Table 2: recovery of known additions per variant (sections 2 and 5, first tables)."""
+    scores, baselines = sections["2"].tables[0], sections["5"].tables[0]
+    lines = [
+        r"\begin{tabularx}{\linewidth}{@{}Lcccccc@{}}",
+        _rule("toprule"),
+        r" & \multicolumn{3}{c}{Held-out model} & \multicolumn{3}{c}{\omr{} of the baselines}\\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+        r"Simulator variant & \omr{} & 95\% interval & AUC & excess energy & received level"
+        r" & constant\\",
+        _rule("midrule"),
+    ]
+    raw = []
+    variants = [row[0] for row in scores.rows if row[1] == "mean of both"]
+    for variant in variants:
+        where = {"variant": variant, "tier": "mean of both"}
+        cells = [scores.cell(where, name) for name in (OMR, "95% CI", "AUC")]
+        cells += [
+            baselines.cell(where, name) for name in ("excess energy", "received level", "constant")
+        ]
+        raw.extend([variant, *cells])
+        label = r"\code{" + variant + "}" + (" (trained on)" if variant == "v6-mix" else "")
+        lines.append(" & ".join([label, *(tex(cell) for cell in cells)]) + r"\\")
+    lines += [_rule("bottomrule"), r"\end{tabularx}"]
+    return TableText(" | ".join(raw), "\n".join(lines) + "\n")
+
+
+# The timeline is shown with every row of the results document: its times, commits and
+# numbers are taken as they are, and the wording of the project log is replaced by wording
+# for readers. A new event or source in the results document stops the build here.
+EVENTS = {
+    "first_public_score": ("First public scores of uploaded candidates are known", None),
+    "public_scores_before_pc1": ("Further public scores before the change of plan", None),
+    "pc1_approved": (
+        "The author approves the change of plan (PC1): one second set of simulator variants "
+        "for one declared hypothesis",
+        "the commit holds the files of the approved change",
+    ),
+    "u2_question_posted": (
+        "Question to the organisers, on the discussion board, about adding pre-declared "
+        "variants after seeing public scores",
+        "no answer was recorded in the project log when the results were frozen",
+    ),
+    "set_b_hypothesis_declared": (
+        "Hypothesis of the second set (a channel relative to the background) committed with "
+        "the files of the change",
+        "the decision log gains the entries of the change",
+    ),
+    "set_b_variants_declared": (
+        "Variants v7-relchan and v8-mix-relchan of the second set declared in the decision log",
+        "the decision log gains their entries",
+    ),
+    "set_b_variant_files_added": ("Variant files of the second set added", None),
+    "set_b_validation_frozen": ("Validation sets of the second set built and frozen", None),
+    "s1b_review_pass": (
+        "An independent review of the second set records a pass; all variants are frozen for good",
+        "the commit holds the review and its line in the project log",
+    ),
+    "first_set_b_model_trained": ("First models trained on variants of the second set", None),
+    "first_set_b_upload": ("First uploads of candidates trained on the second set", None),
+    "later_uploads_2026-12-11": ("Later uploads, outside the change of plan", None),
+    "evidence_design_declared": (
+        "Held-out design of this study declared and committed, before its model was trained",
+        "the decision log gains the design",
+    ),
+}
+TIME_SOURCES = {
+    "log entry of the upload": "upload log",
+    "date of the ledger line; the time of day was not recorded": "project log, date only",
+    "ledger line": "project log",
+    "commit time": "commit",
+    "date of the ledger line": "project log, date only",
+    "trained_utc of the candidate card": "candidate's card",
+}
+
+
 def table_timeline(sections: Mapping[str, Section]) -> TableText:
     """Table A1: every event of the timeline of the plan change (section 10, first table)."""
     table = sections["10"].tables[0]
@@ -281,39 +360,17 @@ def table_timeline(sections: Mapping[str, Section]) -> TableText:
     ]
     raw = []
     for row in table.rows:
+        event = row[index["event"]].replace("`", "")
         time, source = row[index["time (UTC)"]], row[index["source of the time"]]
         commit, commit_time = row[index["commit"]], row[index["commit time (UTC)"]]
-        what, detail = row[index["what happened"]], row[index["detail"]]
-        raw.extend([time, source, what, commit, commit_time, detail])
-        when = tex(time) + r"\newline{\itshape " + tex(source) + "}"
-        if commit:
-            where = tex(commit) + r"\newline " + tex(commit_time)
-        else:
-            where = "none"
+        if event not in EVENTS or source not in TIME_SOURCES:
+            raise KeyError(f"timeline: no wording for the event {event!r} or source {source!r}")
+        what, detail = EVENTS[event]
+        detail = row[index["detail"]] if detail is None else detail
+        raw.extend([time, commit, commit_time, row[index["detail"]]])
+        when = tex(time) + r"\newline{\itshape " + tex(TIME_SOURCES[source]) + "}"
+        where = tex(commit) + r"\newline " + tex(commit_time) if commit else "none"
         lines.append(" & ".join([when, tex(what), where, tex(detail)]) + r"\\")
-        lines.append(r"\addlinespace[1pt]")
-    lines[-1] = _rule("bottomrule")
-    lines.append(r"\end{tabularx}")
-    return TableText(" | ".join(raw), "\n".join(lines) + "\n")
-
-
-def table_explanations(sections: Mapping[str, Section]) -> TableText:
-    """Table A2: the explanations of the gap that were checked (section 9, third table)."""
-    table = sections["9"].tables[2]
-    index = {name: table.headers.index(name) for name in table.headers}
-    lines = [
-        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{36mm}"
-        r">{\raggedright\arraybackslash}p{24mm}L@{}}",
-        _rule("toprule"),
-        r"Explanation & Status & Evidence\\",
-        _rule("midrule"),
-    ]
-    raw = []
-    for row in table.rows:
-        cells = [row[index[name]] for name in ("explanation", "status", "evidence", "values")]
-        raw.extend(cells)
-        evidence = tex(cells[2]) + (". " + tex(cells[3]) + "." if cells[3] else ".")
-        lines.append(" & ".join([tex(cells[0]), tex(cells[1]), evidence]) + r"\\")
         lines.append(r"\addlinespace[1pt]")
     lines[-1] = _rule("bottomrule")
     lines.append(r"\end{tabularx}")
@@ -322,7 +379,7 @@ def table_explanations(sections: Mapping[str, Section]) -> TableText:
 
 TABLES: dict[str, Callable[[Mapping[str, Section]], TableText]] = {
     "tab_design.tex": table_design,
+    "tab_results.tex": table_results,
     "tab_public.tex": table_public,
     "tab_timeline.tex": table_timeline,
-    "tab_explanations.tex": table_explanations,
 }

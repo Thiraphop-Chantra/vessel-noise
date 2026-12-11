@@ -25,9 +25,9 @@ SUMMARY = (
     "weeks and vessel hulls far better than three simple baselines, with intervals that "
     "respect repeated observations. On real, unaugmented windows the output is low and is "
     "reported as relative acoustic activity, with a site-level map, six cases, controls and "
-    "attribution. On the public leaderboard the same recipe scores below a constant; the "
-    "paper reports this gap, the explanations it rules out, the one hypothesis left, and the "
-    "full order of events around the one change of plan."
+    "attribution. On the public leaderboard every uploaded model scores below a constant; "
+    "the paper reports this gap, what was tested to explain it, the one hypothesis that "
+    "remains, and the full order of events around the one change of plan."
 )
 ONE_LINE = (
     "Simulator-trained models recover added vessel energy on held-out South African stations, "
@@ -88,7 +88,8 @@ def main() -> int:
   (ประกาศไว้ในกระทู้ 37234 แล้ว)
 - Code: `code.zip` มี README วิธีรัน, เวอร์ชัน dependency (`uv.lock`, `DEPENDENCIES.txt`)
   และวิธีได้ข้อมูลมา ไม่มีข้อมูลดิบ
-- AI assistance: เปิดเผยไว้ในหัวข้อ Reproducibility ของ PDF หนึ่งประโยค
+- AI assistance: เปิดเผยไว้ในหัวข้อ Reproducibility ของ PDF หนึ่งประโยค ประโยคนั้นเขียนว่า
+  ผู้เขียนตรวจโค้ดและบทความทั้งหมดแล้วและรับผิดชอบเอง (ตาม F-30) จึงควรอ่าน PDF และโค้ดก่อนส่ง
 """
     (FINAL / "FORM.md").write_text(text, encoding="utf-8")
     print(f"wrote {(FINAL / 'FORM.md').relative_to(ROOT)}")

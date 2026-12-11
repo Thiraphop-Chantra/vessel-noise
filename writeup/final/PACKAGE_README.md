@@ -87,9 +87,11 @@ then reports which cache files differ from `cache_manifest.csv`.
 ```
 
 Needs [Tectonic](https://tectonic-typesetting.github.io) 0.17 (set `TECTONIC` to its path, or
-have it on the `PATH`); the folder `writeup/tex/` also compiles with
-`latexmk -pdf main.tex`. The PDF is then checked with
-`./run python writeup/checks/check_pdf.py` and `check_pdf_numbers.py`.
+have it on the `PATH`). The folder `writeup/tex/` holds the generated numbers, tables and
+figures as well, and its source uses only standard packages of the organisers' template, so it
+should also compile with pdfLaTeX (`latexmk -pdf main.tex`); that route was not tested. The
+PDF is then checked with `./run python writeup/checks/check_pdf.py` and
+`check_pdf_numbers.py`.
 
 ## Data
 
@@ -112,6 +114,6 @@ have it on the `PATH`); the folder `writeup/tex/` also compiles with
 - `run_all.py` takes upload scores and the timeline from snapshot files in `writeup/results/`
   (`public_scores.csv`, `pc1_timeline.csv`, `variants_frozen_check.json`, `sources.json`);
   reading them again from the project log needs the full project repository.
-- The code was developed with the help of an AI coding assistant; the author reviewed all of
-  it and takes responsibility for it. The pipeline runs with the open-source tools above and
-  does not need the assistant.
+- The code and the paper were prepared with the help of an AI coding assistant; the author
+  reviewed all of it and takes responsibility for it. The pipeline runs with the open-source
+  tools above and does not need the assistant.

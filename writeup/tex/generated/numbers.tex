@@ -5,6 +5,8 @@
 \definenum{a.low}{0.7929}
 \definenum{a.shuffle}{0.8293}
 \definenum{a.timeavg}{0.6713}
+\definenum{a.timeavg.nn}{0.5115}
+\definenum{a.timeavg.tree}{0.7805}
 \definenum{b.const}{0.6280}
 \definenum{b.excess}{0.6221}
 \definenum{b.gain}{0.2841}
@@ -18,8 +20,8 @@
 \definenum{c.rmse.lo}{0.0889}
 \definenum{c.slope}{1.046}
 \definenum{c.slope.ci}{[1.034, 1.061]}
-\definenum{c.v6.auc}{0.934}
 \definenum{c.v6.ci}{[0.8959, 0.9153]}
+\definenum{c.v6.n}{4,000}
 \definenum{c.v6.omr}{0.9062}
 \definenum{c.v6.st.omr}{0.8984}
 \definenum{c.v6.wk.omr}{0.9141}
@@ -50,21 +52,26 @@
 \definenum{e.jit.tree.lo}{0.490}
 \definenum{e.pub.nn.hi}{0.543}
 \definenum{e.pub.nn.lo}{0.506}
+\definenum{e.setb.hi}{0.673}
+\definenum{e.setb.lo}{0.670}
+\definenum{e.shuffle.hi}{0.977}
+\definenum{e.shuffle.lo}{0.893}
 \definenum{h.clips.fit}{216}
 \definenum{h.clips.held}{144}
 \definenum{h.hulls.fit}{80}
 \definenum{h.hulls.held}{37}
 \definenum{h.real.n}{42,097}
+\definenum{h.sel.durban}{5,753}
+\definenum{h.sel.riy}{534}
 \definenum{h.train.seconds}{2475.5}
+\definenum{i.above}{0.854}
 \definenum{i.band.lowhi}{79.4}
 \definenum{i.corr}{0.978}
+\definenum{i.half}{0.5}
 \definenum{i.n}{2,829}
 \definenum{i.occ.low}{0.0608}
 \definenum{i.occ.low.ci}{[0.0513, 0.0718]}
 \definenum{i.occ.minute}{0.0055}
-\definenum{i.real.sba}{0.230}
-\definenum{i.real.sbb}{0.423}
-\definenum{i.real.sbc}{0.249}
 \definenum{i.tree.contrast}{0.0627}
 \definenum{i.tree.shape}{0.1451}
 \definenum{k.id.disagree}{5}
@@ -73,9 +80,12 @@
 \definenum{k.id.missing}{4}
 \definenum{k.id.strong}{1}
 \definenum{k.id.weak}{2}
+\definenum{k.pct.hi}{100.0}
+\definenum{k.pct.lo}{91.1}
 \definenum{k1.rise}{20.6}
 \definenum{k1.share}{0.914}
 \definenum{k2.base}{0.790}
+\definenum{k2.rule}{0.10}
 \definenum{k2.share}{0.100}
 \definenum{k3.khz}{2}
 \definenum{k3.share}{0.610}
@@ -93,6 +103,8 @@
 \definenum{m.days.lo}{3}
 \definenum{m.level.hi}{115.5}
 \definenum{m.level.lo}{84.6}
+\definenum{m.train.nn}{2,560,000}
+\definenum{m.train.tree}{300,000}
 \definenum{p.flat}{0.6492}
 \definenum{p.flatbg}{0.5191}
 \definenum{p.flatbg.auc}{0.515}
@@ -102,8 +114,6 @@
 \definenum{r.act10}{9.2\%}
 \definenum{r.act30}{1.6\%}
 \definenum{r.days}{571}
-\definenum{r.hours.apart}{5}
-\definenum{r.hours.of}{8}
 \definenum{r.max}{0.063}
 \definenum{r.mean}{0.037}
 \definenum{r.median}{0.012}
@@ -116,10 +126,8 @@
 \definenum{s.auc.max}{0.543}
 \definenum{s.auc.min}{0.495}
 \definenum{s.bench}{0.753867825}
-\definenum{s.c07.pub}{0.679822677}
 \definenum{s.c07.val}{0.8883}
 \definenum{s.const.pub}{0.7889}
-\definenum{s.const.pub9}{0.788895253}
 \definenum{s.const.share}{0.1}
 \definenum{s.const.val}{0.5510}
 \definenum{s.nmodels}{7}
@@ -131,12 +139,7 @@
 \definenum{s.val.min}{0.8169}
 \definenum{s.vauc.max}{0.968}
 \definenum{s.vauc.min}{0.913}
-\definenum{t.after}{0}
-\definenum{t.c05}{0.670460021}
-\definenum{t.c06}{0.672549878}
 \definenum{t.design}{\mbox{2026-12-11T10:12:21Z}}
-\definenum{t.first.hi}{0.686611885}
-\definenum{t.first.lo}{0.650029874}
 \definenum{t.freeze}{\mbox{2026-12-09T17:09:02Z}}
 \definenum{t.pc1.date}{\mbox{2026-12-09}}
 \definenum{t.review}{\mbox{2026-12-10}}
