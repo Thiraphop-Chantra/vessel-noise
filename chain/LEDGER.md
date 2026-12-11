@@ -48,6 +48,7 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - H2 2026-12-10 uploaded c05-gbdt-v7relchan → public 0.670460021 (Zindi ID u6Ha4RQX)
 - H2 2026-12-10 uploaded c06-gbdt-v8mixrel → public 0.672549878 (Zindi ID sD72KcBY)
 - S2.3 script gate: PASS 2026-12-11 (S2.4 start check: ./run python -m vnoise.checks candidates → c00-constant, c01-nn-v6mix, c02-nn-v4prior, c03-nnrel-v6mix, c04-gbdt-v6mix, c05-gbdt-v7relchan, c06-gbdt-v8mixrel PASS; ./run pytest -q → 504 passed)
+- S2.4 script gate: PASS 2026-12-11 (W1 start check: ./run python -m vnoise.checks candidates → c00-constant, c01-nn-v6mix, c02-nn-v4prior, c03-nnrel-v6mix, c04-gbdt-v6mix, c05-gbdt-v7relchan, c06-gbdt-v8mixrel, c07-ens-nnrel-gbdt-v6mix, c08-ens-gbdt-v6mix-s5 PASS; ./run pytest -q → 538 passed)
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-08 H2 — การกด Submit ของ session ผ่าน Claude in Chrome ถูกระบบสิทธิ์ของ Claude Code บล็อก (ไม่มีไฟล์ถูกส่ง) ผู้ใช้จึงกด Submit เอง; ผู้ใช้สั่งให้ session บันทึก H2 แทน session อ่านจากหน้า Submissions เมื่อ 15:39 UTC: มี 1 รายการ คือ c01-nn-v6mix (Zindi ID DDAUfY3R) public 0.650029874, รายละเอียด Share Added Vessel 0.349970125 (RMSE) และ Score Added Vessel 0.506188888; c02-nn-v4prior ยังไม่ปรากฏ; ข้อค้นพบ: คะแนน public ต่ำกว่า validation ของ twin (0.9274) มากและ score แยกหน้าต่างที่มีการเติมไม่ได้ (ใกล้ 0.5) แปลว่า simulator หรือเส้นทาง inference ไม่ตรงกับชุดที่ซ่อนอยู่ รอบถัดไปต้องตรวจก่อน
