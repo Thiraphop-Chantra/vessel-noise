@@ -54,6 +54,7 @@ Caps: ไม่เกิน 3 ครั้งต่อ gate นับรอบ�
 - H2 2026-12-11 uploaded c00-constant → public 0.788895253 (Zindi ID f7QiaKob)
 - H2 2026-12-11 uploaded c07-ens-nnrel-gbdt-v6mix → public 0.679822677 (Zindi ID WzG8sTq2)
 - W1 script gate: PASS 2026-12-11 (W2 start check: ./run python writeup/code/run_all.py → MANIFEST: all 71 files match writeup/MANIFEST.csv, exit 0; ./run python writeup/code/check_results.py → PASS; ./run python writeup/code/check_numbers.py → checked 3223 numbers, dates and times, PASS)
+- W2 review: PASS 2026-12-11 (reviewer; chain/gates/04-writeup-review-1.md)
 
 ## Log (เพิ่มต่อท้าย; เก็บราว 10 บรรทัดล่าสุด ย้ายที่เก่ากว่าไป chain/log-archive.md)
 - 2026-12-09 PC1 — ผู้ใช้อนุมัติ plan change PC1 ในแชตของ planner (Claude chat) และให้ planner วางไฟล์แทน; planner รัน `apply_pc1.py` จาก `~/Downloads/vessel-noise-PC1-r2/`: แทน `RUN.md`, `SPEC.md` (v2), `PROMPT-LOG.md`, `chain/prompts/S2.md`, `chain/prompts/S5.md`; เพิ่ม `chain/prompts/S1b.md`, `compliance/QUESTION-U2.md`; ต่อท้าย D-101 ถึง D-104 และ F-46; แถว Plan S1b, S2, S5; ไฟล์เดิมสำรองที่ `scratch/pc1-backup/`; ยังไม่ commit (S1b start check ข้อ 1 commit บน `main`); stage ถัดไปคือ S1b ไม่ใช่ S2.3 ด้วย prompt เดิม
