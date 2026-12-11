@@ -19,6 +19,7 @@ and true shares.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -207,3 +208,27 @@ def calibration_line(y_share: Any, share_pred: Any, w: Any = None) -> tuple[floa
         return (float("nan"), float("nan"))
     slope = float(np.sum(weights * (pred - mean_pred) * (y - mean_true)) / variance)
     return (slope, float(mean_true - slope * mean_pred))
+
+
+def auc_scorer(y_added: Any, score_pred: Any) -> Callable[[Any], float]:
+    """``scorer(w)``: weighted ROC AUC of a fixed score, for many weight vectors.
+
+    The same value as ``vnoise.eval.roc_auc`` (ties count one half; NaN when a class has no
+    weight), with the ranking of the scores done once instead of once per resample.
+    """
+    labels = np.asarray(y_added).astype(bool)
+    values, inverse = np.unique(np.asarray(score_pred, dtype=np.float64), return_inverse=True)
+
+    def scorer(w: Any = None) -> float:
+        weights = np.ones(labels.size) if w is None else np.asarray(w, dtype=np.float64)
+        positive = np.where(labels, weights, 0.0)
+        negative = np.where(labels, 0.0, weights)
+        total_positive, total_negative = positive.sum(), negative.sum()
+        if total_positive <= 0.0 or total_negative <= 0.0:
+            return float("nan")
+        per_value = np.bincount(inverse, weights=negative, minlength=values.size)
+        below = np.cumsum(per_value) - per_value
+        credit = below[inverse] + 0.5 * per_value[inverse]
+        return float(np.sum(positive * credit) / (total_positive * total_negative))
+
+    return scorer

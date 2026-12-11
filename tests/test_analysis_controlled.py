@@ -101,3 +101,15 @@ def test_calibration_line_recovers_slope_and_intercept():
     truth = np.r_[0.5 * pred[:25], np.full(25, 9.0)]
     slope, intercept = controlled.calibration_line(truth, pred, weights)
     assert slope == pytest.approx(0.5) and intercept == pytest.approx(0.0, abs=1e-9)
+
+
+def test_auc_scorer_gives_the_weighted_auc_of_the_validation_metric():
+    rng = np.random.default_rng(3)
+    added = rng.random(300) < 0.6
+    score = np.round(rng.random(300) + 0.3 * added, 2)  # ties on purpose
+    scorer = controlled.auc_scorer(added, score)
+    assert scorer(None) == pytest.approx(ev.roc_auc(added, score))
+    for _ in range(5):
+        weights = rng.integers(0, 4, 300).astype(float)
+        assert scorer(weights) == pytest.approx(ev.roc_auc(added, score, weights))
+    assert np.isnan(scorer(np.where(added, 0.0, 1.0)))  # no weight on windows with an addition
