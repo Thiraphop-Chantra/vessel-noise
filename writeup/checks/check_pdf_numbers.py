@@ -81,18 +81,16 @@ def _blank(text: str, pattern: re.Pattern[str]) -> tuple[str, list[str]]:
 
 def _links(lines: list[Line]) -> list[str]:
     """DOIs and URLs typeset in monospace; a link broken over two lines is joined again."""
-    pieces = []
+    joined = ""
+    open_end = False  # the monospace text of the line before ran up to the end of that line
     for line in lines:
         mono = "".join(
             char if flag else " " for char, flag in zip(line.text, line.mono, strict=False)
         )
-        pieces.append(mono.rstrip())
-    joined = ""
-    for piece in pieces:
-        joined += (
-            piece.lstrip() if joined and not joined.endswith(" ") and piece[:1] != " " else piece
-        )
-        joined += "" if piece and len(piece) > 60 else " "
+        starts_mono = bool(line.mono) and line.mono[0] and not line.text[:1].isspace()
+        joined += mono.strip() if open_end and starts_mono else " " + mono.strip()
+        stripped = line.text.rstrip()
+        open_end = bool(stripped) and line.mono[len(stripped) - 1]
     return [found.group(0).rstrip(".") for found in _LINK.finditer(joined)]
 
 

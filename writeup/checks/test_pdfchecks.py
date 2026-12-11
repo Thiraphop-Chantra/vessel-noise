@@ -267,6 +267,23 @@ def test_identifiers_of_the_external_source_follow_the_declaration() -> None:
     assert any("23037896" in problem for problem in typo.problems)
 
 
+def test_a_link_broken_over_two_lines_is_read_as_one() -> None:
+    broken = scan(
+        [
+            line(1, "see https://zenodo.org/records/", mono=True, font=MONO_FONT),
+            line(1, "23037895 for the data", y=688, mono=True, font=MONO_FONT),
+        ]
+    )
+    assert broken.problems == []
+    wrong = scan(
+        [
+            line(1, "see https://zenodo.org/records/", mono=True, font=MONO_FONT),
+            line(1, "23037896 for the data", y=688, mono=True, font=MONO_FONT),
+        ]
+    )
+    assert any("23037896" in problem for problem in wrong.problems)
+
+
 def test_monospace_identifiers_are_not_results() -> None:
     report = scan(
         [

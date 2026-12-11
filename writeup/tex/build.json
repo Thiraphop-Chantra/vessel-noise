@@ -1,12 +1,12 @@
 {
   "pdf": "writeup/final/paper.pdf",
-  "pdf_sha256": "aa8a8f9b573cec2c6f7c33f7b4d89adfa269fa4a3922f330c05bf59e89050ffb",
+  "pdf_sha256": "666e32e889a7664b65613467138e81aa88ebbd870749f412dd227b2bd44fbd86",
   "pages": 9,
   "tectonic": "Tectonic 0.17.0",
   "source_date_epoch": "1796947200",
   "results_md_sha256": "85fee46cf981d6002bfdde26e7f62971db08e9359cac2a31959e7383264e7121",
   "sources": {
-    "writeup/tex/main.tex": "b250896d416ece1d759f369e125b3df7f3364abe4297392e28320001438911ac",
+    "writeup/tex/main.tex": "7c227b85254a44ab26c62f6faed53b610a3b2ed29a23b639fe4a1359f0b5a82a",
     "writeup/tex/references.bib": "5dd05c982da11d05387662413c54db9d03deb70e7dbfbdc75c2ccc8a33609c8e",
     "writeup/tex/literals_allowed.txt": "8d535f1d9fdd49aff1c1916852ad10f209fb4330ef487a31641c51352bbac8a6",
     "writeup/tex/generated/numbers.tex": "ed8f444dfd658ca502a73c6dfd4a7cb55b36dc14257444e2a93b026406202b2b",
