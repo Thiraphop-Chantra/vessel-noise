@@ -1,0 +1,22 @@
+OMP: Warning #179: Function Can't set size of /tmp file failed:
+/Users/thiraphopchantra/Documents/vessel-noise/.venv/lib/python3.13/site-packages/joblib/externals/loky/backend/context.py:134: UserWarning: Could not find the number of physical cores for the following reason:
+invalid literal for int() with base 10: ''
+Returning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use.
+  warnings.warn(
+  File "/Users/thiraphopchantra/Documents/vessel-noise/.venv/lib/python3.13/site-packages/joblib/externals/loky/backend/context.py", line 264, in _count_physical_cores
+    cpu_count_physical = _count_physical_cores_darwin()
+  File "/Users/thiraphopchantra/Documents/vessel-noise/.venv/lib/python3.13/site-packages/joblib/externals/loky/backend/context.py", line 420, in _count_physical_cores_darwin
+    return int(cpu_info)
+PASS c00-constant: stage S0 constant candidate (no model; exempt, D-020)
+PASS c01-nn-v6mix: variants ['v6-mix'], decision D-021, family nn-tfmixer
+PASS c02-nn-v4prior: variants ['v4-prior'], decision D-022, family nn-tfmixer
+PASS c03-nnrel-v6mix: variants ['v6-mix'], decision D-024, family nn-tfmixer-rel
+PASS c04-gbdt-v6mix: variants ['v6-mix'], decision D-025, family gbdt-hgb
+PASS c05-gbdt-v7relchan: variants ['v7-relchan'], decision D-031, family gbdt-hgb
+PASS c06-gbdt-v8mixrel: variants ['v8-mix-relchan'], decision D-032, family gbdt-hgb
+PASS c07-ens-nnrel-gbdt-v6mix: variants ['v6-mix'], decision D-034, family ensemble(nn-tfmixer-rel + gbdt-hgb)
+PASS c08-ens-gbdt-v6mix-s5: variants ['v6-mix'], decision D-035, family ensemble(5 x gbdt-hgb)
+ledger reads in code (src/), configuration (configs/) and cards: none
+cards checked: 9
+[PASS] candidates
+./run python -m vnoise.checks candidates  14.91s user 5.42s system 258% cpu 7.877 total

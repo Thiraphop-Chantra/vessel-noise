@@ -1,0 +1,13 @@
+   Building vnoise @ file:///Users/thiraphopchantra/Documents/vessel-noise
+      Built vnoise @ file:///Users/thiraphopchantra/Documents/vessel-noise
+Uninstalled 1 package in 0.94ms
+Installed 1 package in 2ms
+cache: every file matches writeup/results/cache_manifest.csv
+sources: using the snapshot files in writeup/results
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l1dcachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l2cachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l3cachesize'. Detail: [errno 1] Operation not permitted
+tables: done after 17 s
+figures: done after 20 s
+MANIFEST: all 71 files match writeup/MANIFEST.csv
+exit 0

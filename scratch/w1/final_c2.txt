@@ -1,0 +1,14 @@
+found   held-out design: 29 table rows
+found   controlled evidence: 100 table rows
+found   real unaugmented data: 37 table rows
+found   case studies: 6 table rows
+found   controls: 42 table rows
+found   site-level map: 34 table rows
+found   uncertainty: 4 table rows
+found   interpretability: 61 table rows
+found   public score: 16 table rows
+found   timeline of plan change: 19 table rows
+found   limitations: 0 table rows
+writeup/code: 0.28 MB (limit 10 MB)
+PASS
+exit 0
