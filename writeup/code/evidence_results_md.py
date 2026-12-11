@@ -574,6 +574,32 @@ def section_controlled() -> str:
     )
 
 
+def _apart(row: dict[str, Any], key: str) -> str:
+    word = "yes" if bool(row[f"{key}_extremes_apart"]) else "no"
+    few = js("constants.json")["min_days_for_interval"]["value"]
+    if bool(row[f"{key}_extremes_reliable"]):
+        return word
+    return f"{word} (fewer than {few} days: unreliable)"
+
+
+def _time_summary() -> str:
+    """How many stations show hourly or weekday differences beyond their intervals."""
+    summary = js("real_time_summary.json")
+    total = summary["stations_with_a_time_profile"]
+    return (
+        f"The interval of the hour with the highest mean share lies wholly above that of the "
+        f"hour with the lowest at {summary['stations_with_hour_extremes_apart']} of the "
+        f"{total} stations. For weekdays this holds at "
+        f"{summary['of_these_with_weekday_extremes_apart']} of the "
+        f"{summary['stations_with_reliable_weekday_extremes']} stations whose two weekdays "
+        "both have enough days for a reliable interval. The two cells are picked after the "
+        f"means are known, the hours among {summary['hours_compared']}, so 'apart' overstates "
+        "the evidence for a daily cycle: it shows that the hourly differences at these "
+        "stations are not all within the intervals, and nothing about their cause, since "
+        "the time zone of the clock is unverified."
+    )
+
+
 def _weekday_gaps(stations: pd.DataFrame, weekdays: pd.DataFrame) -> str:
     """Which weekdays of the profiled stations hold no evaluated window, and why."""
     names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -591,11 +617,12 @@ def _weekday_gaps(stations: pd.DataFrame, weekdays: pd.DataFrame) -> str:
         return "Every weekday of these stations has evaluated windows."
     return (
         f"Weekdays without any evaluated window: {'; '.join(gaps)}. At a training station "
-        "the evaluated windows are its held-out and selection weeks, and the first and the "
-        "last day of each of those 7-day blocks are guard days that are not evaluated, so the "
-        "same two weekdays are missing from every block; at the other stations no day with a "
-        "usable window falls on the missing weekday. A weekday pattern at these stations is "
-        "therefore incomplete."
+        "the evaluated windows are its held-out and selection weeks. The 7-day blocks of a "
+        "station all begin on the same weekday, and the first and the last day of each block "
+        "are guard days that are not evaluated (with the few windows of the day before that "
+        "reach into a guard day), so the same two weekdays are missing from every block. At "
+        "the other stations no day with a usable window falls on the missing weekday. A "
+        "weekday pattern at these stations is therefore incomplete."
     )
 
 
@@ -667,8 +694,9 @@ def section_real() -> str:
         ]
         for row in tiers.to_dict("records")
     ]
+    extremes = csv("real_time_extremes.csv")
     time_rows = []
-    for row in overall[overall["n_days"] >= 14].to_dict("records"):
+    for row in extremes.to_dict("records"):
         own_hours = _rows(hours, site_id=row["site_id"])
         own_days = _rows(weekdays, site_id=row["site_id"])
         low_hour, high_hour = _extreme(own_hours, "hour")
@@ -679,8 +707,10 @@ def section_real() -> str:
                 n(row["n_days"]),
                 low_hour,
                 high_hour,
+                _apart(row, "hour"),
                 low_day,
                 high_day,
+                _apart(row, "weekday"),
             ]
         )
     return "\n\n".join(
@@ -748,20 +778,25 @@ def section_real() -> str:
             ),
             "Hour of day and day of week on the export clock (its time zone is unverified, so "
             "an hour is not a local solar hour), for stations with at least 14 evaluated days: "
-            "the hour and the weekday with the lowest and the highest mean predicted share. "
-            "All hours and weekdays with their intervals are in the two source files.",
-            _weekday_gaps(stations, weekdays),
+            "the hour and the weekday with the lowest and the highest mean predicted share, "
+            "and whether the 95% interval of the highest lies wholly above the interval of the "
+            "lowest ('apart'). All hours and weekdays with their intervals are in the source "
+            "files.",
             table(
                 [
                     "station",
                     "days",
                     "hour with the lowest mean share",
                     "hour with the highest",
+                    "intervals of the two hours apart",
                     "weekday with the lowest",
                     "weekday with the highest",
+                    "intervals of the two weekdays apart",
                 ],
                 time_rows,
             ),
+            _time_summary(),
+            _weekday_gaps(stations, weekdays),
             fig("fig_real_station"),
             fig("fig_real_time"),
             src(
@@ -769,6 +804,8 @@ def section_real() -> str:
                 "real_by_station.csv",
                 "real_by_hour.csv",
                 "real_by_weekday.csv",
+                "real_time_extremes.csv",
+                "real_time_summary.json",
             ),
         ]
     )
@@ -1008,9 +1045,10 @@ def section_controls() -> str:
             "named bands and its target is the share over those cells:",
             table(headers, ablation_rows),
             "Perturbed backgrounds and additions on the same held-out sets (the conditions of "
-            "the supplementary probe of stage `S2.4`):",
+            "the supplementary probe of stage `S2.4`). The shuffle of the minutes is in both "
+            "tables; each table draws its own random order, so the two rows differ slightly:",
             table(headers, probe_rows),
-            "The same probe on the twins of the uploaded candidates, on the frozen validation "
+            "The same probe on the twins of the candidates, on the frozen validation "
             "sets `v6-mix/period` and `v6-mix/station`: 1 − RMSE (AUC), mean of the two sets. "
             "The rows that the report of stage `S2.4` showed are reproduced by this table.",
             table(["model", *[CONDITIONS[condition] for condition in shown]], twin_rows),
@@ -1253,7 +1291,9 @@ def section_interpret() -> str:
             "Occlusion: one group of five neighbouring bands, or one minute, is blanked like "
             "missing cells and the error is measured against the target over the remaining "
             "cells. RMSE of the ensemble without and with the blanking, its rise with a 95% "
-            "interval, and the rise for each member:",
+            "interval, and the rise for each member. The RMSE here is taken over the windows of "
+            "both sets together, so it differs slightly from the mean of the two sets in "
+            "section 2:",
             table(
                 [
                     "blanked",
@@ -1445,7 +1485,10 @@ def section_timeline() -> str:
             "hypothesis and its values come from the organisers' published statements and from "
             "physics, not from the scored data or from public scores; the variants were "
             "declared, committed and frozen before any model was trained on them. Times are "
-            "UTC; commit times are those recorded by git on the development machine.",
+            "UTC; commit times are those recorded by git on the development machine. For an "
+            "event whose time comes from the ledger or from a candidate card, the commit column "
+            "names the related commit: the one that recorded the line, or the code state the "
+            "model was trained from.",
             table(
                 [
                     "event",
@@ -1558,8 +1601,8 @@ def section_limitations() -> str:
         "Coverage is uneven: stations were recorded in different years and some for a few days "
         "only; station 10 has fewer than 5 evaluated days. Hours and weekdays are those of the "
         "export clock, whose time zone is unverified. Weekday patterns are incomplete at the "
-        "training stations, where guard days remove the same two weekdays from every "
-        "evaluated block (section 3).",
+        "training stations, where the guard days at the two ends of every evaluated block "
+        "leave two weekdays without any window (section 3).",
         _baseline_limit(),
         _hull_limit(),
         "The held-out model is a retrained copy of the recipe with fewer training clips and "
@@ -1631,6 +1674,7 @@ def section_index() -> str:
     top_band = bands.loc[bands["held_out_model_rmse_increase"].idxmax()]
     groups = csv("interpret_gbdt_groups.csv")
     top_group = groups.loc[groups["rmse_increase"].idxmax()]
+    time_summary = js("real_time_summary.json")
     entries = [
         (
             "fig_holdout_design",
@@ -1668,8 +1712,10 @@ def section_index() -> str:
             "predicted share by hour of the export clock, a line with a 95% band. (b) Mean "
             "predicted share by day of the week, points with 95% intervals; a weekday without "
             "a point has no evaluated window and a hollow point has fewer than "
-            f"{few} days. Differences between hours and between weekdays are small next to "
-            "the intervals at most stations.",
+            f"{few} days. The interval of the highest hour lies wholly above that of the "
+            f"lowest hour at {time_summary['stations_with_hour_extremes_apart']} of the "
+            f"{time_summary['stations_with_a_time_profile']} stations; weekday differences "
+            "are mostly within their intervals (section 3).",
         ),
         (
             "fig_case_studies",
@@ -1748,6 +1794,7 @@ def section_index() -> str:
                 "interpret_occlusion.csv",
                 "interpret_gbdt_groups.csv",
                 "public_vs_validation.csv",
+                "real_time_summary.json",
             ),
         ]
     )

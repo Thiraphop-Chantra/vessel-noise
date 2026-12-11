@@ -1,0 +1,9 @@
+{
+  "stations_with_a_time_profile": 8,
+  "hours_compared": 24,
+  "stations_with_hour_extremes_apart": 5,
+  "stations_with_reliable_hour_extremes": 8,
+  "stations_with_weekday_extremes_apart": 3,
+  "stations_with_reliable_weekday_extremes": 5,
+  "of_these_with_weekday_extremes_apart": 1
+}

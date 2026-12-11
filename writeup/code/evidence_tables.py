@@ -614,6 +614,66 @@ def _station_rows(frame: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
     return table.merge(extra.reset_index(), on=list(by))
 
 
+MIN_DAYS_FOR_TIME_PROFILES = 14  # stations with fewer evaluated days get no time profile
+HOURS_OF_A_DAY = 24
+
+
+def _extreme_pair(cells: pd.DataFrame, key: str) -> dict[str, Any]:
+    """The cells with the lowest and the highest mean share, and whether the interval of the
+    highest lies wholly above the interval of the lowest."""
+    low = cells.loc[cells["share"].idxmin()]
+    high = cells.loc[cells["share"].idxmax()]
+    return {
+        f"{key}_lowest": low[key],
+        f"{key}_lowest_share": float(low["share"]),
+        f"{key}_lowest_share_low": float(low["share_low"]),
+        f"{key}_lowest_share_high": float(low["share_high"]),
+        f"{key}_highest": high[key],
+        f"{key}_highest_share": float(high["share"]),
+        f"{key}_highest_share_low": float(high["share_low"]),
+        f"{key}_highest_share_high": float(high["share_high"]),
+        f"{key}_extremes_apart": bool(high["share_low"] > low["share_high"]),
+        f"{key}_extremes_reliable": bool(low["ci_reliable"]) and bool(high["ci_reliable"]),
+    }
+
+
+def _time_extremes(stations_table: pd.DataFrame, hours: pd.DataFrame, days: pd.DataFrame) -> None:
+    """Lowest and highest hour and weekday of every station with a time profile.
+
+    The two cells are picked after the means are known, so 'apart' overstates the evidence
+    for a cycle; it tells whether all differences lie within the intervals or not.
+    """
+    overall = stations_table[stations_table["tier"] == "all"]
+    profiled = overall[overall["n_days"] >= MIN_DAYS_FOR_TIME_PROFILES].sort_values("site_id")
+    rows = []
+    for station in profiled.to_dict("records"):
+        site = station["site_id"]
+        rows.append(
+            {
+                "site_id": int(site),
+                "station": station["station"],
+                "n_days": int(station["n_days"]),
+                **_extreme_pair(cast(pd.DataFrame, hours[hours["site_id"] == site]), "hour"),
+                **_extreme_pair(cast(pd.DataFrame, days[days["site_id"] == site]), "weekday"),
+            }
+        )
+    extremes = pd.DataFrame(rows)
+    write_csv("real_time_extremes.csv", extremes)
+    sure = extremes[extremes["weekday_extremes_reliable"]]
+    write_json(
+        "real_time_summary.json",
+        {
+            "stations_with_a_time_profile": int(len(extremes)),
+            "hours_compared": HOURS_OF_A_DAY,
+            "stations_with_hour_extremes_apart": int(extremes["hour_extremes_apart"].sum()),
+            "stations_with_reliable_hour_extremes": int(extremes["hour_extremes_reliable"].sum()),
+            "stations_with_weekday_extremes_apart": int(extremes["weekday_extremes_apart"].sum()),
+            "stations_with_reliable_weekday_extremes": int(len(sure)),
+            "of_these_with_weekday_extremes_apart": int(sure["weekday_extremes_apart"].sum()),
+        },
+    )
+
+
 def real_tables() -> None:
     frame = real_frame()
     by_tier = _station_rows(frame, ["site_id", "tier"])
@@ -635,6 +695,7 @@ def real_tables() -> None:
         seed=SEED,
     )
     write_csv("real_by_weekday.csv", days)
+    _time_extremes(table, hours, days)
 
     rows = []
     for tier in ("all", *realdata.EVALUATED_TIERS):
@@ -973,8 +1034,9 @@ HELDOUT_MODELS = {
 def _heldout_mean(source: Mapping[str, np.ndarray], table: pd.DataFrame) -> pd.DataFrame:
     """Mean of the two fresh sets per condition and model, with intervals of the mean."""
     mean = _probe_mean(table)
-    pooled = _pooled(MODEL_VARIANT)
-    tiers = np.asarray(pooled["meta"]["tier"])
+    # the resamples of controlled_metrics.csv: one set of cluster weights per controlled set
+    weights = {tier: _set_weights(fresh_set(MODEL_VARIANT, tier).meta) for tier in TIERS}
+    length = min(len(own) for own in weights.values())
     bounds: dict[str, list[float]] = {"ci_low": [], "ci_high": [], "auc_low": [], "auc_high": []}
     for row in mean.to_dict("records"):
         name = next(key for key, label in HELDOUT_MODELS.items() if label == row["model"])
@@ -985,7 +1047,8 @@ def _heldout_mean(source: Mapping[str, np.ndarray], table: pd.DataFrame) -> pd.D
             added = np.asarray(source[f"{key}__y_added"]).astype(bool)
             share = np.asarray(source[f"{key}__{name}"], dtype=np.float64)
             score = np.asarray(source.get(f"{key}__{name}_score", share), dtype=np.float64)
-            draws.append(_draws(y, added, share, score, pooled["weights"][:, tiers == tier]))
+            own = _draws(y, added, share, score, weights[tier])
+            draws.append({metric: values[:length] for metric, values in own.items()})
         low, high = uncertainty.percentile_interval(
             np.mean([d["one_minus_rmse"] for d in draws], axis=0)
         )
@@ -1350,19 +1413,31 @@ def public_tables() -> None:
     )
 
 
+RULED_OUT_AUC = 0.75  # an explanation is ruled out when every twin keeps at least this AUC
+
+
 def _gap_explanations(table: pd.DataFrame) -> pd.DataFrame:
     """What was checked as a cause of the gap between our validation and the public score."""
     probe = pd.read_csv(RESULTS / "contrast_probe_mean.csv")
     twins = probe[probe["model"].str.startswith("twin of")]
 
-    def span(condition: str, column: str) -> tuple[float, float]:
-        values = twins.loc[twins["condition"] == condition, column]
-        return float(values.min()), float(values.max())
+    def span(condition: str, column: str, family: str = "") -> tuple[float, float]:
+        """Lowest and highest value over the twins (of single models of one family)."""
+        own = twins[twins["condition"] == condition]
+        if family:  # " (nn-" leaves out an ensemble, whose label reads "(ensemble(nn-..."
+            own = own[own["model"].str.contains(f" ({family}", regex=False)]
+        return float(own[column].min()), float(own[column].max())
+
+    def status(low: float) -> str:
+        return "ruled out" if low >= RULED_OUT_AUC else "not sufficient on its own"
 
     on_b = table[table["variant_ids"].isin(SET_B)]
     before = table[(table["family"] != "constant") & ~table["variant_ids"].isin(SET_B)]
     shuffle = span("minute_shuffle", "auc")
     jitter = span("bg_minute_jitter_6", "auc")
+    jitter_trees = span("bg_minute_jitter_6", "auc", "gbdt-")
+    jitter_networks = span("bg_minute_jitter_6", "auc", "nn-")
+    networks = table[table["family"].str.startswith("nn-")]
     flat = span("flat_matched_addition", "auc")
     flat_score = span("flat_matched_addition", "one_minus_rmse")
     constant = float(
@@ -1406,7 +1481,7 @@ def _gap_explanations(table: pd.DataFrame) -> pd.DataFrame:
         },
         {
             "explanation": "Order of the minutes inside the window",
-            "status": "ruled out",
+            "status": status(shuffle[0]),
             "evidence": "with the minutes shuffled every twin still separates windows with an "
             "addition",
             "source": "contrast_probe_mean.csv (minute_shuffle)",
@@ -1416,9 +1491,13 @@ def _gap_explanations(table: pd.DataFrame) -> pd.DataFrame:
         },
         {
             "explanation": "Background that fluctuates from minute to minute",
-            "status": "ruled out",
-            "evidence": "a 6 dB minute-to-minute jitter of the background lowers the scores but "
-            "no twin falls to an AUC of one half",
+            "status": status(jitter[0]),
+            "evidence": "a 6 dB minute-to-minute jitter of the background brings the twins of "
+            f"the tree models to an AUC of {jitter_trees[0]:.3f} to {jitter_trees[1]:.3f}, but "
+            f"the twins of the network models keep an AUC of {jitter_networks[0]:.3f} to "
+            f"{jitter_networks[1]:.3f}, while the uploaded network candidates have a public AUC "
+            f"of {networks['public_auc'].min():.3f} to {networks['public_auc'].max():.3f}; a "
+            "fluctuating background alone does not explain the network candidates",
             "source": "contrast_probe_mean.csv (bg_minute_jitter_6)",
             "value_low": jitter[0],
             "value_high": jitter[1],
@@ -1428,7 +1507,8 @@ def _gap_explanations(table: pd.DataFrame) -> pd.DataFrame:
             "explanation": "Additions that leave no contrast inside the window: constant over "
             "the 15 minutes and shaped like the background spectrum",
             "status": "reproduces the symptom on our validation; untested hypothesis",
-            "evidence": "under this perturbation every twin has an AUC near one half and a "
+            "evidence": "under this perturbation every twin has an AUC near or below one half "
+            "and a "
             f"1 - RMSE between {flat_score[0]:.4f} and {flat_score[1]:.4f}, below the best "
             f"constant of the perturbed sets ({constant:.4f}); whether the scored additions are "
             "of this kind is unknown, since the scored windows are not inspected and no frozen "
@@ -1509,7 +1589,10 @@ def constants() -> None:
             },
             "min_valid_minutes": {"value": 8, "source": "D-036 item 8"},
             "window_gap_minutes": {"value": realdata.WINDOW_GAP_MINUTES, "source": "D-036 item 8"},
-            "min_days_for_time_profiles": {"value": 14, "source": "section 3 and its figure"},
+            "min_days_for_time_profiles": {
+                "value": MIN_DAYS_FOR_TIME_PROFILES,
+                "source": "section 3 and its figure",
+            },
             "min_days_for_interval": {
                 "value": realdata.MIN_DAYS_FOR_INTERVAL,
                 "source": "vnoise.analysis.realdata",

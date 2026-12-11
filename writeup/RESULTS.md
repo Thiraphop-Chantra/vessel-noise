@@ -274,26 +274,28 @@ By station and side of the design, with the excess-energy baseline and the two m
 | 10 Sea Point | selection stations | 244 | 3 | 0.024 | [0.020, 0.026] | 0.281 | 0.029 | 0.019 |
 | 13 Saldanha Bay | selection stations | 8,986 | 104 | 0.056 | [0.051, 0.061] | 0.339 | 0.059 | 0.053 |
 
-Hour of day and day of week on the export clock (its time zone is unverified, so an hour is not a local solar hour), for stations with at least 14 evaluated days: the hour and the weekday with the lowest and the highest mean predicted share. All hours and weekdays with their intervals are in the two source files.
+Hour of day and day of week on the export clock (its time zone is unverified, so an hour is not a local solar hour), for stations with at least 14 evaluated days: the hour and the weekday with the lowest and the highest mean predicted share, and whether the 95% interval of the highest lies wholly above the interval of the lowest ('apart'). All hours and weekdays with their intervals are in the source files.
 
-Weekdays without any evaluated window: 1 Richards Bay: Mon, Tue; 4 Bird Island: Mon, Sun; 5 St Croix: Mon, Tue; 6 Riy Banks: Mon, Sun; 7 St Francis: Mon, Tue. At a training station the evaluated windows are its held-out and selection weeks, and the first and the last day of each of those 7-day blocks are guard days that are not evaluated, so the same two weekdays are missing from every block; at the other stations no day with a usable window falls on the missing weekday. A weekday pattern at these stations is therefore incomplete.
+| station | days | hour with the lowest mean share | hour with the highest | intervals of the two hours apart | weekday with the lowest | weekday with the highest | intervals of the two weekdays apart |
+|---|---|---|---|---|---|---|---|
+| 1 Richards Bay | 207 | 3 (0.018) | 6 (0.035) | yes | Wed (0.020) | Sun (0.029) | no |
+| 2 Durban | 31 | 21 (0.020) | 6 (0.066) | yes | Sat (0.021) | Mon (0.065) | yes (fewer than 5 days: unreliable) |
+| 4 Bird Island | 15 | 7 (0.010) | 12 (0.053) | no | Wed (0.008) | Thu (0.040) | yes (fewer than 5 days: unreliable) |
+| 5 St Croix | 79 | 22 (0.012) | 8 (0.046) | yes | Sat (0.018) | Sun (0.030) | no |
+| 6 Riy Banks | 14 | 12 (0.019) | 20 (0.037) | yes | Sat (0.021) | Thu (0.030) | no (fewer than 5 days: unreliable) |
+| 7 St Francis | 40 | 3 (0.031) | 10 (0.070) | no | Wed (0.036) | Sat (0.052) | no |
+| 9 Fish Hoek | 73 | 19 (0.043) | 8 (0.086) | yes | Fri (0.057) | Sun (0.069) | no |
+| 13 Saldanha Bay | 104 | 0 (0.042) | 11 (0.065) | no | Sat (0.047) | Thu (0.069) | yes |
 
-| station | days | hour with the lowest mean share | hour with the highest | weekday with the lowest | weekday with the highest |
-|---|---|---|---|---|---|
-| 1 Richards Bay | 207 | 3 (0.018) | 6 (0.035) | Wed (0.020) | Sun (0.029) |
-| 2 Durban | 31 | 21 (0.020) | 6 (0.066) | Sat (0.021) | Mon (0.065) |
-| 4 Bird Island | 15 | 7 (0.010) | 12 (0.053) | Wed (0.008) | Thu (0.040) |
-| 5 St Croix | 79 | 22 (0.012) | 8 (0.046) | Sat (0.018) | Sun (0.030) |
-| 6 Riy Banks | 14 | 12 (0.019) | 20 (0.037) | Sat (0.021) | Thu (0.030) |
-| 7 St Francis | 40 | 3 (0.031) | 10 (0.070) | Wed (0.036) | Sat (0.052) |
-| 9 Fish Hoek | 73 | 19 (0.043) | 8 (0.086) | Fri (0.057) | Sun (0.069) |
-| 13 Saldanha Bay | 104 | 0 (0.042) | 11 (0.065) | Sat (0.047) | Thu (0.069) |
+The interval of the hour with the highest mean share lies wholly above that of the hour with the lowest at 5 of the 8 stations. For weekdays this holds at 1 of the 5 stations whose two weekdays both have enough days for a reliable interval. The two cells are picked after the means are known, the hours among 24, so 'apart' overstates the evidence for a daily cycle: it shows that the hourly differences at these stations are not all within the intervals, and nothing about their cause, since the time zone of the clock is unverified.
+
+Weekdays without any evaluated window: 1 Richards Bay: Mon, Tue; 4 Bird Island: Mon, Sun; 5 St Croix: Mon, Tue; 6 Riy Banks: Mon, Sun; 7 St Francis: Mon, Tue. At a training station the evaluated windows are its held-out and selection weeks. The 7-day blocks of a station all begin on the same weekday, and the first and the last day of each block are guard days that are not evaluated (with the few windows of the day before that reach into a guard day), so the same two weekdays are missing from every block. At the other stations no day with a usable window falls on the missing weekday. A weekday pattern at these stations is therefore incomplete.
 
 Figure: `writeup/figures/fig_real_station.png` (vector copy `writeup/figures/fig_real_station.pdf`)
 
 Figure: `writeup/figures/fig_real_time.png` (vector copy `writeup/figures/fig_real_time.pdf`)
 
-Sources: `writeup/results/real_sample_summary.csv`, `writeup/results/real_by_station.csv`, `writeup/results/real_by_hour.csv`, `writeup/results/real_by_weekday.csv`
+Sources: `writeup/results/real_sample_summary.csv`, `writeup/results/real_by_station.csv`, `writeup/results/real_by_hour.csv`, `writeup/results/real_by_weekday.csv`, `writeup/results/real_time_extremes.csv`, `writeup/results/real_time_summary.json`
 
 ## 4. Case studies
 
@@ -359,27 +361,27 @@ Ablations of the inputs at inference, on the held-out `v6-mix` sets (mean of the
 
 | condition | 1 − RMSE | 95% CI | AUC | 95% CI (AUC) | mean prediction, addition | mean prediction, no addition | best constant | 1 − RMSE, network | 1 − RMSE, trees | 1 − RMSE, excess energy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| unchanged | 0.9062 | [0.8960, 0.9164] | 0.934 | [0.921, 0.944] | 0.488 | 0.043 | 0.6281 | 0.8997 | 0.8851 | 0.6221 |
-| minutes shuffled | 0.8293 | [0.8125, 0.8461] | 0.926 | [0.912, 0.936] | 0.387 | 0.036 | 0.6281 | 0.7636 | 0.8593 | 0.6221 |
-| every band averaged over time | 0.6713 | [0.6498, 0.6964] | 0.886 | [0.864, 0.904] | 0.200 | 0.031 | 0.6281 | 0.5115 | 0.7805 | 0.4897 |
-| bands up to 1 kHz only | 0.7929 | [0.7789, 0.8059] | 0.769 | [0.747, 0.790] | 0.467 | 0.209 | 0.6380 | 0.6946 | 0.8048 | 0.6153 |
-| bands above 1 kHz only | 0.7875 | [0.7712, 0.8029] | 0.920 | [0.903, 0.936] | 0.724 | 0.215 | 0.5603 | 0.7650 | 0.7550 | 0.6315 |
+| unchanged | 0.9062 | [0.8959, 0.9153] | 0.934 | [0.922, 0.944] | 0.488 | 0.043 | 0.6281 | 0.8997 | 0.8851 | 0.6221 |
+| minutes shuffled | 0.8293 | [0.8154, 0.8444] | 0.926 | [0.913, 0.938] | 0.387 | 0.036 | 0.6281 | 0.7636 | 0.8593 | 0.6221 |
+| every band averaged over time | 0.6713 | [0.6548, 0.6907] | 0.886 | [0.866, 0.905] | 0.200 | 0.031 | 0.6281 | 0.5115 | 0.7805 | 0.4897 |
+| bands up to 1 kHz only | 0.7929 | [0.7808, 0.8050] | 0.769 | [0.747, 0.789] | 0.467 | 0.209 | 0.6380 | 0.6946 | 0.8048 | 0.6153 |
+| bands above 1 kHz only | 0.7875 | [0.7745, 0.8002] | 0.920 | [0.905, 0.935] | 0.724 | 0.215 | 0.5603 | 0.7650 | 0.7550 | 0.6315 |
 
-Perturbed backgrounds and additions on the same held-out sets (the conditions of the supplementary probe of stage `S2.4`):
+Perturbed backgrounds and additions on the same held-out sets (the conditions of the supplementary probe of stage `S2.4`). The shuffle of the minutes is in both tables; each table draws its own random order, so the two rows differ slightly:
 
 | condition | 1 − RMSE | 95% CI | AUC | 95% CI (AUC) | mean prediction, addition | mean prediction, no addition | best constant | 1 − RMSE, network | 1 − RMSE, trees | 1 − RMSE, excess energy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| unchanged | 0.9062 | [0.8960, 0.9164] | 0.934 | [0.921, 0.944] | 0.488 | 0.043 | 0.6281 | 0.8997 | 0.8851 | 0.6221 |
-| minutes shuffled | 0.8294 | [0.8140, 0.8447] | 0.925 | [0.912, 0.936] | 0.387 | 0.036 | 0.6281 | 0.7634 | 0.8598 | 0.6221 |
-| background jitter 1 dB per minute | 0.8827 | [0.8676, 0.8968] | 0.901 | [0.884, 0.916] | 0.497 | 0.084 | 0.6289 | 0.8801 | 0.8554 | 0.6147 |
-| background jitter 3 dB per minute | 0.8246 | [0.8045, 0.8437] | 0.810 | [0.788, 0.830] | 0.500 | 0.184 | 0.6343 | 0.8153 | 0.7993 | 0.5558 |
-| background jitter 6 dB per minute | 0.7130 | [0.6897, 0.7361] | 0.641 | [0.610, 0.667] | 0.500 | 0.360 | 0.6530 | 0.7222 | 0.6618 | 0.4113 |
-| background jitter 1 dB per cell | 0.8401 | [0.8175, 0.8617] | 0.856 | [0.834, 0.876] | 0.510 | 0.140 | 0.6289 | 0.7994 | 0.8531 | 0.6147 |
-| background jitter 3 dB per cell | 0.8527 | [0.8304, 0.8751] | 0.872 | [0.849, 0.892] | 0.475 | 0.114 | 0.6359 | 0.8387 | 0.8418 | 0.5553 |
-| addition constant over time (clip spectrum) | 0.6492 | [0.6277, 0.6742] | 0.833 | [0.807, 0.854] | 0.178 | 0.043 | 0.6281 | 0.5028 | 0.7594 | 0.4473 |
-| addition constant over time, background-shaped | 0.5191 | [0.4943, 0.5516] | 0.515 | [0.487, 0.540] | 0.046 | 0.043 | 0.6281 | 0.4955 | 0.5369 | 0.4473 |
+| unchanged | 0.9062 | [0.8959, 0.9153] | 0.934 | [0.922, 0.944] | 0.488 | 0.043 | 0.6281 | 0.8997 | 0.8851 | 0.6221 |
+| minutes shuffled | 0.8294 | [0.8161, 0.8439] | 0.925 | [0.913, 0.938] | 0.387 | 0.036 | 0.6281 | 0.7634 | 0.8598 | 0.6221 |
+| background jitter 1 dB per minute | 0.8827 | [0.8699, 0.8966] | 0.901 | [0.883, 0.916] | 0.497 | 0.084 | 0.6289 | 0.8801 | 0.8554 | 0.6147 |
+| background jitter 3 dB per minute | 0.8246 | [0.8075, 0.8424] | 0.810 | [0.790, 0.831] | 0.500 | 0.184 | 0.6343 | 0.8153 | 0.7993 | 0.5558 |
+| background jitter 6 dB per minute | 0.7130 | [0.6922, 0.7327] | 0.641 | [0.614, 0.666] | 0.500 | 0.360 | 0.6530 | 0.7222 | 0.6618 | 0.4113 |
+| background jitter 1 dB per cell | 0.8401 | [0.8201, 0.8613] | 0.856 | [0.835, 0.877] | 0.510 | 0.140 | 0.6289 | 0.7994 | 0.8531 | 0.6147 |
+| background jitter 3 dB per cell | 0.8527 | [0.8337, 0.8735] | 0.872 | [0.851, 0.893] | 0.475 | 0.114 | 0.6359 | 0.8387 | 0.8418 | 0.5553 |
+| addition constant over time (clip spectrum) | 0.6492 | [0.6330, 0.6688] | 0.833 | [0.810, 0.854] | 0.178 | 0.043 | 0.6281 | 0.5028 | 0.7594 | 0.4473 |
+| addition constant over time, background-shaped | 0.5191 | [0.5003, 0.5424] | 0.515 | [0.491, 0.539] | 0.046 | 0.043 | 0.6281 | 0.4955 | 0.5369 | 0.4473 |
 
-The same probe on the twins of the uploaded candidates, on the frozen validation sets `v6-mix/period` and `v6-mix/station`: 1 − RMSE (AUC), mean of the two sets. The rows that the report of stage `S2.4` showed are reproduced by this table.
+The same probe on the twins of the candidates, on the frozen validation sets `v6-mix/period` and `v6-mix/station`: 1 − RMSE (AUC), mean of the two sets. The rows that the report of stage `S2.4` showed are reproduced by this table.
 
 | model | unchanged | minutes shuffled | background jitter 3 dB per minute | background jitter 6 dB per minute | background jitter 3 dB per cell | addition constant over time (clip spectrum) | addition constant over time, background-shaped |
 |---|---|---|---|---|---|---|---|
@@ -501,7 +503,7 @@ By minute of the window:
 | 14 | 0.0332 | 0.0325 | 0.983 |
 | 15 | 0.0325 | 0.0317 | 0.992 |
 
-Occlusion: one group of five neighbouring bands, or one minute, is blanked like missing cells and the error is measured against the target over the remaining cells. RMSE of the ensemble without and with the blanking, its rise with a 95% interval, and the rise for each member:
+Occlusion: one group of five neighbouring bands, or one minute, is blanked like missing cells and the error is measured against the target over the remaining cells. RMSE of the ensemble without and with the blanking, its rise with a 95% interval, and the rise for each member. The RMSE here is taken over the windows of both sets together, so it differs slightly from the mean of the two sets in section 2:
 
 | blanked | RMSE, nothing blanked | RMSE, blanked | rise | 95% CI | rise, network | rise, trees |
 |---|---|---|---|---|---|---|
@@ -595,8 +597,8 @@ Explanations of the gap that were checked:
 | Level offsets, frequency-dependent sensitivity, missing cells and spliced windows | ruled out | the stress battery of stage S2 round 2 lowered the twins' scores but left their AUC high |  | reports/s2_r2.md; DECISIONS D-023 |
 | A channel that shapes the added spectrum towards the background (hypothesis of set B, DECISIONS D-102) | ruled out as the main cause | candidates trained on set B scored no higher on the public board than the best candidate before them, with a public AUC still near one half | public 1 - RMSE of the candidates trained on set B (best earlier candidate 0.686611885): 0.670 to 0.673 | public_vs_validation.csv; d102_outcome.csv |
 | Order of the minutes inside the window | ruled out | with the minutes shuffled every twin still separates windows with an addition | AUC of the twins: 0.893 to 0.977 | contrast_probe_mean.csv (minute_shuffle) |
-| Background that fluctuates from minute to minute | ruled out | a 6 dB minute-to-minute jitter of the background lowers the scores but no twin falls to an AUC of one half | AUC of the twins: 0.490 to 0.939 | contrast_probe_mean.csv (bg_minute_jitter_6) |
-| Additions that leave no contrast inside the window: constant over the 15 minutes and shaped like the background spectrum | reproduces the symptom on our validation; untested hypothesis | under this perturbation every twin has an AUC near one half and a 1 - RMSE between 0.4954 and 0.5584, below the best constant of the perturbed sets (0.6302); whether the scored additions are of this kind is unknown, since the scored windows are not inspected and no frozen variant covers the case (DECISIONS D-105) | AUC of the twins: 0.344 to 0.529 | contrast_probe_mean.csv (flat_matched_addition) |
+| Background that fluctuates from minute to minute | not sufficient on its own | a 6 dB minute-to-minute jitter of the background brings the twins of the tree models to an AUC of 0.490 to 0.682, but the twins of the network models keep an AUC of 0.901 to 0.939, while the uploaded network candidates have a public AUC of 0.506 to 0.543; a fluctuating background alone does not explain the network candidates | AUC of the twins: 0.490 to 0.939 | contrast_probe_mean.csv (bg_minute_jitter_6) |
+| Additions that leave no contrast inside the window: constant over the 15 minutes and shaped like the background spectrum | reproduces the symptom on our validation; untested hypothesis | under this perturbation every twin has an AUC near or below one half and a 1 - RMSE between 0.4954 and 0.5584, below the best constant of the perturbed sets (0.6302); whether the scored additions are of this kind is unknown, since the scored windows are not inspected and no frozen variant covers the case (DECISIONS D-105) | AUC of the twins: 0.344 to 0.529 | contrast_probe_mean.csv (flat_matched_addition) |
 
 Figure: `writeup/figures/fig_public_vs_validation.png` (vector copy `writeup/figures/fig_public_vs_validation.pdf`)
 
@@ -604,7 +606,7 @@ Sources: `writeup/results/public_vs_validation.csv`, `writeup/results/public_sco
 
 ## 10. Timeline of plan change PC1
 
-After the first public scores, the project opened the simulator variants once more (plan change PC1, decisions `D-101` and `D-102`): one second set of variants (set B: `v7-relchan`, `v8-mix-relchan`) for one hypothesis declared in advance, a channel that shapes the added spectrum towards the background of the window. The hypothesis and its values come from the organisers' published statements and from physics, not from the scored data or from public scores; the variants were declared, committed and frozen before any model was trained on them. Times are UTC; commit times are those recorded by git on the development machine.
+After the first public scores, the project opened the simulator variants once more (plan change PC1, decisions `D-101` and `D-102`): one second set of variants (set B: `v7-relchan`, `v8-mix-relchan`) for one hypothesis declared in advance, a channel that shapes the added spectrum towards the background of the window. The hypothesis and its values come from the organisers' published statements and from physics, not from the scored data or from public scores; the variants were declared, committed and frozen before any model was trained on them. Times are UTC; commit times are those recorded by git on the development machine. For an event whose time comes from the ledger or from a candidate card, the commit column names the related commit: the one that recorded the line, or the code state the model was trained from.
 
 | event | what happened | time (UTC) | source of the time | commit | commit time (UTC) | detail |
 |---|---|---|---|---|---|---|
@@ -647,7 +649,7 @@ Sources: `writeup/results/pc1_timeline.csv`, `writeup/results/variants_frozen_ch
 - The cause of the gap is unknown. One perturbation of our own validation reproduces the symptom (additions that are constant over the window and shaped like the background), but whether the scored additions are of that kind was not and cannot be checked by us; the scored windows are used for inference only.
 - The controlled evidence measures recovery of simulated additions (VTUAD passages mixed by our simulator). It shows that the method works on unseen stations, weeks and hulls under the simulator's assumptions, not that it measures real vessel energy.
 - Predictions on real windows respond to passage-like contrast inside the window. A vessel that is steady over the whole 15 minutes, or any source that rises and falls like a passage, is not told apart; the 'interference' case is a candidate by a spectral rule, not a confirmed non-vessel source.
-- Coverage is uneven: stations were recorded in different years and some for a few days only; station 10 has fewer than 5 evaluated days. Hours and weekdays are those of the export clock, whose time zone is unverified. Weekday patterns are incomplete at the training stations, where guard days remove the same two weekdays from every evaluated block (section 3).
+- Coverage is uneven: stations were recorded in different years and some for a few days only; station 10 has fewer than 5 evaluated days. Hours and weekdays are those of the export clock, whose time zone is unverified. Weekday patterns are incomplete at the training stations, where the guard days at the two ends of every evaluated block leave two weekdays without any window (section 3).
 - The excess-energy baseline reads any loud minute of a window as added energy. Its mean share on the real windows of stations 3 and 6 is 0.99 and 0.98. Every window of these duty-cycled recordings has missing minutes; case 4 is one of them, and there a loud first minute is read as added energy. On real windows the baseline is therefore not a usable reference at these stations.
 - The held-out model was trained on 216 clips of 80 hulls, because 144 clips of 37 hulls are held out. That is more than the 25% the design aimed at, because two labels are dominated by one hull with many clips.
 - The held-out model is a retrained copy of the recipe with fewer training clips and backgrounds than the uploaded candidate; it stands for the recipe, not for the exact uploaded weights. Each member was trained once (one seed).
@@ -678,7 +680,7 @@ The description of a figure is its text alternative; the numbers in it come from
 - `writeup/figures/fig_holdout_design.png`: Timeline with one lane per station and the date on the export clock along the horizontal axis. Every recording day with a usable window is a vertical mark: grey over the full lane for a training day of the held-out model, blue in the upper half of the lane for a day held out in this study, orange in the lower half for a day used to select the model. The two held-out stations have no grey mark, the three selection stations only orange marks, and at the training stations blue and orange weeks are scattered through the grey record.
 - `writeup/figures/fig_controlled.png`: Three panels. (a) Calibration on `v6-mix`: mean true share against mean predicted share for tenths of the windows, one curve for the held-out stations and one for the held-out weeks; both lie close to the diagonal. (b) RMSE of the share by class of the true share for the held-out model, the excess-energy baseline, the received-level baseline and the constant, with 95% intervals; the model's RMSE is 0.089 to 0.097 in every class while each baseline is far higher in at least one class. (c) 1 − RMSE on every frozen simulator variant, mean of the two held-out sets: the model lies at 0.87 to 0.92, the baselines at 0.55 to 0.70.
 - `writeup/figures/fig_real_station.png`: Three panels with one row per station: mean predicted share, fraction of windows with a share of 0.1 or more, and median total level in dB of the export convention, each with a 95% interval. Blue circles are windows held out in this study, orange squares windows used to select the model; a hollow mark has fewer than 5 days. Mean shares lie at 0.006 to 0.063 across stations.
-- `writeup/figures/fig_real_time.png`: Small panels for the stations with at least 14 evaluated days. (a) Mean predicted share by hour of the export clock, a line with a 95% band. (b) Mean predicted share by day of the week, points with 95% intervals; a weekday without a point has no evaluated window and a hollow point has fewer than 5 days. Differences between hours and between weekdays are small next to the intervals at most stations.
+- `writeup/figures/fig_real_time.png`: Small panels for the stations with at least 14 evaluated days. (a) Mean predicted share by hour of the export clock, a line with a 95% band. (b) Mean predicted share by day of the week, points with 95% intervals; a weekday without a point has no evaluated window and a hollow point has fewer than 5 days. The interval of the highest hour lies wholly above that of the lowest hour at 5 of the 8 stations; weekday differences are mostly within their intervals (section 3).
 - `writeup/figures/fig_case_studies.png`: A grid of 6 cases. Each case has two maps of the window with the minute on the horizontal and the band on the vertical axis: the level minus the band's median over the window in dB (blue below, red above the median) and the part of the predicted share that the network member assigns to each cell (darker blue for more). The text above gives the station, the start time, the predicted share, the two members and the excess-energy baseline or the true share. Hatched columns are minutes without data.
 - `writeup/figures/fig_controls.png`: Two panels with one row per condition: the unchanged sets, four changes of the input at inference and five changes of the simulated mix. (a) 1 − RMSE of the share, (b) ROC AUC of the score. Blue circles with 95% intervals are the held-out model on held-out backgrounds and hulls, hollow diamonds the retrained copies of the candidate models on the selection sets, the tick the best constant and the vertical line an AUC of one half. The model falls close to the best constant when bands are averaged over time or the addition is constant over time, and when the constant addition is shaped like the background the AUC of every model is near or below one half.
 - `writeup/figures/fig_site_map.png`: (a) Three map panels (west coast and Cape Peninsula, St Francis Bay and Algoa Bay, KwaZulu-Natal coast) with longitude and latitude axes, a scale bar in km and a dashed schematic coastline. Each station is one marker filled by its mean predicted share; the shape tells a station held out whole in this study (circle) from a station used to select the model (diamond) and a training station (square). An inset keeps the two candidate positions of station 13 apart. (b, c) One row per station from west to east: the mean predicted share and the median total level in dB of the export convention, each with a 95% interval, and the number of windows, days and the years covered.
@@ -687,4 +689,4 @@ The description of a figure is its text alternative; the numbers in it come from
 
 Every table of this document is a file in `writeup/results/`, named on the `Sources:` line of its section.
 
-Sources: `writeup/results/baseline_comparison.csv`, `writeup/results/controlled_by_bin.csv`, `writeup/results/site_map.csv`, `writeup/results/case_studies.csv`, `writeup/results/interpret_occlusion.csv`, `writeup/results/interpret_gbdt_groups.csv`, `writeup/results/public_vs_validation.csv`
+Sources: `writeup/results/baseline_comparison.csv`, `writeup/results/controlled_by_bin.csv`, `writeup/results/site_map.csv`, `writeup/results/case_studies.csv`, `writeup/results/interpret_occlusion.csv`, `writeup/results/interpret_gbdt_groups.csv`, `writeup/results/public_vs_validation.csv`, `writeup/results/real_time_summary.json`

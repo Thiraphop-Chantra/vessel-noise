@@ -396,3 +396,64 @@ def test_table_builder_reads_no_submission_file():
     """Submission files list the scored windows; the evidence has no use for them."""
     text = (ROOT / "writeup" / "code" / "evidence_tables.py").read_text(encoding="utf-8")
     assert "submission.csv" not in text
+
+
+RESULT_TABLES = ROOT / "writeup" / "results"
+
+
+def _result(name: str):
+    import pandas as pd
+
+    path = RESULT_TABLES / name
+    if not path.is_file():
+        pytest.skip(f"needs the result table {name}")
+    return pd.read_csv(path)
+
+
+def test_unchanged_rows_of_the_control_tables_repeat_the_controlled_scores():
+    """One quantity has one interval: the unchanged condition is the controlled result."""
+    metrics = _result("controlled_metrics.csv")
+    main = metrics[
+        (metrics["variant"] == "v6-mix")
+        & (metrics["tier"] == "mean")
+        & (metrics["model"] == "held-out model")
+    ].iloc[0]
+    for name in ("ablations_mean.csv", "contrast_probe_heldout_mean.csv"):
+        table = _result(name)
+        row = table[(table["condition"] == "none") & (table["model"] == "held-out model")].iloc[0]
+        for column in ("one_minus_rmse", "ci_low", "ci_high", "auc", "auc_low", "auc_high"):
+            assert row[column] == pytest.approx(main[column], abs=1e-9), (name, column)
+
+
+def test_an_explanation_is_ruled_out_by_twin_scores_only_when_every_twin_still_separates():
+    table = _result("gap_explanations.csv")
+    by_auc = table[table["value_name"] == "AUC of the twins"]
+    ruled_out = by_auc[by_auc["status"] == "ruled out"]
+    assert len(ruled_out) >= 1
+    assert (ruled_out["value_low"] >= 0.75).all(), ruled_out[["explanation", "value_low"]]
+    for text in by_auc["evidence"]:
+        assert "no twin falls" not in text
+
+
+def test_extremes_of_the_time_profiles_are_marked_apart_only_when_their_intervals_are():
+    extremes = _result("real_time_extremes.csv")
+    hours = _result("real_by_hour.csv")
+    assert len(extremes) >= 1
+    for row in extremes.to_dict("records"):
+        own = hours[hours["site_id"] == row["site_id"]]
+        low, high = own.loc[own["share"].idxmin()], own.loc[own["share"].idxmax()]
+        assert row["hour_lowest"] == low["hour"] and row["hour_highest"] == high["hour"]
+        assert bool(row["hour_extremes_apart"]) == bool(high["share_low"] > low["share_high"])
+
+
+def test_jitter_explanation_quotes_single_family_twins_not_the_ensembles():
+    table = _result("gap_explanations.csv")
+    probe = _result("contrast_probe_mean.csv")
+    jitter = probe[probe["condition"] == "bg_minute_jitter_6"]
+    evidence = table.loc[
+        table["explanation"].str.startswith("Background that fluctuates"), "evidence"
+    ].iloc[0]
+    for family in ("nn-", "gbdt-"):
+        own = jitter[jitter["model"].str.match(rf"^twin of c\d\d \({family}")]
+        assert len(own) == 3
+        assert f"{own['auc'].min():.3f} to {own['auc'].max():.3f}" in evidence, family
