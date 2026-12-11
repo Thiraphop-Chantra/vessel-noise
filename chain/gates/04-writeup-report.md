@@ -92,3 +92,11 @@
 1. เปิด `writeup/final/paper.pdf` หน้า 5 ดู Table 2: แถว c04 ต้องเป็น public 0.686611885 และแถว c00 ต้องเป็น 0.788895253 ตรงกับบรรทัด H2 ใน `chain/LEDGER.md`
 2. รัน `shasum -a 256 writeup/final/paper.pdf writeup/final/code.zip` แล้วเทียบกับตารางใน `writeup/final/FORM.md`
 3. อ่านหน้า 1 (ชื่อ ผู้เขียน Abstract) และประโยคสุดท้ายของหน้า 6 ว่าเป็นสิ่งที่คุณยินดีลงชื่อ
+
+## Changes after the reviewer's verdict — สิ่งที่เปลี่ยนหลังคำตัดสินของ reviewer (2026-12-12)
+
+- ฟอร์ม research write-up ถูกส่งแล้วเมื่อ 2026-12-11 18:35 UTC โดย session ของ W2 ด้วย Claude in Chrome ตามคำสั่งของผู้ใช้ หน้ายืนยันขึ้นว่า "Thanks for completing this form!"
+- `paper.pdf` ที่ส่งคือฉบับที่ reviewer ตรวจ (SHA-256 d6b8b0c9f655caf84d714bbc1fef6fc3f1b223f57c4044bf844fc27ba8702f47)
+- `code.zip` ที่ส่ง (192 ไฟล์, SHA-256 dd57092957adfd5c9ed9041ca00f5c5dd436fd7b91596d09611c667655a1376b) ต่างจากฉบับที่ reviewer ตรวจ (190 ไฟล์, SHA-256 5b89c595138b8106aa78461676acf91664ac6cda5db887aa33f7ea7efd3d6573) ที่ README, สคริปต์สองตัวที่เพิ่ม (`build_data.sh`, `rebuild_cache.sh`), `writeup/checks/check_package.py` และ `test_package.py` เหตุผลและหลักฐานอยู่ใน D-041 และใน handoff หัวข้อ Changes after the review ฉบับใหม่ไม่ได้ผ่าน reviewer ซ้ำ
+- C6 รันซ้ำกับฉบับที่ส่ง: `./run python writeup/checks/check_package.py` → PASS (192 ไฟล์, fresh yes, บล็อกคำสั่งของ README ผ่าน 5 คำสั่ง) และข้อที่รายงานนี้เคยระบุว่ายังไม่ได้ตรวจ คือการสร้าง cache จากข้อมูลดิบในโฟลเดอร์ที่แตกจาก zip ถูกทดสอบแล้ว: รันครบ 2 ชั่วโมง 25 นาที exit 0 และผลลัพธ์ 68 จาก 71 ไฟล์ตรงทุกไบต์ อีก 3 ไฟล์ต่างเฉพาะเวลาเทรนและช่อง commit
+- จุดให้คุณสุ่มตรวจ: เปิด `README.md` ใน `code.zip` หัวข้อ How to run ขั้นที่ 2 และอ่านสคริปต์สองตัว (รวมราว 150 บรรทัด) เพราะประโยคเปิดเผยการใช้ AI ในบทความเขียนว่าผู้เขียนตรวจโค้ดทั้งหมดแล้ว

@@ -22,3 +22,7 @@
 ย้ายเมื่อ 2026-12-11 โดย W2 ตามหัวข้อ Log ของ ledger (เก็บราว 10 บรรทัดล่าสุด)
 
 - 2026-12-09 H2 — ผู้ใช้สั่งในแชตให้ session อัปโหลดเองด้วย Claude in Chrome ("นายจัดการอัพผ่าน claude in chome ได้เลย login ไว้แล้ว") และให้บันทึกบรรทัด H2 แทน ("นายบันทึก บันทึกบรรทัด H2 ของ c03 และ c04 ใน ledger เลย") ต่างจากกติกาเดิมที่ผู้ใช้ทำเอง; ก่อนอัปโหลดตรวจ SHA-256 ของทั้งสองไฟล์ตรง card; session อัปโหลด c03 แล้ว c04 (comment = cid) ราว 04:20 UTC; หน้า Submissions: c03 xeW7AxJY public 0.664866347 (Share Added Vessel 0.335133652, Score Added Vessel 0.543266666), c04 2HfL53YD public 0.686611885 (0.313388114, 0.500533333); รวม 4/200; ไม่ได้เลือก final (H4 เป็นของผู้ใช้); ข้อสังเกต: ทั้งสองตัวสูงกว่า c01 (0.650) แต่ยังต่ำกว่าค่าคงที่ของ starter notebook (0.754) และ AUC ของ c04 ราว 0.50
+
+ย้ายเมื่อ 2026-12-12 โดย W2 ตามหัวข้อ Log ของ ledger (เก็บราว 10 บรรทัดล่าสุด)
+
+- 2026-12-09 PC1 — ผู้ใช้อนุมัติ plan change PC1 ในแชตของ planner (Claude chat) และให้ planner วางไฟล์แทน; planner รัน `apply_pc1.py` จาก `~/Downloads/vessel-noise-PC1-r2/`: แทน `RUN.md`, `SPEC.md` (v2), `PROMPT-LOG.md`, `chain/prompts/S2.md`, `chain/prompts/S5.md`; เพิ่ม `chain/prompts/S1b.md`, `compliance/QUESTION-U2.md`; ต่อท้าย D-101 ถึง D-104 และ F-46; แถว Plan S1b, S2, S5; ไฟล์เดิมสำรองที่ `scratch/pc1-backup/`; ยังไม่ commit (S1b start check ข้อ 1 commit บน `main`); stage ถัดไปคือ S1b ไม่ใช่ S2.3 ด้วย prompt เดิม
