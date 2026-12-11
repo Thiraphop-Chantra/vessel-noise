@@ -1,0 +1,8 @@
+$ ./run python -m vnoise.train_lovo c6 --eval scratch/s2r4/eval/ens-nnrel-gbdt-v6-mix-train --lambda 1.0 --variants v6-mix --baselines scratch/s2r1/baselines.csv scratch/s2r3/baselines_b.csv
+variant  lambda  one_minus_rmse  constant  physics  beats_both
+ v6-mix     1.0         0.90975  0.630107 0.617987        True
+exit 0
+$ ./run python -m vnoise.train_lovo c6 --eval scratch/s2r4/eval/ens-gbdt-v6-mix-train-s5 --lambda 1.0 --variants v6-mix --baselines scratch/s2r1/baselines.csv scratch/s2r3/baselines_b.csv
+variant  lambda  one_minus_rmse  constant  physics  beats_both
+ v6-mix     1.0        0.894765  0.630107 0.617987        True
+exit 0
