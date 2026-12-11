@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import re
+import sys
 import zipfile
 
 import check_package as cp
@@ -96,3 +98,108 @@ def test_selection_skips_caches_and_keeps_scripts(tmp_path) -> None:
     (tmp_path / "src" / "vnoise" / ".DS_Store").write_bytes(b"0")
     found = mz.tree(tmp_path, "src/vnoise")
     assert list(found) == ["src/vnoise/__init__.py"]
+
+
+# --- the script that rebuilds the cache from the data stores -----------------------------------
+
+
+def _script_folders() -> str:
+    """The rebuild script with its folder variables written out and quotes removed."""
+    text = mz.SCRIPT.read_text(encoding="utf-8")
+    variables = dict(re.findall(r"^([RE]\d)=(\S+)$", text, flags=re.MULTILINE))
+    assert set(variables) == {"R1", "R2", "R3", "R4", "E3", "E4"}
+    expanded = re.sub(r"\$([RE]\d)", lambda found: variables[found.group(1)], text)
+    return expanded.replace('"', "")
+
+
+def test_rebuild_script_is_in_the_archive_and_executable() -> None:
+    files = mz.selection()
+    assert files["rebuild_cache.sh"] == mz.SCRIPT.read_bytes()
+    assert "rebuild_cache.sh" in cp.REQUIRED
+    with zipfile.ZipFile(io.BytesIO(mz.archive(files))) as handle:
+        mode = (handle.getinfo("rebuild_cache.sh").external_attr >> 16) & 0o777
+    assert mode == 0o755
+
+
+def test_rebuild_script_makes_every_folder_that_the_cache_builder_copies() -> None:
+    sys.path.insert(0, str(mz.ROOT / "writeup" / "code"))
+    import build_cache
+
+    script = _script_folders()
+    for folder in build_cache.TWIN_RUNS.values():
+        assert re.search(
+            rf"^(fit|ensemble) .*{re.escape(folder)}( |$)", script, flags=re.MULTILINE
+        ), folder
+    for folder in build_cache.TWIN_EVALS.values():
+        assert re.search(rf"^evaluate \S+ {re.escape(folder)}( |$)", script, flags=re.MULTILINE), (
+            folder
+        )
+
+
+def test_rebuild_script_runs_the_training_step_outside_a_repository() -> None:
+    script = mz.SCRIPT.read_text(encoding="utf-8")
+    assert "build_cache.py train --allow-dirty" in script
+    assert "build_cache.py all" in script and "run_all.py" in script
+
+
+def test_readme_of_the_package_points_to_the_rebuild_script() -> None:
+    readme = mz.README.read_text(encoding="utf-8")
+    assert "sh rebuild_cache.sh" in readme
+    assert "build_cache.py train " not in readme.replace("build_cache.py train --allow-dirty", "")
+
+
+# --- the script that builds the data stores and the frozen validation sets ---------------------
+
+DATA_COMMANDS = (
+    "vnoise.io.sa extract",
+    "vnoise.io.sa build",
+    "vnoise.io.fetch vtuad",
+    "vnoise.io.vtuad verify-raw",
+    "vnoise.io.vtuad assemble",
+    "vnoise.io.vtuad extract",
+    "vnoise.io.vtuad build-bank",
+)
+
+
+def _data_script_code() -> str:
+    """The data script without its comment lines."""
+    lines = mz.DATA_SCRIPT.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.lstrip().startswith("#"))
+
+
+def test_data_script_is_in_the_archive_and_executable() -> None:
+    files = mz.selection()
+    assert files["build_data.sh"] == mz.DATA_SCRIPT.read_bytes()
+    assert "build_data.sh" in cp.REQUIRED
+    with zipfile.ZipFile(io.BytesIO(mz.archive(files))) as handle:
+        mode = (handle.getinfo("build_data.sh").external_attr >> 16) & 0o777
+    assert mode == 0o755
+
+
+def test_data_script_runs_every_data_step_in_order() -> None:
+    code = _data_script_code()
+    places = [code.index(f"./run python -I -m {command}") for command in DATA_COMMANDS]
+    assert places == sorted(places)
+
+
+def test_data_script_builds_the_validation_sets_without_asking_git() -> None:
+    code = _data_script_code()
+    assert code.count("build_val_sets(") == 2 and code.count("require_clean=False") == 2
+    assert "list_variants_b()" in code and "VAL_B_ROOT" in code
+    assert "-m vnoise.eval build" not in code
+
+
+def test_names_used_by_the_data_script_exist_in_the_package() -> None:
+    import inspect
+
+    from vnoise import eval as ev
+
+    assert "require_clean" in inspect.signature(ev.build_val_sets).parameters
+    assert callable(ev.registry.list_variants_b)
+    assert (ev.VAL_ROOT.name, ev.VAL_B_ROOT.name) == ("val", "val-b")
+
+
+def test_readme_of_the_package_points_to_the_data_script() -> None:
+    readme = mz.README.read_text(encoding="utf-8")
+    assert "sh build_data.sh" in readme
+    assert "vnoise.eval build" not in readme
