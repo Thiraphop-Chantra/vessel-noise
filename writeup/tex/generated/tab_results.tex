@@ -1,0 +1,16 @@
+\begin{tabularx}{\linewidth}{@{}Lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Held-out model} & \multicolumn{3}{c}{\omr{} of the baselines}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Simulator variant & \omr{} & 95\% interval & AUC & excess energy & received level & constant\\
+\midrule
+\code{v1-base} & 0.9158 & [0.9055, 0.9255] & 0.973 & 0.6233 & 0.6832 & 0.6736\\
+\code{v2-trajectory} & 0.9017 & [0.8931, 0.9107] & 0.966 & 0.5848 & 0.6832 & 0.6698\\
+\code{v3-channel} & 0.9079 & [0.8986, 0.9174] & 0.963 & 0.6303 & 0.6795 & 0.6689\\
+\code{v4-prior} & 0.9125 & [0.9022, 0.9237] & 0.895 & 0.5540 & 0.6475 & 0.6197\\
+\code{v5-data} & 0.9159 & [0.9060, 0.9254] & 0.965 & 0.6959 & 0.6621 & 0.6685\\
+\code{v6-mix} (trained on) & 0.9062 & [0.8959, 0.9153] & 0.934 & 0.6221 & 0.6525 & 0.6280\\
+\code{v7-relchan} & 0.8735 & [0.8610, 0.8853] & 0.947 & 0.6422 & 0.6833 & 0.6708\\
+\code{v8-mix-relchan} & 0.8906 & [0.8772, 0.9007] & 0.925 & 0.6168 & 0.6454 & 0.6244\\
+\bottomrule
+\end{tabularx}

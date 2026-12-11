@@ -23,7 +23,7 @@ build-backend = "uv_build"
 # Point pyright (the LSP plugin) at this project's .venv so imports resolve.
 venvPath = "."
 venv = ".venv"
-extraPaths = ["src"]
+extraPaths = ["src", "writeup/code", "writeup/tex", "writeup/checks", "writeup/final"]
 pythonVersion = "3.13"
 
 [tool.ruff]
@@ -43,6 +43,8 @@ addopts = "--tb=short"
 
 [dependency-groups]
 dev = [
+    "pdfminer-six>=20260107",
+    "pypdfium2>=5.15.2",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

@@ -1,0 +1,5 @@
+# Numbers that main.tex may hold as typed text. Every other number in the manuscript must
+# come from writeup/RESULTS.md through \num{key} (make_macros.py stops the build otherwise).
+# One literal per line, then two spaces and the reason. These are parts of names, not results.
+4.0  licence name "CC BY 4.0" of the external dataset (compliance/DECLARATION.md)
+3.0  system name "Oceans 3.0" of Ocean Networks Canada (compliance/DECLARATION.md)

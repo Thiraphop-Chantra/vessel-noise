@@ -1,0 +1,31 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{43mm}>{\raggedright\arraybackslash}p{24mm}L@{}}
+\toprule
+Time (UTC) and its source & What happened & Commit and its time (UTC) & Detail\\
+\midrule
+\mbox{2026-12-08 15:39}\newline{\itshape upload log} & First public scores of uploaded candidates are known & \texttt{c92f298}\newline \mbox{2026-12-08T15:39:34Z} & c01-nn-v6mix public 0.650029874 (\mbox{15:39} UTC in the log); c02-nn-v4prior public 0.653424844 (no time in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-09 04:20}\newline{\itshape upload log} & Further public scores before the change of plan & \texttt{04525fe}\newline \mbox{2026-12-09T08:58:14Z} & c03-nnrel-v6mix public 0.664866347 (\mbox{04:20} UTC in the log); c04-gbdt-v6mix public 0.686611885 (\mbox{04:20} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-09}\newline{\itshape project log, date only} & The author approves the change of plan (PC1): one second set of simulator variants for one declared hypothesis & \texttt{147bfa9}\newline \mbox{2026-12-09T16:20:45Z} & the commit holds the files of the approved change\\
+\addlinespace[1pt]
+\mbox{2026-12-09 13:00}\newline{\itshape project log} & Question to the organisers, on the discussion board, about adding pre-declared variants after seeing public scores & none & no answer was recorded in the project log when the results were frozen\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:20:45Z}\newline{\itshape commit} & Hypothesis of the second set (a channel relative to the background) committed with the files of the change & \texttt{147bfa9}\newline \mbox{2026-12-09T16:20:45Z} & the decision log gains the entries of the change\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:42:37Z}\newline{\itshape commit} & Variants v7-relchan and v8-mix-relchan of the second set declared in the decision log & \texttt{33c5c78}\newline \mbox{2026-12-09T16:42:37Z} & the decision log gains their entries\\
+\addlinespace[1pt]
+\mbox{2026-12-09T16:43:00Z}\newline{\itshape commit} & Variant files of the second set added & \texttt{daa3684}\newline \mbox{2026-12-09T16:43:00Z} & configs/variants-b/v7-relchan.yaml, configs/variants-b/v8-mix-relchan.yaml\\
+\addlinespace[1pt]
+\mbox{2026-12-09T17:09:02Z}\newline{\itshape commit} & Validation sets of the second set built and frozen & \texttt{61bb33c}\newline \mbox{2026-12-09T17:09:02Z} & data/processed/val-b/MANIFEST.sha256\\
+\addlinespace[1pt]
+\mbox{2026-12-10}\newline{\itshape project log, date only} & An independent review of the second set records a pass; all variants are frozen for good & \texttt{985cc31}\newline \mbox{2026-12-10T09:17:00Z} & the commit holds the review and its line in the project log\\
+\addlinespace[1pt]
+\mbox{2026-12-10T10:27:09Z}\newline{\itshape candidate's card} & First models trained on variants of the second set & \texttt{a1b0b30}\newline \mbox{2026-12-10T10:27:06Z} & c05-gbdt-v7relchan trained \mbox{2026-12-10T10:27:09Z}; c06-gbdt-v8mixrel trained \mbox{2026-12-10T10:29:59Z}\\
+\addlinespace[1pt]
+\mbox{2026-12-10 11:05}\newline{\itshape upload log} & First uploads of candidates trained on the second set & \texttt{e8bb2b1}\newline \mbox{2026-12-10T11:16:24Z} & c05-gbdt-v7relchan public 0.670460021 (\mbox{11:05} UTC in the log); c06-gbdt-v8mixrel public 0.672549878 (\mbox{11:05} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-11 08:56}\newline{\itshape upload log} & Later uploads, outside the change of plan & \texttt{aa0328d}\newline \mbox{2026-12-11T12:04:04Z} & c00-constant public 0.788895253 (\mbox{08:56} UTC in the log); c07-ens-nnrel-gbdt-v6mix public 0.679822677 (\mbox{08:56} UTC in the log)\\
+\addlinespace[1pt]
+\mbox{2026-12-11T10:12:21Z}\newline{\itshape commit} & Held-out design of this study declared and committed, before its model was trained & \texttt{c6b234a}\newline \mbox{2026-12-11T10:12:21Z} & the decision log gains the design\\
+\bottomrule
+\end{tabularx}
