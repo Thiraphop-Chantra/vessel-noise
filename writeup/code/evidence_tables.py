@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
@@ -1221,10 +1222,20 @@ def twin_validation() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+_SHARE_ARGUMENT = re.compile(r"--share\s+([0-9]*\.?[0-9]+)")
+
+
+def constant_share(card: Mapping[str, Any]) -> float:
+    """Share that a constant candidate submits, read from the command recorded on its card."""
+    found = _SHARE_ARGUMENT.search(str(card.get("infer_cmd", "")))
+    if found is None:
+        raise ValueError(f"the card of {card.get('cid')} records no --share value")
+    return float(found.group(1))
+
+
 def _constant_validation(cid: str) -> dict[str, Any]:
-    """Scores of a constant candidate on the frozen sets (its share is read from its file)."""
-    submission = pd.read_csv(ROOT / "candidates" / cid / "submission.csv", nrows=5)
-    value = float(submission["share_added_vessel"].iloc[0])
+    """Scores of a constant candidate on the frozen sets (its share comes from its card)."""
+    value = constant_share(_card(cid))
     source = arrays("selection")
     row: dict[str, Any] = {"cid": cid}
     scores = {}

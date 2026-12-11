@@ -378,3 +378,21 @@ def test_limitations_and_the_scored_file_name_are_checked(tmp_path):
     assert any("AIS" in problem for problem in check_results.check(text, results, figures))
     named = _document() + "\nWe looked at " + "Test" + ".csv once.\n"
     assert any("scored file" in problem for problem in check_results.check(named, results, figures))
+
+
+def test_share_of_a_constant_candidate_is_read_from_the_command_on_its_card():
+    import evidence_tables as tables
+
+    card = {
+        "cid": "c00-constant",
+        "infer_cmd": "./run python -m vnoise.submit constant --share 0.1 --score 0.5 --out x",
+    }
+    assert tables.constant_share(card) == 0.1
+    with pytest.raises(ValueError, match="--share"):
+        tables.constant_share({"cid": "c99-model", "infer_cmd": "./run python -m vnoise.infer"})
+
+
+def test_table_builder_reads_no_submission_file():
+    """Submission files list the scored windows; the evidence has no use for them."""
+    text = (ROOT / "writeup" / "code" / "evidence_tables.py").read_text(encoding="utf-8")
+    assert "submission.csv" not in text
