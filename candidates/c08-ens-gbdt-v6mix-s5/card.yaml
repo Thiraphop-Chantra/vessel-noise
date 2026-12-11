@@ -1,0 +1,256 @@
+cid: c08-ens-gbdt-v6mix-s5
+created_utc: '2026-12-11T08:35:10Z'
+git_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+variant_ids:
+- v6-mix
+family: ensemble(5 x gbdt-hgb)
+seeds:
+- 1
+- 2
+- 3
+- 4
+- 5
+train_data: 'ensemble of 5 models, exported share = weighted mean of the members''
+  shares: gbdt-hgb seed 1 on v6-mix (300,000 windows, weight 0.2000); gbdt-hgb seed
+  2 on v6-mix (300,000 windows, weight 0.2000); gbdt-hgb seed 3 on v6-mix (300,000
+  windows, weight 0.2000); gbdt-hgb seed 4 on v6-mix (300,000 windows, weight 0.2000);
+  gbdt-hgb seed 5 on v6-mix (300,000 windows, weight 0.2000). Every member was trained
+  on windows simulated by vnoise.sim.make_batch(split=''all'', seeds from its configuration):
+  released South African backgrounds and VTUAD v1.3.2 vessel clips of the split (split
+  all: every station and every hull; FACTS F-27, final model after validation)'
+val_scores:
+  source: 'twin: the same recipe and seed trained on split train; its share shrunk
+    with the candidate''s lambda towards the twin''s own prior mean (exported share
+    = prior_mean + lambda x (prediction - prior_mean)); AUC of the unshrunk score'
+  twin_run: ens-gbdt-v6-mix-train-s5
+  twin_prior_mean: 0.350396
+  lambda: 1.0
+  mean_one_minus_rmse_set_a: 0.902
+  mean_one_minus_rmse_set_b: 0.8556
+  sets:
+    v1-base/period:
+      one_minus_rmse: 0.9124
+      ci95:
+      - 0.9011
+      - 0.9221
+      auc: 0.979
+    v1-base/station:
+      one_minus_rmse: 0.8994
+      ci95:
+      - 0.8809
+      - 0.916
+      auc: 0.964
+    v2-trajectory/period:
+      one_minus_rmse: 0.9047
+      ci95:
+      - 0.8908
+      - 0.9164
+      auc: 0.975
+    v2-trajectory/station:
+      one_minus_rmse: 0.8919
+      ci95:
+      - 0.8759
+      - 0.9068
+      auc: 0.959
+    v3-channel/period:
+      one_minus_rmse: 0.9038
+      ci95:
+      - 0.8884
+      - 0.918
+      auc: 0.974
+    v3-channel/station:
+      one_minus_rmse: 0.898
+      ci95:
+      - 0.8797
+      - 0.9145
+      auc: 0.965
+    v4-prior/period:
+      one_minus_rmse: 0.9248
+      ci95:
+      - 0.9113
+      - 0.9366
+      auc: 0.917
+    v4-prior/station:
+      one_minus_rmse: 0.9003
+      ci95:
+      - 0.8779
+      - 0.9253
+      auc: 0.889
+    v5-data/period:
+      one_minus_rmse: 0.9081
+      ci95:
+      - 0.8932
+      - 0.9211
+      auc: 0.978
+    v5-data/station:
+      one_minus_rmse: 0.8911
+      ci95:
+      - 0.879
+      - 0.903
+      auc: 0.956
+    v6-mix/period:
+      one_minus_rmse: 0.9027
+      ci95:
+      - 0.8884
+      - 0.9145
+      auc: 0.932
+    v6-mix/station:
+      one_minus_rmse: 0.8868
+      ci95:
+      - 0.8696
+      - 0.9012
+      auc: 0.932
+    v7-relchan/period:
+      one_minus_rmse: 0.8462
+      ci95:
+      - 0.8248
+      - 0.8668
+      auc: 0.945
+    v7-relchan/station:
+      one_minus_rmse: 0.8469
+      ci95:
+      - 0.8287
+      - 0.8676
+      auc: 0.912
+    v8-mix-relchan/period:
+      one_minus_rmse: 0.8657
+      ci95:
+      - 0.8408
+      - 0.8875
+      auc: 0.93
+    v8-mix-relchan/station:
+      one_minus_rmse: 0.8637
+      ci95:
+      - 0.8451
+      - 0.8819
+      auc: 0.926
+calibration_split: 'data/processed/val and data/processed/val-b (frozen validation
+  sets of vnoise.eval): lambda of the shrink comes from the leave-one-variant-out
+  table on these sets named in ''calibration''; prior_mean is the mean share of the
+  candidate''s own training windows (DECISIONS D-103, D-030)'
+infer_cmd: ./run python -m vnoise.predict c08-ens-gbdt-v6mix-s5
+submission_sha256: eaf601b15cf16abacc30de73336270820db714591cb1e0d762399ef4bdfba2aa
+decision: D-035
+train_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+trained_utc: '2026-12-11T08:35:03Z'
+config:
+- configs/models/gbdt-hgb.yaml
+config_sha256:
+- 41f0d1040600c5530cf266059b57a832673109e247f0920821062d189a4e5a2e
+weights:
+- path: artifacts/c08-ens-gbdt-v6mix-s5/members/01-c04-gbdt-v6mix/model.joblib
+  sha256: cdf7fba59724dc0f824c5713c1f6d71485fd68ae83fe33c7285f2b1101d3e712
+  bytes: 7726494
+- path: artifacts/c08-ens-gbdt-v6mix-s5/members/02-gbdt-v6-mix-all-s2/model.joblib
+  sha256: b7ce3167b5850cf7e1daf6367f0d6bd0af729f37003d9c7602dcb893fd7f4880
+  bytes: 7726670
+- path: artifacts/c08-ens-gbdt-v6mix-s5/members/03-gbdt-v6-mix-all-s3/model.joblib
+  sha256: 0d15d50aa6be1a7646b7c9851ea381fffd4a4a7d017ba5ed30fb128cae0520a1
+  bytes: 7726702
+- path: artifacts/c08-ens-gbdt-v6mix-s5/members/04-gbdt-v6-mix-all-s4/model.joblib
+  sha256: 0677cf436839d11906304dc49c39b240d56511b245a9fe3bf27d719a162d2c87
+  bytes: 7726590
+- path: artifacts/c08-ens-gbdt-v6mix-s5/members/05-gbdt-v6-mix-all-s5/model.joblib
+  sha256: 5ef43bea1e8d18ba8df5a360b1a29b35649d9ae89bbe53b95a04ddbbb0f4f1e2
+  bytes: 7726702
+training:
+  device: cpu
+  hardware: MacBook Air, Apple M5, 10 CPU cores, macOS arm64 (SPEC Constraints)
+  seconds: 430.2
+  windows: 1500000
+  peak_rss_mb: 5206.0
+  nondeterminism: seeded (torch, numpy, simulator); training is not guaranteed bit-exact
+    across machines or thread counts; inference is (CPU, fixed threads and batch)
+inference:
+  device: cpu
+  seconds: 1.32
+  peak_rss_mb: 298.8
+  model_bytes: 38633158
+versions:
+  python: 3.13.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0
+members:
+- name: 01-c04-gbdt-v6mix
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 1
+  weight: 0.2
+  weights: artifacts/c08-ens-gbdt-v6mix-s5/members/01-c04-gbdt-v6mix/model.joblib
+  sha256: cdf7fba59724dc0f824c5713c1f6d71485fd68ae83fe33c7285f2b1101d3e712
+  train_mean_share: 0.34997535307596817
+  train_mean_share_source: run.json
+  decision: D-025
+  trained_commit: c1cd00d4a6fe3a7d114722caa3b054017a7b8dbd
+  source_run: artifacts/c04-gbdt-v6mix
+  source_cid: c04-gbdt-v6mix
+  member_of: null
+- name: 02-gbdt-v6-mix-all-s2
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 2
+  weight: 0.2
+  weights: artifacts/c08-ens-gbdt-v6mix-s5/members/02-gbdt-v6-mix-all-s2/model.joblib
+  sha256: b7ce3167b5850cf7e1daf6367f0d6bd0af729f37003d9c7602dcb893fd7f4880
+  train_mean_share: 0.350105900343542
+  train_mean_share_source: run.json
+  decision: D-035
+  trained_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+  source_run: scratch/s2r4/finals/gbdt-v6-mix-all-s2
+  source_cid: null
+  member_of: c08-ens-gbdt-v6mix-s5
+- name: 03-gbdt-v6-mix-all-s3
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 3
+  weight: 0.2
+  weights: artifacts/c08-ens-gbdt-v6mix-s5/members/03-gbdt-v6-mix-all-s3/model.joblib
+  sha256: 0d15d50aa6be1a7646b7c9851ea381fffd4a4a7d017ba5ed30fb128cae0520a1
+  train_mean_share: 0.349943818512648
+  train_mean_share_source: run.json
+  decision: D-035
+  trained_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+  source_run: scratch/s2r4/finals/gbdt-v6-mix-all-s3
+  source_cid: null
+  member_of: c08-ens-gbdt-v6mix-s5
+- name: 04-gbdt-v6-mix-all-s4
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 4
+  weight: 0.2
+  weights: artifacts/c08-ens-gbdt-v6mix-s5/members/04-gbdt-v6-mix-all-s4/model.joblib
+  sha256: 0677cf436839d11906304dc49c39b240d56511b245a9fe3bf27d719a162d2c87
+  train_mean_share: 0.3505460940541554
+  train_mean_share_source: run.json
+  decision: D-035
+  trained_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+  source_run: scratch/s2r4/finals/gbdt-v6-mix-all-s4
+  source_cid: null
+  member_of: c08-ens-gbdt-v6mix-s5
+- name: 05-gbdt-v6-mix-all-s5
+  family: gbdt-hgb
+  variant_ids:
+  - v6-mix
+  seed: 5
+  weight: 0.2
+  weights: artifacts/c08-ens-gbdt-v6mix-s5/members/05-gbdt-v6-mix-all-s5/model.joblib
+  sha256: 5ef43bea1e8d18ba8df5a360b1a29b35649d9ae89bbe53b95a04ddbbb0f4f1e2
+  train_mean_share: 0.34936291284174087
+  train_mean_share_source: run.json
+  decision: D-035
+  trained_commit: f8ee032de2b78bbf67569e8402d5a836b165a651
+  source_run: scratch/s2r4/finals/gbdt-v6-mix-all-s5
+  source_cid: null
+  member_of: c08-ens-gbdt-v6mix-s5
+calibration:
+  lambda: 1.0
+  prior_mean: 0.3499868157656109
+  table_path: scratch/s2r3/lovo-gbdt-hgb.csv
+  table_sha256: 6475577c61b50a988ba3dcaf498da6ace688ddaf21bf374627e5473c3d797614
+  rule: D-030

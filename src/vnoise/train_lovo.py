@@ -47,7 +47,7 @@ import pandas as pd
 from vnoise import eval as ev
 from vnoise import train
 from vnoise.io.paths import ROOT
-from vnoise.predict import load_predictor, read_record, shrink
+from vnoise.predict import ENSEMBLE, load_predictor, read_record, shrink
 from vnoise.sim import make_batch
 
 METHOD_DECISION = "D-030"
@@ -476,6 +476,47 @@ def criterion_a(
     return pd.DataFrame(rows)
 
 
+def criterion_c(
+    eval_dir: str | Path,
+    lam: float,
+    reference_eval: str | Path,
+    reference_lam: float,
+    variant: str = COMBINED_B,
+) -> pd.DataFrame:
+    """C6 (c) per split of the latest combined variant: a twin's shrunk 1 - RMSE at ``lam``
+    against the reference twin's value at ``reference_lam`` minus half the width of the
+    reference's 95% interval (``not_lower``: the twin is at or above that threshold)."""
+
+    def at(folder: str | Path, value: float) -> dict[str, dict[str, Any]]:
+        grid = pd.read_csv(Path(folder) / SCORES_GRID)
+        return {
+            str(r["split"]): r
+            for r in grid.to_dict("records")
+            if r["variant"] == variant and abs(float(r["lambda"]) - value) < 1e-9
+        }
+
+    own, reference = at(eval_dir, lam), at(reference_eval, reference_lam)
+    rows = []
+    for split in ev.VAL_SPLITS:
+        if split not in own or split not in reference:
+            raise RuntimeError(f"{variant}/{split} is not scored at the lambdas asked for")
+        half = (float(reference[split]["ci_high"]) - float(reference[split]["ci_low"])) / 2.0
+        threshold = float(reference[split]["one_minus_rmse"]) - half
+        value = float(own[split]["one_minus_rmse"])
+        rows.append(
+            {
+                "variant": variant,
+                "split": split,
+                "one_minus_rmse": value,
+                "reference": float(reference[split]["one_minus_rmse"]),
+                "half_width": half,
+                "threshold": threshold,
+                "not_lower": bool(value >= threshold),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def baseline_rows(baselines: pd.DataFrame, name: str) -> pd.DataFrame:
     """The rows of one baseline (``constant`` or ``physics``) of a baseline table."""
     return pd.DataFrame([r for r in baselines.to_dict("records") if r["baseline"] == name])
@@ -501,17 +542,36 @@ def _scores_column(scores: pd.DataFrame, column: str = "one_minus_rmse") -> dict
 
 
 def _run_row(name: str, run: str, record: dict[str, Any], prior: Any) -> str:
+    seconds, peak, seed = record.get("seconds"), record.get("peak_rss_mb"), record.get("seed")
     if record.get("family") == "gbdt":
         detail = f"{record.get('n_iter')} trees"
+    elif record.get("family") == ENSEMBLE:
+        members = record.get("members", [])
+        detail = f"{len(members)} members: " + ", ".join(
+            f"{m.get('config_name')} s{m.get('seed')} x {float(m.get('weight', 0.0)):.2f}"
+            for m in members
+        )
+        seconds, peak = record.get("member_train_seconds"), record.get("member_peak_rss_mb")
+        seed = ", ".join(
+            str(s) for s in _unique_in_order(seed if isinstance(seed, list) else [seed])
+        )
     else:
         detail = f"{record.get('steps')} steps, {_fmt(record.get('windows_per_s'), 0)} windows/s"
     variants = " + ".join(record.get("variants") or [record.get("variant", "")])
     windows = record.get("n_windows")
     return (
         f"| {name} | `{run}` | {record.get('config_name')} | {variants} | {record.get('split')} | "
-        f"{record.get('seed')} | {windows:,} | {_fmt(record.get('seconds'), 0)} | "
-        f"{_fmt(record.get('peak_rss_mb'), 0)} | {_fmt(prior, 4)} | {detail} |"
+        f"{seed} | {windows:,} | {_fmt(seconds, 0)} | "
+        f"{_fmt(peak, 0)} | {_fmt(prior, 4)} | {detail} |"
     )
+
+
+def _unique_in_order(values: Sequence[Any]) -> list[Any]:
+    seen: list[Any] = []
+    for value in values:
+        if value not in seen:
+            seen.append(value)
+    return seen
 
 
 def _wide(columns: dict[str, dict[str, float]], sets: list[str]) -> list[str]:
@@ -591,6 +651,57 @@ def _lovo_section(family: dict[str, Any]) -> list[str]:
     return lines
 
 
+def rule_lines(inputs: dict[str, Any], summaries: Sequence[dict[str, Any]]) -> list[str]:
+    """The sentence under the family table: the round's own rule (``rule_text`` of the
+    inputs) or, without one, the family and pair rule of round 3 (D-030)."""
+    text = inputs.get("rule_text")
+    if text:
+        return [str(text)]
+    chosen = choose_family(summaries)
+    first, second = pair_for(chosen["lambda_star"])
+    return [
+        f"Rule (D-030): the family with the higher mean at its own lambda\\* trains both "
+        f"candidates → **{chosen['family']}** (lambda\\* = {chosen['lambda_star']:.1f}). Pair "
+        f"rule: {first} and {second}."
+    ]
+
+
+def criterion_c_lines(inputs: dict[str, Any]) -> list[str]:
+    """The section on criterion C6 (c), written when the inputs name the reference twin
+    (``c6c``: name, eval, lambda and optionally variant); empty otherwise."""
+    spec = inputs.get("c6c")
+    if not spec:
+        return []
+    variant = str(spec.get("variant", COMBINED_B))
+    reference_lam = float(spec["lambda"])
+    lines = [
+        f"## Twins of this round at lambda\\*: criterion C6 (c) on {variant}",
+        "",
+        f"Reference: {spec['name']} (`{_rel(spec['eval'])}`, lambda {reference_lam:.1f}), the "
+        "best candidate built after the plan change before this round. A twin meets the "
+        "criterion on a set when its shrunk 1 - RMSE is not below the reference's value minus "
+        "half the width of the reference's 95% interval.",
+        "",
+        "| twin | set | twin shrunk 1 - RMSE | reference | half width | threshold | not lower |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    verdicts = []
+    for item in inputs.get("twins", []):
+        table = criterion_c(item["eval"], float(item["lambda"]), spec["eval"], reference_lam,
+                            variant)  # fmt: skip
+        for r in table.to_dict("records"):
+            lines.append(
+                f"| {item['name']} | {r['variant']}/{r['split']} | {_fmt(r['one_minus_rmse'])} | "
+                f"{_fmt(r['reference'])} | {_fmt(r['half_width'])} | {_fmt(r['threshold'])} | "
+                f"{'yes' if r['not_lower'] else 'no'} |"
+            )
+        ok = bool(table["not_lower"].all())
+        verdicts.append(
+            f"C6 (c) for `{item.get('candidate', '')}`: **{'PASS' if ok else 'NOT MET'}**."
+        )
+    return [*lines, "", *verdicts, ""]
+
+
 def write_report(inputs: dict[str, Any], out: str | Path) -> None:
     """Write the round report from the inputs file (see ``report --help``)."""
     sets = _set_names()
@@ -602,7 +713,6 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
     build_b = json.loads((ev.VAL_B_ROOT / ev.BUILD).read_text())
     families = inputs["families"]
     summaries = [json.loads(Path(f["table"]).with_suffix(".json").read_text()) for f in families]
-    chosen = choose_family(summaries)
     lines = [
         f"# S2 round {inputs['round']}: leave-one-variant-out table, shrink and validation",
         "",
@@ -615,7 +725,7 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
         "`share_added_vessel` with every window weighted equally (FACTS F-04); 95% two-way "
         "cluster-bootstrap intervals over background days and vessel hulls (D-017); AUC of the "
         "score against whether energy was added (diagnostic). Method: DECISIONS "
-        f"{METHOD_DECISION}.",
+        f"{inputs.get('method', METHOD_DECISION)}.",
         "",
         "## Leave-one-variant-out plan",
         "",
@@ -655,12 +765,9 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
             f"{_fmt(b['mean_at_lambda'])} [{_fmt(at['ci_low'])}, {_fmt(at['ci_high'])}] | "
             f"{_fmt(b['mean_at_zero'])} | {'PASS' if b['passes'] else 'FAIL'} |"
         )
-    first, second = pair_for(chosen["lambda_star"])
     lines += [
         "",
-        f"Rule (D-030): the family with the higher mean at its own lambda\\* trains both "
-        f"candidates → **{chosen['family']}** (lambda\\* = {chosen['lambda_star']:.1f}). Pair "
-        f"rule: {first} and {second}.",
+        *rule_lines(inputs, summaries),
         "",
         "## Models",
         "",
@@ -754,6 +861,7 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
                 f"[{_fmt(r['ci_low'])}, {_fmt(r['ci_high'])}] | {_fmt(half)} |"
             )
         lines.append("")
+    lines += criterion_c_lines(inputs)
     smoke = inputs.get("smoke", [])
     if smoke:
         lines += [
@@ -769,6 +877,8 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
             for item in smoke
         }
         lines += [*_wide(smoke_columns, sets), ""]
+    for section in inputs.get("extra_sections", []):
+        lines += [*Path(section).read_text(encoding="utf-8").rstrip("\n").split("\n"), ""]
     lines += ["## Detail with intervals (unshrunk share)", ""]
     for name, _, scores in scored:
         lines += _detail(name, scores)
@@ -781,6 +891,7 @@ def write_report(inputs: dict[str, Any], out: str | Path) -> None:
         "bootstrap resamples those clusters.",
         "- Scores on the other frozen sets are reported and are not criteria (C6).",
     ]
+    lines += [f"- {note}" for note in inputs.get("notes", [])]
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")
@@ -822,7 +933,8 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="JSON: round, baselines_a, baselines_b, families [name, budget, runs_root, "
         "evals_root, table], twins and references [name, run, eval (, candidate, declared, "
-        "lambda)], smoke [cid, eval]",
+        "lambda)], smoke [cid, eval]; optional: method (decision id), rule_text, c6c {name, "
+        "eval, lambda (, variant)}, extra_sections [Markdown files], notes [lines]",
     )
     report_cmd.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)

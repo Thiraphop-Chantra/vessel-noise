@@ -21,6 +21,11 @@ leave-one-variant-out table and ``prior_mean`` is the mean share of the model's 
 training windows, so nothing about the scored windows enters it. The score output is
 never shrunk.
 
+An ensemble (family ``ensemble`` in ``run.json``, DECISIONS D-033) lists member models
+saved in sub-folders with fixed weights that sum to 1; its share is the weighted mean of
+the members' raw shares, shrunk with the ensemble's own calibration, and its score is
+the unshrunk mean. The weights are part of the declared recipe, never fitted to anything.
+
 Command line: ``./run python -m vnoise.predict <cid> [--out PATH]``
 """
 
@@ -51,6 +56,8 @@ ARTIFACTS = ROOT / "artifacts"
 RUN_RECORD = "run.json"
 INFER_THREADS = 1
 INFER_BATCH = 256
+ENSEMBLE = "ensemble"  # family of a run whose record lists member models
+WEIGHT_TOLERANCE = 1e-9
 
 
 def read_record(model_dir: str | Path) -> dict[str, Any]:
@@ -165,21 +172,79 @@ def _calibrated(
     return shrunk
 
 
+def ensemble_members(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """The members of an ensemble record, checked: each has a folder inside the ensemble's own
+    folder and a positive weight, and the weights sum to 1."""
+    members = record.get("members")
+    if not isinstance(members, list) or not members:
+        raise ValueError("an ensemble record lists no member")
+    total = 0.0
+    for member in members:
+        relative = Path(str(member.get("dir", "")))
+        if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"member folder {str(relative)!r} is not inside the ensemble folder")
+        weight = float(member.get("weight", 0.0))
+        if not weight > 0.0:
+            raise ValueError(f"member weight {weight} is not positive")
+        total += weight
+    if abs(total - 1.0) > WEIGHT_TOLERANCE:
+        raise ValueError(f"member weights sum to {total}; they must sum to 1")
+    return members
+
+
+def _ensemble_predictor(
+    model_dir: Path, record: dict[str, Any]
+) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """The weighted mean of the members' raw shares (DECISIONS D-033).
+
+    Each member is a tree model or a network saved in its own folder under the ensemble's
+    folder; a member's own calibration is not applied, because the ensemble is shrunk as a
+    whole with its own lambda and prior mean. The score is the unshrunk mean share.
+    """
+    members = []
+    for member in ensemble_members(record):
+        member_dir = model_dir / str(member["dir"])
+        member_record = read_record(member_dir)
+        if member_record.get("family") == ENSEMBLE:
+            raise ValueError(f"{member_dir}: nested ensembles are not supported")
+        members.append((float(member["weight"]), _raw_predictor(member_dir, member_record)))
+
+    def predict(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        blend = np.zeros(len(X), dtype=np.float64)
+        for weight, member_predict in members:
+            share, _ = member_predict(X)
+            blend += weight * np.asarray(share, dtype=np.float64)
+        blend = np.clip(blend, 0.0, 1.0)
+        return blend, blend.copy()
+
+    return predict
+
+
+def _raw_predictor(
+    model_dir: Path, record: dict[str, Any]
+) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """The model's own share and score, before any shrink."""
+    family = record["family"]
+    if family == "nn":
+        return _nn_predictor(model_dir, record)
+    if family == "gbdt":
+        return _gbdt_predictor(model_dir, record)
+    if family == ENSEMBLE:
+        return _ensemble_predictor(model_dir, record)
+    raise ValueError(f"unknown model family {family!r} in {model_dir / RUN_RECORD}")
+
+
 def load_predictor(model_dir: str | Path) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
     """``predict(X) -> (share, score)`` of the model saved in ``model_dir``.
 
     When the model's record holds a ``calibration``, the share is the shrunk one
-    (``shrink``); the score is the model's own.
+    (``shrink``); the score is the model's own. An ensemble record (family ``ensemble``)
+    gives the weighted mean of its members' raw shares, shrunk with the ensemble's own
+    calibration.
     """
     model_dir = Path(model_dir)
     record = read_record(model_dir)
-    family = record["family"]
-    if family == "nn":
-        predictor = _nn_predictor(model_dir, record)
-    elif family == "gbdt":
-        predictor = _gbdt_predictor(model_dir, record)
-    else:
-        raise ValueError(f"unknown model family {family!r} in {model_dir / RUN_RECORD}")
+    predictor = _raw_predictor(model_dir, record)
     calibration = record.get("calibration")
     return predictor if not calibration else _calibrated(predictor, calibration)
 

@@ -1,0 +1,127 @@
+{
+  "round": 4,
+  "method": "D-033",
+  "baselines_a": "scratch/s2r1/baselines.csv",
+  "baselines_b": "scratch/s2r3/baselines_b.csv",
+  "families": [
+    {
+      "name": "ensemble nn-tfmixer-rel + gbdt-hgb",
+      "budget": "no new training: equal-weight mean of the round-3 table models of both families; network member reduced, 1,000 of 5,000 steps",
+      "runs_root": "scratch/s2r4/lovo/ens-nnrel-gbdt",
+      "evals_root": "scratch/s2r4/eval/lovo-ens-nnrel-gbdt",
+      "table": "scratch/s2r4/lovo-ens-nnrel-gbdt.csv"
+    },
+    {
+      "name": "gbdt-hgb",
+      "budget": "table of round 3, one seed per model; used as the reduced-budget table of the 5-seed ensemble",
+      "runs_root": "scratch/s2r3/lovo/gbdt-hgb",
+      "evals_root": "scratch/s2r3/eval/lovo-gbdt-hgb",
+      "table": "scratch/s2r3/lovo-gbdt-hgb.csv"
+    },
+    {
+      "name": "nn-tfmixer-rel",
+      "budget": "table of round 3, reduced: 1,000 of 5,000 steps; shown for comparison with the ensemble",
+      "runs_root": "scratch/s2r3/lovo/nn-tfmixer-rel",
+      "evals_root": "scratch/s2r3/eval/lovo-nn-tfmixer-rel",
+      "table": "scratch/s2r3/lovo-nn-tfmixer-rel.csv"
+    }
+  ],
+  "rule_text": "Rule (D-033): no family is chosen in this round. Both candidates are equal-weight ensembles of recipes declared earlier: the two-family ensemble takes its lambda\\* from the first table above, the 5-seed tree ensemble from the gbdt-hgb table (one seed of five, a reduced budget). A candidate is proposed only if criteria C6 (a) and (b) pass; C6 (c) is reported below.",
+  "twins": [
+    {
+      "name": "twin of c07 (ensemble nn-tfmixer-rel + gbdt-hgb, v6-mix)",
+      "run": "scratch/s2r4/runs/ens-nnrel-gbdt-v6-mix-train",
+      "eval": "scratch/s2r4/eval/ens-nnrel-gbdt-v6-mix-train",
+      "candidate": "c07-ens-nnrel-gbdt-v6mix",
+      "declared": [
+        "v6-mix"
+      ],
+      "lambda": 1.0
+    },
+    {
+      "name": "twin of c08 (ensemble 5 x gbdt-hgb, v6-mix)",
+      "run": "scratch/s2r4/runs/ens-gbdt-v6-mix-train-s5",
+      "eval": "scratch/s2r4/eval/ens-gbdt-v6-mix-train-s5",
+      "candidate": "c08-ens-gbdt-v6mix-s5",
+      "declared": [
+        "v6-mix"
+      ],
+      "lambda": 1.0
+    }
+  ],
+  "references": [
+    {
+      "name": "gbdt-hgb on v6-mix, seed 2 (member twin)",
+      "run": "scratch/s2r4/runs/gbdt-v6-mix-train-s2",
+      "eval": "scratch/s2r4/eval/gbdt-v6-mix-train-s2"
+    },
+    {
+      "name": "gbdt-hgb on v6-mix, seed 3 (member twin)",
+      "run": "scratch/s2r4/runs/gbdt-v6-mix-train-s3",
+      "eval": "scratch/s2r4/eval/gbdt-v6-mix-train-s3"
+    },
+    {
+      "name": "gbdt-hgb on v6-mix, seed 4 (member twin)",
+      "run": "scratch/s2r4/runs/gbdt-v6-mix-train-s4",
+      "eval": "scratch/s2r4/eval/gbdt-v6-mix-train-s4"
+    },
+    {
+      "name": "gbdt-hgb on v6-mix, seed 5 (member twin)",
+      "run": "scratch/s2r4/runs/gbdt-v6-mix-train-s5",
+      "eval": "scratch/s2r4/eval/gbdt-v6-mix-train-s5"
+    },
+    {
+      "name": "twin of c01-nn-v6mix",
+      "run": "scratch/s2r1/runs/nn-v6-mix-train-s1",
+      "eval": "scratch/s2r3/eval/ref-c01-nn-v6-mix"
+    },
+    {
+      "name": "twin of c02-nn-v4prior",
+      "run": "scratch/s2r1/runs/nn-v4-prior-train-s1",
+      "eval": "scratch/s2r3/eval/ref-c02-nn-v4-prior"
+    },
+    {
+      "name": "twin of c03-nnrel-v6mix",
+      "run": "scratch/s2r2/runs/nn-rel-v6-mix-train-s1",
+      "eval": "scratch/s2r3/eval/ref-c03-nn-rel-v6-mix"
+    },
+    {
+      "name": "twin of c04-gbdt-v6mix",
+      "run": "scratch/s2r1/runs/gbdt-v6-mix-train-s1",
+      "eval": "scratch/s2r3/eval/ref-c04-gbdt-v6-mix"
+    },
+    {
+      "name": "twin of c05-gbdt-v7relchan",
+      "run": "scratch/s2r3/runs/gbdt-v7-relchan-train-s1",
+      "eval": "scratch/s2r3/eval/gbdt-v7-relchan-train-s1"
+    },
+    {
+      "name": "twin of c06-gbdt-v8mixrel",
+      "run": "scratch/s2r3/runs/gbdt-v8-mix-relchan-train-s1",
+      "eval": "scratch/s2r3/eval/gbdt-v8-mix-relchan-train-s1"
+    }
+  ],
+  "c6c": {
+    "name": "twin of c06-gbdt-v8mixrel",
+    "eval": "scratch/s2r3/eval/gbdt-v8-mix-relchan-train-s1",
+    "lambda": 1.0
+  },
+  "smoke": [
+    {
+      "cid": "c07-ens-nnrel-gbdt-v6mix",
+      "eval": "scratch/s2r4/eval/final-c07-ens-nnrel-gbdt-v6mix"
+    },
+    {
+      "cid": "c08-ens-gbdt-v6mix-s5",
+      "eval": "scratch/s2r4/eval/final-c08-ens-gbdt-v6mix-s5"
+    }
+  ],
+  "extra_sections": [
+    "scratch/s2r4/contrast_probe.md"
+  ],
+  "notes": [
+    "No model was trained for the two-family table: each row averages the two round-3 table models of that row, so the network member is at the reduced budget of round 3.",
+    "The 5-seed tree ensemble takes its lambda from the single-seed gbdt-hgb table of round 3 (reduced budget, DECISIONS D-033).",
+    "The supplementary probe is not a criterion and chose nothing; its windows are perturbed copies of two frozen sets."
+  ]
+}
