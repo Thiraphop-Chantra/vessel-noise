@@ -53,6 +53,7 @@ _CLOCK = re.compile(r"(\d{2}:\d{2}) UTC")
 _DETAIL_SPAN = 160  # characters after "public <score>" that may hold the two details
 _SUM_TOLERANCE = 5e-9
 GATE_HEADING = "## Gate verdicts and approvals"
+EVIDENCE_DESIGN_HEADING = "### D-036"
 REVIEW_VERDICT_LINE = "- S1b review: PASS 2"  # the verdict line up to the first digit of its date
 LOG_HEADING = "## Log"
 
@@ -373,6 +374,31 @@ def timeline(uploads: pd.DataFrame, gate_events: dict[str, str]) -> pd.DataFrame
                 first_b,
             )
         )
+        for date in sorted({day for day in dates.tolist() if day > first_b_date}):
+            rows.append(
+                _upload_row(
+                    f"later_uploads_{date}",
+                    "Uploads after the first set-B uploads",
+                    _rows(uploads, dates == date),
+                )
+            )
+    design = first_commit_with(EVIDENCE_DESIGN_HEADING, "chain/DECISIONS.md")
+    if design:
+        row = _commit_row(
+            "evidence_design_declared",
+            "Held-out design of the write-up evidence declared and committed (D-036), before "
+            "its model was trained",
+            design,
+            "chain/DECISIONS.md gains D-036",
+        )
+        # in time order among the upload rows that follow the set-B round
+        when = row["utc"].replace("T", " ")[:16]
+        place = len(rows)
+        while place > 0 and rows[place - 1]["event"].startswith("later_uploads_"):
+            if rows[place - 1]["utc"] <= when:
+                break
+            place -= 1
+        rows.insert(place, row)
     columns = ["event", "what", "utc", "time_source", "commit", "commit_utc", "detail"]
     return pd.DataFrame(rows, columns=columns)
 

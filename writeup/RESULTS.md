@@ -565,7 +565,7 @@ Sources: `writeup/results/interpret_band_minute.csv`, `writeup/results/interpret
 
 ## 9. Public score and our validation
 
-Every candidate with an upload line in the project ledger at the time of the snapshot. Validation is the twin of the candidate (the same recipe trained on the training split) on our frozen validation sets, mean of the period and station sets: 1 − RMSE (AUC). Public is the public leaderboard: 1 − RMSE of the share and the ROC AUC of the score as shown on the submissions page. Public scores are reported here and were not used to choose or tune anything in this study. Benchmark of the starter notebook's constant: 0.753867825.
+Every candidate with an upload line in the project ledger at the time of the snapshot. Validation is the twin of the candidate (the same recipe trained on the training split) on our frozen validation sets, mean of the period and station sets: 1 − RMSE (AUC). Public is the public leaderboard: 1 − RMSE of the share and the ROC AUC of the score as shown on the submissions page. Public scores are reported here and were not used to choose or tune anything in this study. Benchmark row of the public leaderboard (FACTS F-42): 0.753867825; the 'public minus benchmark' column is the public score minus this value.
 
 | candidate | family | trained on | validation v6-mix | validation v7-relchan | validation v8-mix-relchan | public 1 − RMSE | public AUC | public minus benchmark | validation (v8-mix-relchan) minus public |
 |---|---|---|---|---|---|---|---|---|---|
@@ -575,19 +575,25 @@ Every candidate with an upload line in the project ledger at the time of the sna
 | c04-gbdt-v6mix | gbdt-hgb | v6-mix | 0.8935 (0.929) | 0.8440 (0.923) | 0.8633 (0.924) | 0.686611885 | 0.5005 | -0.0673 | 0.1767 |
 | c05-gbdt-v7relchan | gbdt-hgb | v7-relchan | 0.8253 (0.904) | 0.8898 (0.947) | 0.8198 (0.913) | 0.670460021 | 0.4948 | -0.0834 | 0.1494 |
 | c06-gbdt-v8mixrel | gbdt-hgb | v8-mix-relchan | 0.8845 (0.916) | 0.8752 (0.939) | 0.8783 (0.923) | 0.672549878 | 0.5026 | -0.0813 | 0.2058 |
+| c00-constant | constant | none | 0.5516 (0.500) | 0.5723 (0.500) | 0.5510 (0.500) | 0.788895253 | 0.5000 | 0.0350 | -0.2379 |
+| c07-ens-nnrel-gbdt-v6mix | ensemble(nn-tfmixer-rel + gbdt-hgb) | v6-mix | 0.9098 (0.941) | 0.8698 (0.948) | 0.8883 (0.941) | 0.679822677 | 0.5105 | -0.0740 | 0.2085 |
 
-Uploaded model candidates: 6; of these above the benchmark: 0. Their public 1 − RMSE runs from 0.6500 to 0.6866 and their public AUC from 0.495 to 0.543, while their twins score 0.8169 to 0.8852 with an AUC of 0.913 to 0.968 on `v8-mix-relchan`. Our validation score is therefore not an estimate of the score on the scored data.
+Uploaded model candidates: 7; of these above the benchmark row: 0. Their public 1 − RMSE runs from 0.6500 to 0.6866 and their public AUC from 0.495 to 0.543, while their twins score 0.8169 to 0.8883 with an AUC of 0.913 to 0.968 on `v8-mix-relchan`. Our validation score is therefore not an estimate of the score on the scored data.
 
-Candidates without an upload line at the snapshot (not in the table): `c00-constant`, `c07-ens-nnrel-gbdt-v6mix`, `c08-ens-gbdt-v6mix-s5`.
+The constant candidate `c00-constant` submits a share of 0.1 for every window (its validation columns are the score of that constant on our sets; a constant has an AUC of one half). On the public board it scores 0.7889: above the benchmark row, so the benchmark row is not this constant, and above all 7 uploaded models. On our validation the order is the other way round: the constant scores 0.5510 on `v8-mix-relchan`, far below every twin. This is reported as observed: no quantity of the scored data was estimated from it and nothing was tuned to it.
+
+Order of the latest events (section 10): uploads of 2026-12-11 08:56 UTC, ledger lines recorded at 2026-12-11T12:04:04Z; the held-out design of this study was committed at 2026-12-11T10:12:21Z. Upload lines recorded after the first build of this document were added by reading the ledger again; they change the tables of sections 9 and 10 only.
+
+Candidates without an upload line at the snapshot (not in the table): `c08-ens-gbdt-v6mix-s5`.
 
 Agreement of the order of the candidates: pairs of uploaded model candidates whose order by validation equals their order by public score:
 
 | validation column | candidates | pairs | same order | opposite order | ties |
 |---|---|---|---|---|---|
-| v6-mix | 6 | 15 | 6 | 9 | 0 |
-| v7-relchan | 6 | 15 | 10 | 5 | 0 |
-| v8-mix-relchan | 6 | 15 | 8 | 7 | 0 |
-| mean of set A (12 sets) | 6 | 15 | 5 | 10 | 0 |
+| v6-mix | 7 | 21 | 10 | 11 | 0 |
+| v7-relchan | 7 | 21 | 12 | 9 | 0 |
+| v8-mix-relchan | 7 | 21 | 13 | 8 | 0 |
+| mean of set A (12 sets) | 7 | 21 | 9 | 12 | 0 |
 
 Explanations of the gap that were checked:
 
@@ -602,11 +608,11 @@ Explanations of the gap that were checked:
 
 Figure: `writeup/figures/fig_public_vs_validation.png` (vector copy `writeup/figures/fig_public_vs_validation.pdf`)
 
-Sources: `writeup/results/public_vs_validation.csv`, `writeup/results/public_scores.csv`, `writeup/results/twin_validation.csv`, `writeup/results/rank_agreement.csv`, `writeup/results/gap_explanations.csv`, `writeup/results/public_summary.json`, `writeup/results/contrast_probe_mean.csv`, `writeup/results/sources.json`
+Sources: `writeup/results/public_vs_validation.csv`, `writeup/results/public_scores.csv`, `writeup/results/twin_validation.csv`, `writeup/results/rank_agreement.csv`, `writeup/results/gap_explanations.csv`, `writeup/results/public_summary.json`, `writeup/results/contrast_probe_mean.csv`, `writeup/results/pc1_timeline.csv`, `writeup/results/sources.json`
 
 ## 10. Timeline of plan change PC1
 
-After the first public scores, the project opened the simulator variants once more (plan change PC1, decisions `D-101` and `D-102`): one second set of variants (set B: `v7-relchan`, `v8-mix-relchan`) for one hypothesis declared in advance, a channel that shapes the added spectrum towards the background of the window. The hypothesis and its values come from the organisers' published statements and from physics, not from the scored data or from public scores; the variants were declared, committed and frozen before any model was trained on them. Times are UTC; commit times are those recorded by git on the development machine. For an event whose time comes from the ledger or from a candidate card, the commit column names the related commit: the one that recorded the line, or the code state the model was trained from.
+After the first public scores, the project opened the simulator variants once more (plan change PC1, decisions `D-101` and `D-102`): one second set of variants (set B: `v7-relchan`, `v8-mix-relchan`) for one hypothesis declared in advance, a channel that shapes the added spectrum towards the background of the window. The hypothesis and its values come from the organisers' published statements and from physics, not from the scored data or from public scores; the variants were declared, committed and frozen before any model was trained on them. Times are UTC; commit times are those recorded by git on the development machine. For an event whose time comes from the ledger or from a candidate card, the commit column names the related commit: the one that recorded the line, or the code state the model was trained from. The last rows lie outside the plan change: uploads made after the first set-B uploads, and the declaration of the held-out design of this study, so that the order of what was known when is on record.
 
 | event | what happened | time (UTC) | source of the time | commit | commit time (UTC) | detail |
 |---|---|---|---|---|---|---|
@@ -621,8 +627,10 @@ After the first public scores, the project opened the simulator variants once mo
 | `s1b_review_pass` | Independent reviewer of stage S1b records PASS; all variants are frozen for good | 2026-12-10 | date of the ledger line | `985cc31` | 2026-12-10T09:17:00Z | the commit holds the review file and its ledger line |
 | `first_set_b_model_trained` | First candidate models trained on set-B variants | 2026-12-10T10:27:09Z | trained_utc of the candidate card | `a1b0b30` | 2026-12-10T10:27:06Z | c05-gbdt-v7relchan trained 2026-12-10T10:27:09Z; c06-gbdt-v8mixrel trained 2026-12-10T10:29:59Z |
 | `first_set_b_upload` | First uploads of candidates trained on set B | 2026-12-10 11:05 | log entry of the upload | `e8bb2b1` | 2026-12-10T11:16:24Z | c05-gbdt-v7relchan public 0.670460021; c06-gbdt-v8mixrel public 0.672549878 |
+| `later_uploads_2026-12-11` | Uploads after the first set-B uploads | 2026-12-11 08:56 | log entry of the upload | `aa0328d` | 2026-12-11T12:04:04Z | c00-constant public 0.788895253; c07-ens-nnrel-gbdt-v6mix public 0.679822677 |
+| `evidence_design_declared` | Held-out design of the write-up evidence declared and committed (D-036), before its model was trained | 2026-12-11T10:12:21Z | commit time | `c6b234a` | 2026-12-11T10:12:21Z | chain/DECISIONS.md gains D-036 |
 
-Check of the freeze at commit `900cd0b`: commits that changed a file under `configs/variants` or `configs/variants-b` after the freeze of set B (`61bb33c`, 2026-12-09T17:09:02Z): 0; after the reviewer's PASS (`985cc31`): 0; files changed after the freeze: none. Commits that changed a file of the first set after its own freeze (`1a405c4`, 2026-12-08T11:21:02Z): 0.
+Check of the freeze at commit `aa0328d`: commits that changed a file under `configs/variants` or `configs/variants-b` after the freeze of set B (`61bb33c`, 2026-12-09T17:09:02Z): 0; after the reviewer's PASS (`985cc31`): 0; files changed after the freeze: none. Commits that changed a file of the first set after its own freeze (`1a405c4`, 2026-12-08T11:21:02Z): 0.
 
 Outcome of the hypothesis: twin scores on our validation, 1 − RMSE (AUC), and the public scores of the candidates. Candidates trained on set B scored no higher on the public board than the best candidate before them, and their public AUC stayed near one half:
 
@@ -634,7 +642,7 @@ Outcome of the hypothesis: twin scores on our validation, 1 − RMSE (AUC), and 
 | c04-gbdt-v6mix | v6-mix | no | 0.8935 (0.929) | 0.8440 (0.923) | 0.8633 (0.924) | 0.686611885 | 0.5005 |
 | c05-gbdt-v7relchan | v7-relchan | yes | 0.8253 (0.904) | 0.8898 (0.947) | 0.8198 (0.913) | 0.670460021 | 0.4948 |
 | c06-gbdt-v8mixrel | v8-mix-relchan | yes | 0.8845 (0.916) | 0.8752 (0.939) | 0.8783 (0.923) | 0.672549878 | 0.5026 |
-| c07-ens-nnrel-gbdt-v6mix | v6-mix | no | 0.9098 (0.941) | 0.8698 (0.948) | 0.8883 (0.941) | n/a | n/a |
+| c07-ens-nnrel-gbdt-v6mix | v6-mix | no | 0.9098 (0.941) | 0.8698 (0.948) | 0.8883 (0.941) | 0.679822677 | 0.5105 |
 | c08-ens-gbdt-v6mix-s5 | v6-mix | no | 0.8948 (0.932) | 0.8465 (0.929) | 0.8647 (0.928) | n/a | n/a |
 
 Sources: `writeup/results/pc1_timeline.csv`, `writeup/results/variants_frozen_check.json`, `writeup/results/d102_outcome.csv`, `writeup/results/public_scores.csv`
@@ -645,7 +653,7 @@ Sources: `writeup/results/pc1_timeline.csv`, `writeup/results/variants_frozen_ch
 - Unlabelled observations are not confirmed negatives: backgrounds used as 'nothing added' can hold natural vessel sound, and the model is trained to predict a share of zero for them. In the controlled set of the held-out stations most of the largest errors are such windows, on which the model predicts a high share (section 2); they count as errors although the recording may hold a real passage, so the rate of false alarms on vessel-free sound cannot be measured with these data.
 - AIS is not used anywhere, so no prediction is tied to a known vessel, distance or vessel type.
 - Levels are not calibrated: the export's dB convention is unverified and differs between recorders, so total levels compare within a recorder only and nothing here is an absolute pressure. The predicted share is not calibrated against real vessel energy either; its calibration is shown for simulated additions only.
-- Our validation score is not an estimate of the score on the scored data: twins that score high on every frozen validation set score below the constant benchmark on the public board, with a public AUC near one half (section 9).
+- Our validation score is not an estimate of the score on the scored data: twins that score high on every frozen validation set score below the benchmark row of the leaderboard and below a constant share that was uploaded as a candidate on the public board, with a public AUC near one half (section 9).
 - The cause of the gap is unknown. One perturbation of our own validation reproduces the symptom (additions that are constant over the window and shaped like the background), but whether the scored additions are of that kind was not and cannot be checked by us; the scored windows are used for inference only.
 - The controlled evidence measures recovery of simulated additions (VTUAD passages mixed by our simulator). It shows that the method works on unseen stations, weeks and hulls under the simulator's assumptions, not that it measures real vessel energy.
 - Predictions on real windows respond to passage-like contrast inside the window. A vessel that is steady over the whole 15 minutes, or any source that rises and falls like a passage, is not told apart; the 'interference' case is a candidate by a spectral rule, not a confirmed non-vessel source.
@@ -657,7 +665,7 @@ Sources: `writeup/results/pc1_timeline.csv`, `writeup/results/variants_frozen_ch
 - Station coordinates are working candidates from the archive and station 13 has two; the coastline of the map is schematic.
 - Vessel number, size or identity are not estimated. What would establish vessel-only energy: time-aligned AIS or visual logs at the stations, calibrated recorders, and labelled passages recorded at the South African sites.
 
-Sources: `writeup/results/public_vs_validation.csv`, `writeup/results/real_by_station.csv`, `writeup/results/holdout_summary.json`
+Sources: `writeup/results/public_vs_validation.csv`, `writeup/results/public_summary.json`, `writeup/results/real_by_station.csv`, `writeup/results/holdout_summary.json`
 
 ## 12. Reproduction
 
@@ -685,8 +693,8 @@ The description of a figure is its text alternative; the numbers in it come from
 - `writeup/figures/fig_controls.png`: Two panels with one row per condition: the unchanged sets, four changes of the input at inference and five changes of the simulated mix. (a) 1 − RMSE of the share, (b) ROC AUC of the score. Blue circles with 95% intervals are the held-out model on held-out backgrounds and hulls, hollow diamonds the retrained copies of the candidate models on the selection sets, the tick the best constant and the vertical line an AUC of one half. The model falls close to the best constant when bands are averaged over time or the addition is constant over time, and when the constant addition is shaped like the background the AUC of every model is near or below one half.
 - `writeup/figures/fig_site_map.png`: (a) Three map panels (west coast and Cape Peninsula, St Francis Bay and Algoa Bay, KwaZulu-Natal coast) with longitude and latitude axes, a scale bar in km and a dashed schematic coastline. Each station is one marker filled by its mean predicted share; the shape tells a station held out whole in this study (circle) from a station used to select the model (diamond) and a training station (square). An inset keeps the two candidate positions of station 13 apart. (b, c) One row per station from west to east: the mean predicted share and the median total level in dB of the export convention, each with a 95% interval, and the number of windows, days and the years covered.
 - `writeup/figures/fig_interpretability.png`: Four panels on the held-out `v6-mix` sets. (a, b) Mean part of the window share by band and by minute: the network member's attribution (blue circles) follows the true added energy (grey squares) closely. (c) Rise of the RMSE of the whole model when one group of five bands or one minute is blanked, with 95% intervals; the largest rise is for the bands 31.6-79.4 Hz (0.061). (d) Rise of the RMSE of the tree member when one group of features is shuffled, as bars with a tick for each of the two held-out sets; the largest is spectral shape (0.145).
-- `writeup/figures/fig_public_vs_validation.png`: Two panels with one row per uploaded candidate. In each row a blue circle is the public score, a hollow diamond our validation of the retrained copy on `v8-mix-relchan` and a grey bar the range of our validation over three variants. (a) 1 − RMSE of the share with the constant benchmark as a vertical line: every public score (0.65 to 0.69) lies below the benchmark and every validation score (0.82 to 0.89) above it. (b) ROC AUC with a line at one half: public 0.49 to 0.54, validation 0.91 to 0.97.
+- `writeup/figures/fig_public_vs_validation.png`: Two panels with one row per uploaded model. In each row a blue circle is the public score, a hollow diamond our validation of the retrained copy on `v8-mix-relchan` and a grey bar the range of our validation over three variants. (a) 1 − RMSE of the share, with the benchmark row of the leaderboard as a solid vertical line and the public score of the constant candidate (0.79) as a dashed one: every public score of a model (0.65 to 0.69) lies below both lines and every validation score (0.82 to 0.89) above. (b) ROC AUC with a line at one half: public 0.49 to 0.54, validation 0.91 to 0.97.
 
 Every table of this document is a file in `writeup/results/`, named on the `Sources:` line of its section.
 
-Sources: `writeup/results/baseline_comparison.csv`, `writeup/results/controlled_by_bin.csv`, `writeup/results/site_map.csv`, `writeup/results/case_studies.csv`, `writeup/results/interpret_occlusion.csv`, `writeup/results/interpret_gbdt_groups.csv`, `writeup/results/public_vs_validation.csv`, `writeup/results/real_time_summary.json`
+Sources: `writeup/results/baseline_comparison.csv`, `writeup/results/controlled_by_bin.csv`, `writeup/results/site_map.csv`, `writeup/results/case_studies.csv`, `writeup/results/interpret_occlusion.csv`, `writeup/results/interpret_gbdt_groups.csv`, `writeup/results/public_vs_validation.csv`, `writeup/results/public_summary.json`, `writeup/results/real_time_summary.json`

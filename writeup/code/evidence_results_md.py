@@ -1333,6 +1333,46 @@ def section_interpret() -> str:
     )
 
 
+def _constant_note(summary: dict[str, Any]) -> str:
+    """What the constant candidate scored, next to the models and the benchmark row."""
+    if "constant_candidate" not in summary:
+        return "No constant candidate had an upload line at the snapshot."
+    side = "above" if summary["constant_minus_benchmark"] > 0.0 else "below"
+    total = summary["uploaded_models"]
+    under = total - summary["models_above_constant"]
+    beaten = f"all {n(total)}" if under == total else f"{n(under)} of the {n(total)}"
+    return (
+        f"The constant candidate `{summary['constant_candidate']}` submits a share of "
+        f"{f(summary['constant_share'], 1)} for every window (its validation columns are the "
+        "score of that constant on our sets; a constant has an AUC of one half). On the public "
+        f"board it scores {f(summary['constant_public'], 4)}: {side} the benchmark row, so the "
+        f"benchmark row is not this constant, and above {beaten} uploaded models. On our "
+        "validation the order is the "
+        f"other way round: the constant scores {f(summary['constant_validation'], 4)} on "
+        "`v8-mix-relchan`, far below every twin. This is reported as observed: no quantity of "
+        "the scored data was estimated from it and nothing was tuned to it."
+    )
+
+
+def _order_note() -> str:
+    """When the latest upload lines were recorded, relative to the design of this study."""
+    timeline = csv("pc1_timeline.csv")
+    later = timeline[timeline["event"].str.startswith("later_uploads_")]
+    design = timeline[timeline["event"] == "evidence_design_declared"]
+    if later.empty or design.empty:
+        return "No upload line was added after the first set-B uploads."
+    parts = "; ".join(
+        f"uploads of {row['utc']} UTC, ledger lines recorded at {row['commit_utc']}"
+        for row in later.to_dict("records")
+    )
+    return (
+        f"Order of the latest events (section 10): {parts}; the held-out design of this study "
+        f"was committed at {design.iloc[0]['utc']}. Upload lines recorded after the first "
+        "build of this document were added by reading the ledger again; they change the "
+        "tables of sections 9 and 10 only."
+    )
+
+
 def section_public() -> str:
     scores = csv("public_vs_validation.csv")
     agreement = csv("rank_agreement.csv")
@@ -1388,7 +1428,8 @@ def section_public() -> str:
             "sets: 1 − RMSE (AUC). Public is the public leaderboard: 1 − RMSE of the share and "
             "the ROC AUC of the score as shown on the submissions page. Public scores are "
             "reported here and were not used to choose or tune anything in this study. "
-            f"Benchmark of the starter notebook's constant: {f(summary['benchmark'], 9)}.",
+            f"Benchmark row of the public leaderboard (FACTS F-42): {f(summary['benchmark'], 9)}; "
+            "the 'public minus benchmark' column is the public score minus this value.",
             table(
                 [
                     "candidate",
@@ -1405,7 +1446,8 @@ def section_public() -> str:
                 rows,
             ),
             f"Uploaded model candidates: {n(summary['uploaded_models'])}; of these above the "
-            f"benchmark: {n(summary['models_above_benchmark'])}. Their public 1 − RMSE runs from "
+            f"benchmark row: {n(summary['models_above_benchmark'])}. Their public 1 − RMSE runs "
+            "from "
             f"{f(summary['public_min'], 4)} to {f(summary['public_max'], 4)} and their public "
             f"AUC from {f(summary['public_auc_min'], 3)} to {f(summary['public_auc_max'], 3)}, "
             f"while their twins score {f(summary['validation_min'], 4)} to "
@@ -1413,6 +1455,8 @@ def section_public() -> str:
             f"{f(summary['validation_auc_min'], 3)} to {f(summary['validation_auc_max'], 3)} on "
             "`v8-mix-relchan`. Our validation score is therefore not an estimate of the score on "
             "the scored data.",
+            _constant_note(summary),
+            _order_note(),
             f"Candidates without an upload line at the snapshot (not in the table): {listed}.",
             "Agreement of the order of the candidates: pairs of uploaded model candidates whose "
             "order by validation equals their order by public score:",
@@ -1438,6 +1482,7 @@ def section_public() -> str:
                 "gap_explanations.csv",
                 "public_summary.json",
                 "contrast_probe_mean.csv",
+                "pc1_timeline.csv",
                 "sources.json",
             ),
         ]
@@ -1488,7 +1533,9 @@ def section_timeline() -> str:
             "UTC; commit times are those recorded by git on the development machine. For an "
             "event whose time comes from the ledger or from a candidate card, the commit column "
             "names the related commit: the one that recorded the line, or the code state the "
-            "model was trained from.",
+            "model was trained from. The last rows lie outside the plan change: uploads made "
+            "after the first set-B uploads, and the declaration of the held-out design of this "
+            "study, so that the order of what was known when is on record.",
             table(
                 [
                     "event",
@@ -1533,6 +1580,20 @@ def section_timeline() -> str:
                 "public_scores.csv",
             ),
         ]
+    )
+
+
+def _validation_limit() -> str:
+    """Our validation against the public board, with the constant candidate when it has a score."""
+    summary = js("public_summary.json")
+    constant = ""
+    if "constant_candidate" in summary and summary["models_above_constant"] == 0:
+        constant = " and below a constant share that was uploaded as a candidate"
+    return (
+        "Our validation score is not an estimate of the score on the scored data: twins that "
+        "score high on every frozen validation set score below the benchmark row of the "
+        f"leaderboard{constant} on the public board, with a public AUC near one half "
+        "(section 9)."
     )
 
 
@@ -1584,9 +1645,7 @@ def section_limitations() -> str:
         "between recorders, so total levels compare within a recorder only and nothing here is "
         "an absolute pressure. The predicted share is not calibrated against real vessel "
         "energy either; its calibration is shown for simulated additions only.",
-        "Our validation score is not an estimate of the score on the scored data: twins that "
-        "score high on every frozen validation set score below the constant benchmark on the "
-        "public board, with a public AUC near one half (section 9).",
+        _validation_limit(),
         "The cause of the gap is unknown. One perturbation of our own validation reproduces the "
         "symptom (additions that are constant over the window and shaped like the background), "
         "but whether the scored additions are of that kind was not and cannot be checked by us; "
@@ -1621,7 +1680,12 @@ def section_limitations() -> str:
         [
             "## 11. Limitations",
             "\n".join(f"- {item}" for item in items),
-            src("public_vs_validation.csv", "real_by_station.csv", "holdout_summary.json"),
+            src(
+                "public_vs_validation.csv",
+                "public_summary.json",
+                "real_by_station.csv",
+                "holdout_summary.json",
+            ),
         ]
     )
 
@@ -1675,6 +1739,15 @@ def section_index() -> str:
     groups = csv("interpret_gbdt_groups.csv")
     top_group = groups.loc[groups["rmse_increase"].idxmax()]
     time_summary = js("real_time_summary.json")
+    uploaded = scores[scores["family"] != "constant"]
+    public = js("public_summary.json")
+    constant_line, below = "", "it"
+    if "constant_candidate" in public:
+        constant_line = (
+            f" and the public score of the constant candidate ({f(public['constant_public'], 2)}) "
+            "as a dashed one"
+        )
+        below = "both lines"
     entries = [
         (
             "fig_holdout_design",
@@ -1766,15 +1839,16 @@ def section_index() -> str:
         ),
         (
             "fig_public_vs_validation",
-            "Two panels with one row per uploaded candidate. In each row a blue circle is the "
+            "Two panels with one row per uploaded model. In each row a blue circle is the "
             "public score, a hollow diamond our validation of the retrained copy on "
             "`v8-mix-relchan` and a grey bar the range of our validation over three variants. "
-            "(a) 1 − RMSE of the share with the constant benchmark as a vertical line: every "
-            f"public score ({_range(scores['public_one_minus_rmse'])}) lies below the "
-            f"benchmark and every validation score "
-            f"({_range(scores['validation_v8-mix-relchan_one_minus_rmse'])}) above it. (b) ROC "
-            f"AUC with a line at one half: public {_range(scores['public_auc'])}, validation "
-            f"{_range(scores['validation_v8-mix-relchan_auc'])}.",
+            "(a) 1 − RMSE of the share, with the benchmark row of the leaderboard as a solid "
+            f"vertical line{constant_line}: every public score of a model "
+            f"({_range(uploaded['public_one_minus_rmse'])}) lies below {below} and every "
+            f"validation score ({_range(uploaded['validation_v8-mix-relchan_one_minus_rmse'])}) "
+            "above. (b) ROC AUC with a line at one half: public "
+            f"{_range(uploaded['public_auc'])}, validation "
+            f"{_range(uploaded['validation_v8-mix-relchan_auc'])}.",
         ),
     ]
     lines = [f"- `writeup/figures/{stem}.png`: {text}" for stem, text in entries]
@@ -1794,6 +1868,7 @@ def section_index() -> str:
                 "interpret_occlusion.csv",
                 "interpret_gbdt_groups.csv",
                 "public_vs_validation.csv",
+                "public_summary.json",
                 "real_time_summary.json",
             ),
         ]

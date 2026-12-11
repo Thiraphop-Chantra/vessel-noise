@@ -457,3 +457,72 @@ def test_jitter_explanation_quotes_single_family_twins_not_the_ensembles():
         own = jitter[jitter["model"].str.match(rf"^twin of c\d\d \({family}")]
         assert len(own) == 3
         assert f"{own['auc'].min():.3f} to {own['auc'].max():.3f}" in evidence, family
+
+
+def test_summary_of_public_scores_reports_the_constant_candidate_apart_from_the_models():
+    import json
+
+    table = _result("public_vs_validation.csv")
+    constants = table[table["family"] == "constant"]
+    if constants.empty:
+        pytest.skip("no constant candidate has an upload line")
+    summary = json.loads((RESULT_TABLES / "public_summary.json").read_text(encoding="utf-8"))
+    row = constants.iloc[0]
+    models = table[table["family"] != "constant"]
+    above = int((models["public_one_minus_rmse"] > row["public_one_minus_rmse"]).sum())
+    assert summary["constant_candidate"] == row["cid"]
+    assert summary["constant_share"] == pytest.approx(0.1)
+    assert summary["constant_public"] == pytest.approx(row["public_one_minus_rmse"])
+    assert summary["constant_validation"] == pytest.approx(
+        row["validation_v8-mix-relchan_one_minus_rmse"]
+    )
+    assert summary["models_above_constant"] == above
+
+
+def test_results_document_does_not_call_the_benchmark_row_a_constant():
+    """The constant candidate's public score differs from the leaderboard's benchmark row."""
+    document = ROOT / "writeup" / "RESULTS.md"
+    if not document.is_file():
+        pytest.skip("needs the results document")
+    text = document.read_text(encoding="utf-8")
+    assert "starter notebook's constant" not in text
+    assert "constant benchmark" not in text
+    assert "benchmark row" in text
+
+
+def test_timeline_lists_the_uploads_made_after_the_first_set_b_uploads():
+    if not (ROOT / ".git").exists():
+        pytest.skip("needs the git history")
+    ledger = (ROOT / "chain" / "LEDGER.md").read_text(encoding="utf-8")
+    archive = (ROOT / "chain" / "log-archive.md").read_text(encoding="utf-8")
+    table = sources.timeline(
+        sources.read_uploads(ledger, archive), sources.read_gate_events(ledger)
+    )
+    events = table["event"].tolist()
+    later = table[table["event"].str.startswith("later_uploads_")]
+    assert len(later) >= 1
+    first = later.iloc[0]
+    assert first["event"] == "later_uploads_2026-12-11"
+    assert first["utc"] == "2026-12-11 08:56"
+    assert "c00-constant public 0.788895253" in first["detail"]
+    assert "c07-ens-nnrel-gbdt-v6mix public 0.679822677" in first["detail"]
+    assert events.index(first["event"]) > events.index("first_set_b_upload")
+
+
+def test_timeline_places_the_declaration_of_the_evidence_design_among_the_uploads():
+    """The held-out design of the write-up evidence was committed after the uploads of that
+    morning and before their ledger lines were recorded."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("needs the git history")
+    ledger = (ROOT / "chain" / "LEDGER.md").read_text(encoding="utf-8")
+    archive = (ROOT / "chain" / "log-archive.md").read_text(encoding="utf-8")
+    table = sources.timeline(
+        sources.read_uploads(ledger, archive), sources.read_gate_events(ledger)
+    )
+    events = table["event"].tolist()
+    design = table.set_index("event").loc["evidence_design_declared"]
+    assert design["commit"].startswith("c6b234a")
+    assert design["utc"] == "2026-12-11T10:12:21Z"
+    assert events.index("evidence_design_declared") > events.index("later_uploads_2026-12-11")
+    known = table[table["utc"].str.len() == 20]
+    assert known["utc"].is_monotonic_increasing

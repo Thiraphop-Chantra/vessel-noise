@@ -1,8 +1,16 @@
 {
   "benchmark": 0.753867825,
-  "uploaded": 6,
-  "uploaded_models": 6,
-  "uploaded_constants": 0,
+  "constant_candidate": "c00-constant",
+  "constant_share": 0.1,
+  "constant_public": 0.788895253,
+  "constant_public_auc": 0.5,
+  "constant_validation": 0.5509737943334547,
+  "constant_minus_benchmark": 0.035027427999999916,
+  "models_above_constant": 0,
+  "best_model_minus_constant": -0.10228336799999993,
+  "uploaded": 8,
+  "uploaded_models": 7,
+  "uploaded_constants": 1,
   "models_above_benchmark": 0,
   "public_min": 0.650029874,
   "public_max": 0.686611885,
@@ -10,15 +18,13 @@
   "public_auc_min": 0.4948,
   "public_auc_max": 0.543266666,
   "validation_min": 0.8168825640063873,
-  "validation_max": 0.8852219375009309,
+  "validation_max": 0.8883068077367532,
   "validation_auc_min": 0.913154039896696,
   "validation_auc_max": 0.9684375510582877,
   "smallest_gap": 0.14937453551652413,
   "largest_gap": 0.2244716700590227,
   "candidates_without_upload_line": [
-    "c00-constant",
-    "c07-ens-nnrel-gbdt-v6mix",
     "c08-ens-gbdt-v6mix-s5"
   ],
-  "write_up_model_uploaded": false
+  "write_up_model_uploaded": true
 }
