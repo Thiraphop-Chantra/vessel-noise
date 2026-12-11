@@ -7,6 +7,7 @@
   "constant_validation": 0.5509737943334547,
   "constant_minus_benchmark": 0.035027427999999916,
   "models_above_constant": 0,
+  "models_with_a_validation_below_constant": 1,
   "best_model_minus_constant": -0.10228336799999993,
   "uploaded": 8,
   "uploaded_models": 7,

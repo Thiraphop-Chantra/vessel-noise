@@ -218,6 +218,12 @@ def _rows(frame: pd.DataFrame, mask: Any) -> pd.DataFrame:
     return cast(pd.DataFrame, frame.loc[keep]).reset_index(drop=True)
 
 
+def _logged(row: dict[str, Any]) -> str:
+    """The clock time the log gives for an upload or for the reading of its score."""
+    clock = str(row["reported_time_utc"])
+    return f"{clock} UTC in the log" if clock else "no time in the log"
+
+
 def _upload_row(event: str, what: str, rows: pd.DataFrame) -> dict[str, str]:
     """Timeline row of the uploads ``rows`` (same day): time from the log, commit of the
     ledger line."""
@@ -225,7 +231,8 @@ def _upload_row(event: str, what: str, rows: pd.DataFrame) -> dict[str, str]:
     commit = first_commit_with(f"uploaded {first['cid']}", "chain/LEDGER.md")
     clock = str(first["reported_time_utc"])
     detail = "; ".join(
-        f"{row['cid']} public {row['public_one_minus_rmse']:.9f}" for row in rows.to_dict("records")
+        f"{row['cid']} public {row['public_one_minus_rmse']:.9f} ({_logged(row)})"
+        for row in rows.to_dict("records")
     )
     return {
         "event": event,

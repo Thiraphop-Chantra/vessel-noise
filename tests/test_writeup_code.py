@@ -526,3 +526,33 @@ def test_timeline_places_the_declaration_of_the_evidence_design_among_the_upload
     assert events.index("evidence_design_declared") > events.index("later_uploads_2026-12-11")
     known = table[table["utc"].str.len() == 20]
     assert known["utc"].is_monotonic_increasing
+
+
+def test_timeline_gives_each_upload_its_own_time_from_the_log():
+    """Two uploads of one day are not both dated by the first reading of the page."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("needs the git history")
+    ledger = (ROOT / "chain" / "LEDGER.md").read_text(encoding="utf-8")
+    archive = (ROOT / "chain" / "log-archive.md").read_text(encoding="utf-8")
+    table = sources.timeline(
+        sources.read_uploads(ledger, archive), sources.read_gate_events(ledger)
+    )
+    first = table.set_index("event").loc["first_public_score"]
+    assert "c01-nn-v6mix public 0.650029874 (15:39 UTC in the log)" in first["detail"]
+    assert "c02-nn-v4prior public 0.653424844 (no time in the log)" in first["detail"]
+    assert first["utc"] == "2026-12-08 15:39"
+
+
+def test_results_document_words_the_refreshed_parts_as_the_second_check_asked():
+    document = ROOT / "writeup" / "RESULTS.md"
+    if not document.is_file():
+        pytest.skip("needs the results document")
+    text = document.read_text(encoding="utf-8")
+    # public scores belong to uploaded candidates, not to their retrained copies
+    assert "twins that score high on every frozen validation set score below" not in text
+    assert "candidates whose twins score high on every frozen validation set score below" in text
+    # the refresh changed more than two tables
+    assert "they change the tables of sections 9 and 10 only" not in text
+    # the latest events are listed in the order of their times
+    line = next(row for row in text.splitlines() if row.startswith("Order of the latest events"))
+    assert line.index("08:56") < line.index("10:12:21Z") < line.index("12:04:04Z")
