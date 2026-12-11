@@ -1361,15 +1361,18 @@ def _order_note() -> str:
     design = timeline[timeline["event"] == "evidence_design_declared"]
     if later.empty or design.empty:
         return "No upload line was added after the first set-B uploads."
-    parts = "; ".join(
-        f"uploads of {row['utc']} UTC, ledger lines recorded at {row['commit_utc']}"
-        for row in later.to_dict("records")
-    )
+    events = [(str(design.iloc[0]["utc"]), "the held-out design of this study was committed")]
+    for row in later.to_dict("records"):
+        events.append((f"{row['utc']} UTC", "uploads (time given in the log)"))
+        events.append((str(row["commit_utc"]), "the ledger lines of the uploads were committed"))
+    events.sort(key=lambda event: event[0].replace("T", " ")[:16])
+    listed = "; ".join(f"{when}: {what}" for when, what in events)
     return (
-        f"Order of the latest events (section 10): {parts}; the held-out design of this study "
-        f"was committed at {design.iloc[0]['utc']}. Upload lines recorded after the first "
-        "build of this document were added by reading the ledger again; they change the "
-        "tables of sections 9 and 10 only."
+        f"Order of the latest events (section 10): {listed}. Upload lines recorded after the "
+        "first build of this document were added by reading the ledger again. That changed "
+        "sections 9 and 10, the sentence on the public board in section 11 and the "
+        "description and the figure of the public scores in section 13; the tables of "
+        "sections 0 to 8 are unchanged."
     )
 
 
@@ -1590,9 +1593,9 @@ def _validation_limit() -> str:
     if "constant_candidate" in summary and summary["models_above_constant"] == 0:
         constant = " and below a constant share that was uploaded as a candidate"
     return (
-        "Our validation score is not an estimate of the score on the scored data: twins that "
-        "score high on every frozen validation set score below the benchmark row of the "
-        f"leaderboard{constant} on the public board, with a public AUC near one half "
+        "Our validation score is not an estimate of the score on the scored data: candidates "
+        "whose twins score high on every frozen validation set score below the benchmark row "
+        f"of the leaderboard{constant} on the public board, with a public AUC near one half "
         "(section 9)."
     )
 
@@ -1741,13 +1744,19 @@ def section_index() -> str:
     time_summary = js("real_time_summary.json")
     uploaded = scores[scores["family"] != "constant"]
     public = js("public_summary.json")
-    constant_line, below = "", "it"
+    constant_line, below, reach = "", "it", ""
     if "constant_candidate" in public:
         constant_line = (
             f" and the public score of the constant candidate ({f(public['constant_public'], 2)}) "
             "as a dashed one"
         )
         below = "both lines"
+        crossing = public["models_with_a_validation_below_constant"]
+        if crossing:
+            reach = (
+                f"; the validation range of {n(crossing)} of the {n(len(uploaded))} models "
+                "reaches below the dashed line on another variant"
+            )
     entries = [
         (
             "fig_holdout_design",
@@ -1845,8 +1854,9 @@ def section_index() -> str:
             "(a) 1 − RMSE of the share, with the benchmark row of the leaderboard as a solid "
             f"vertical line{constant_line}: every public score of a model "
             f"({_range(uploaded['public_one_minus_rmse'])}) lies below {below} and every "
-            f"validation score ({_range(uploaded['validation_v8-mix-relchan_one_minus_rmse'])}) "
-            "above. (b) ROC AUC with a line at one half: public "
+            "validation score on `v8-mix-relchan` "
+            f"({_range(uploaded['validation_v8-mix-relchan_one_minus_rmse'])}) above{reach}. "
+            "(b) ROC AUC with a line at one half: public "
             f"{_range(uploaded['public_auc'])}, validation "
             f"{_range(uploaded['validation_v8-mix-relchan_auc'])}.",
         ),

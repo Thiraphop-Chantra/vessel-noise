@@ -1401,6 +1401,14 @@ def public_tables() -> None:
             "constant_validation": float(row[selection]),
             "constant_minus_benchmark": own - BENCHMARK,
             "models_above_constant": int((models["public_one_minus_rmse"] > own).sum()),
+            "models_with_a_validation_below_constant": int(
+                (
+                    models[[f"validation_{v}_one_minus_rmse" for v in VALIDATION_VARIANTS]].min(
+                        axis=1
+                    )
+                    < own
+                ).sum()
+            ),
             "best_model_minus_constant": float(models["public_one_minus_rmse"].max()) - own,
         }
     write_json(
