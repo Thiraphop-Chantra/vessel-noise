@@ -1,0 +1,23 @@
+{
+  "family": "ens-nnrel-gbdt",
+  "table": "scratch/s2r4/lovo-ens-nnrel-gbdt.csv",
+  "rule": "D-030",
+  "held_out": [
+    "v7-relchan",
+    "v1-base",
+    "v2-trajectory",
+    "v3-channel",
+    "v4-prior",
+    "v5-data"
+  ],
+  "lambda_star": 1.0,
+  "criterion_b": {
+    "lambda": 1.0,
+    "mean_at_lambda": 0.8805657268525705,
+    "mean_at_zero": 0.6583704349338707,
+    "gain": 0.2221952919186998,
+    "half_width": 0.004577297470417241,
+    "passes": true
+  },
+  "created_utc": "2026-12-11T08:12:20Z"
+}
