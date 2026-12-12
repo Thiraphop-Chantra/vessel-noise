@@ -1,0 +1,119 @@
+== HEAD 603d134 on chain/S2.5, 2026-12-12 06:40 UTC
+== C1 ./run python -m vnoise.submit validate candidates/c08-ens-gbdt-v6mix-s5/submission.csv
+PASS candidates/c08-ens-gbdt-v6mix-s5/submission.csv rows=1500 sha256=eaf601b15cf16abacc30de73336270820db714591cb1e0d762399ef4bdfba2aa
+exit 0
+== C2 ./run python -m vnoise.checks.repro c08-ens-gbdt-v6mix-s5
+PASS c08-ens-gbdt-v6mix-s5: 1500 rows, largest difference 0 (tolerance 1e-06)
+[PASS] repro
+exit 0
+== C3 ./run pytest tests/test_firewall.py -q
+11 passed in 2.15s
+== C4 C5 ./run python -m vnoise.checks candidates
+PASS c00-constant: stage S0 constant candidate (no model; exempt, D-020)
+PASS c01-nn-v6mix: variants ['v6-mix'], decision D-021, family nn-tfmixer
+PASS c02-nn-v4prior: variants ['v4-prior'], decision D-022, family nn-tfmixer
+PASS c03-nnrel-v6mix: variants ['v6-mix'], decision D-024, family nn-tfmixer-rel
+PASS c04-gbdt-v6mix: variants ['v6-mix'], decision D-025, family gbdt-hgb
+PASS c05-gbdt-v7relchan: variants ['v7-relchan'], decision D-031, family gbdt-hgb
+PASS c06-gbdt-v8mixrel: variants ['v8-mix-relchan'], decision D-032, family gbdt-hgb
+PASS c07-ens-nnrel-gbdt-v6mix: variants ['v6-mix'], decision D-034, family ensemble(nn-tfmixer-rel + gbdt-hgb)
+PASS c08-ens-gbdt-v6mix-s5: variants ['v6-mix'], decision D-035, family ensemble(5 x gbdt-hgb)
+ledger reads in code (src/), configuration (configs/) and cards: none
+cards checked: 9
+[PASS] candidates
+exit 0
+== C4 commit order: decision D-035 heading before the card
+f8ee032 2026-12-11 15:25:23 +0700 docs(decisions): D-034 and D-035 declare c07-ens-nnrel-gbdt-v6mix and c08-ens-gbdt-v6mix-s5
+6f80f9a 2026-12-11 15:36:00 +0700 feat(candidates): c07-ens-nnrel-gbdt-v6mix and c08-ens-gbdt-v6mix-s5 submissions and cards (D-034, D-035)
+== C5 calibration of the card
+calibration_split: 'data/processed/val and data/processed/val-b (frozen validation
+  sets of vnoise.eval): lambda of the shrink comes from the leave-one-variant-out
+  table on these sets named in ''calibration''; prior_mean is the mean share of the
+  candidate''s own training windows (DECISIONS D-103, D-030)'
+infer_cmd: ./run python -m vnoise.predict c08-ens-gbdt-v6mix-s5
+calibration:
+  lambda: 1.0
+  prior_mean: 0.3499868157656109
+  table_path: scratch/s2r3/lovo-gbdt-hgb.csv
+  table_sha256: 6475577c61b50a988ba3dcaf498da6ace688ddaf21bf374627e5473c3d797614
+  rule: D-030
+127:calibration_split: 'data/processed/val and data/processed/val-b (frozen validation
+== C6 reports/s2_r5.md
+40:**lambda\* = 1.0.** Criterion C6 (b): mean at lambda\* 0.8778 − mean at lambda = 0 0.6583 = 0.2195 against half the interval width 0.0045: **PASS**.
+204:| v6-mix | 0.8948 | 0.6301 | 0.6180 | yes |
+206:C6 (a) for `c08-ens-gbdt-v6mix-s5`: **PASS**.
+233:| twin of c08 (ensemble 5 x gbdt-hgb, v6-mix) | v8-mix-relchan/period | 0.8657 | 0.8900 | 0.0173 | 0.8726 | no |
+234:| twin of c08 (ensemble 5 x gbdt-hgb, v6-mix) | v8-mix-relchan/station | 0.8637 | 0.8867 | 0.0145 | 0.8721 | no |
+236:C6 (c) for `c08-ens-gbdt-v6mix-s5`: **NOT MET**.
+== C7 ./run python -m vnoise.checks deps
+python 3.13.16, environment .venv
+uv lock --check: exit 0
+locked packages: 63 (62 from the PyPI registry, 1 = this project)
+installed distributions: 43, all in uv.lock at the locked version
+denied packages (AutoML, paid-service or API clients): none
+licences stated by the installed packages:
+  cffi 2.1.1: MIT-0
+  charset-normalizer 3.5.3: MIT
+  cloudpickle 3.1.3: BSD-3-Clause
+  contourpy 1.4.0: BSD-3-Clause
+  cryptography 51.0.1: Apache-2.0 OR BSD-3-Clause
+  cycler 0.12.1: BSD License
+  filelock 4.3.3: MIT
+  fonttools 4.69.1: MIT
+  fsspec 2026.9.0: BSD-3-Clause
+  iniconfig 2.3.1: MIT
+  Jinja2 3.1.6: BSD License
+  joblib 1.6.0: BSD-3-Clause
+  kiwisolver 1.5.1: BSD License
+  MarkupSafe 3.0.4: BSD-3-Clause
+  matplotlib 3.11.2: Python Software Foundation License
+  mpmath 1.3.0: BSD License
+  narwhals 2.30.0: MIT
+  networkx 3.7: BSD-3-Clause
+  numpy 2.5.5: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+  packaging 26.4: Apache-2.0 OR BSD-2-Clause
+  pandas 3.1.2: BSD-3-Clause
+  pdfminer.six 20260107: MIT
+  pillow 13.0.0: MIT-CMU
+  pluggy 1.7.0: MIT License
+  pyarrow 26.0.1: Apache-2.0
+  pycparser 3.12: BSD-3-Clause
+  Pygments 2.21.0: BSD-2-Clause
+  pyparsing 3.3.3: MIT
+  pypdfium2 5.15.2: BSD-3-Clause, Apache-2.0, dependency licenses
+  pytest 9.2.0: MIT
+  python-dateutil 4.0.0: BSD-3-Clause
+  PyYAML 6.0.4: MIT License
+  ruff 0.17.6: MIT
+  scikit-learn 1.9.1: BSD-3-Clause
+  scipy 1.18.1: BSD License
+  setuptools 84.2.1: MIT
+  soundfile 0.14.0: BSD License
+  sympy 1.14.0: BSD License
+  threadpoolctl 3.8.0: BSD-3-Clause
+  torch 2.15.0: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib
+  typing_extensions 4.16.0: PSF-2.0
+  tzdata 2026.6: Apache-2.0
+  vnoise 0.1.0: not stated in metadata
+[PASS] deps
+exit 0
+== whole system: ./run pytest -q
+655 passed, 1 warning in 48.39s
+exit 0
+== whole system: ./run python -m vnoise.checks all
+[PASS] candidates
+[PASS] deps
+[PASS] firewall
+[PASS] repro
+[PASS] s0
+[PASS] s1
+[PASS] s1b
+exit 0
+== ruff
+All checks passed!
+104 files already formatted
+== kept files unchanged against 752ce29
+(end of diff)
+== submission of c08-ens-gbdt-v6mix-s5 unchanged since round 4
+eaf601b15cf16abacc30de73336270820db714591cb1e0d762399ef4bdfba2aa  candidates/c08-ens-gbdt-v6mix-s5/submission.csv
+submission_sha256: eaf601b15cf16abacc30de73336270820db714591cb1e0d762399ef4bdfba2aa
