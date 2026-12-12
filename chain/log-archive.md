@@ -26,3 +26,7 @@
 ย้ายเมื่อ 2026-12-12 โดย W2 ตามหัวข้อ Log ของ ledger (เก็บราว 10 บรรทัดล่าสุด)
 
 - 2026-12-09 PC1 — ผู้ใช้อนุมัติ plan change PC1 ในแชตของ planner (Claude chat) และให้ planner วางไฟล์แทน; planner รัน `apply_pc1.py` จาก `~/Downloads/vessel-noise-PC1-r2/`: แทน `RUN.md`, `SPEC.md` (v2), `PROMPT-LOG.md`, `chain/prompts/S2.md`, `chain/prompts/S5.md`; เพิ่ม `chain/prompts/S1b.md`, `compliance/QUESTION-U2.md`; ต่อท้าย D-101 ถึง D-104 และ F-46; แถว Plan S1b, S2, S5; ไฟล์เดิมสำรองที่ `scratch/pc1-backup/`; ยังไม่ commit (S1b start check ข้อ 1 commit บน `main`); stage ถัดไปคือ S1b ไม่ใช่ S2.3 ด้วย prompt เดิม
+
+ย้ายเมื่อ 2026-12-12 โดย S2.5 ตามหัวข้อ Log ของ ledger (เก็บราว 10 บรรทัดล่าสุด)
+
+- 2026-12-10 S1b จบ — start check ผ่าน (ไฟล์ PC1 commit ที่ 147bfa9; S2.2 script gate: candidates PASS, 391 passed; snapshot 20 ไฟล์); prompt ที่ผู้ใช้วางตอนแรกเป็นร่างแรกของ PC1 ที่ยกเลิกแล้ว ผู้ใช้ให้ทำตาม `chain/prompts/S1b.md`; coverage: R1 ถึง R6 ครอบ, H-R ไม่ครอบ; channel `relative` แบบเพิ่มอย่างเดียว (ชุด A สร้างซ้ำตรงทุก array); D-026 ถึง D-029; v7-relchan และ v8-mix-relchan; ชุด validation ของชุด B ตรึงที่ 61bb33c; baseline และ twin บนชุดใหม่ (twin 0.767–0.885, AUC 0.905–0.975); ผู้ตรวจก่อนตรึงและการตรวจ SHA-256 ซ้ำ (subagent Opus 5.5 สองตัว) ผ่าน; test 467 ข้อ; checks all PASS; session นี้ใช้ Opus 5.5; handoff `chain/handoffs/01b-sim-b.md`, tag `s1b-done-1`; รอ reviewer
