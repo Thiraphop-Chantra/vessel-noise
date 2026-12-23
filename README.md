@@ -109,14 +109,14 @@ addition from windows without one; 0.5 is chance.
 ## How it works
 
 ```mermaid
-flowchart LR
-  sa["South African background<br/>10 stations, no vessel labels"]:::sea --> sim
-  vt["Recorded vessel passages<br/>VTUAD v1.3.2"]:::ship --> sim
-  sim["Simulator, 8 variants<br/>windows with a known share"]:::step --> nn
+flowchart TD
+  sa["South African sound<br/>10 stations"]:::sea --> sim
+  vt["Vessel passages<br/>VTUAD v1.3.2"]:::ship --> sim
+  sim["Simulator<br/>8 variants"]:::step --> nn
   sim --> gb
-  nn["Small network<br/>a share for every cell"]:::step --> out
-  gb["Boosted trees<br/>about 200 window features"]:::step --> out
-  out["Vessel share, 0 to 1<br/>mean of the two"]:::ship
+  nn["Small network"]:::step --> out
+  gb["Boosted trees"]:::step --> out
+  out["Vessel share<br/>0 to 1"]:::ship
   classDef sea fill:#17717B,stroke:#17717B,color:#ffffff
   classDef ship fill:#A4530E,stroke:#A4530E,color:#ffffff
   classDef step fill:#E3EFF1,stroke:#7FA9B3,color:#0C3242
@@ -125,9 +125,10 @@ flowchart LR
 - **Simulator.** Adds a recorded passage to a real background in linear energy, with a drawn time
   course, channel and share. Each of the eight variants was committed before any model was
   trained on it.
-- **Model.** The equal-weight mean of a small PyTorch network and scikit-learn boosted trees. The
-  network sees each band relative to itself, so the absolute level never reaches it. Training
-  took about 41 minutes on the CPU of a MacBook Air (M5).
+- **Model.** The equal-weight mean of a small PyTorch network, which predicts a share for every
+  minute and band, and scikit-learn boosted trees on about 200 window features. The network sees
+  each band relative to itself, so the absolute level never reaches it. Training took about 41
+  minutes on the CPU of a MacBook Air (M5).
 - **Test.** Two stations, a fifth of the weeks at four others and 37 vessels are held out.
   Intervals resample whole days and vessels, because windows are repeated observations.
 
